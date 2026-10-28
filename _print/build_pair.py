@@ -29,6 +29,7 @@ sys.path.insert(0, ROOT)
 
 _ARGS = [a.lower() for a in sys.argv[1:]]
 SCREEN = any("screen" in a or "螢幕" in a or "屏幕" in a for a in _ARGS)
+SLIM = any("slim" in a or u"精簡" in a for a in _ARGS)   # 精簡本：正文至終卷，不印附錄
 DRY = "--dry" in _ARGS
 ONLY = next((a for a in _ARGS if a in ("1", "2")), None)
 
@@ -41,8 +42,8 @@ sys.path.insert(0, os.path.join(ROOT, "_work"))
 import paircase_lib as CL        # noqa: E402  （案號三形載體之共器：封面計數與刀・尺同源）
 sys.argv = _ARGV
 
-TAG = "_screen" if SCREEN else ""
-TAGL = "螢幕版" if SCREEN else "影印版"
+TAG = ("_slim" if SLIM else "") + ("_screen" if SCREEN else "")
+TAGL = (u"精簡" if SLIM else u"") + ("螢幕版" if SCREEN else "影印版")
 MERGED_STEM = u"雙子星合冊_起心動念＋如法推尋_"     # 合冊檔名之唯一法源（產器與覆核尺共此一名）
 COVER_MUST = (chr(0x6B47), chr(0x548C), u"合 冊", u"起心動念", u"如法推尋",
               u"雙 子 星 大 典")                      # 合冊封面必見之字（產器自證與 pairface 己目同源）
@@ -51,6 +52,16 @@ COVER_EDGE = 45                                      # 封面一字不得越此�
 
 def merged_name(ed):
     return MERGED_STEM + ed + ".pdf"
+
+
+def _num_font_path():
+    """合冊連續頁碼之字型檔（只需十個數字）：Times → Arial → None。"""
+    win = os.environ.get("WINDIR", r"C:\Windows")
+    for n in ("times.ttf", "arial.ttf"):
+        p = os.path.join(win, "Fonts", n)
+        if os.path.isfile(p):
+            return p
+    return None
 
 
 def layout_pad(n1):
@@ -508,6 +519,13 @@ def build(cfg):
         raise SystemExit("找不到來源檔：%s" % src)
     raw = io.open(src, encoding="utf-8-sig").read()
     lines = raw.replace("\r\n", "\n").split("\n")
+    if SLIM and cfg["key"] == "2":
+        k = next((i for i, l in enumerate(lines)
+                  if re.match(u"^#{1,6}\\s*附錄[一二三四五六七八九十]", l)), None)
+        if k is None:
+            raise SystemExit(u"精簡本：找不到附錄起始——不敢截")
+        print(u"  精簡本：削附錄 %d 行（自 L%d 起）" % (len(lines) - k, k + 1))
+        lines = lines[:k]
     n_src = len(lines)
     lines, log = remap(lines)
     lines, n_math, dollar = demath(lines)
@@ -523,7 +541,10 @@ def build(cfg):
             for x in re.findall(r"\d{2,3}", t.split("】")[0])}
     nsub = sum(1 for t in card_titles if _sub(t))
     n_case = len(nums) + nsub           # 卡所涵之案號（雙聯各計）＋子案（帶字母者各計一）
-    topics = {int(x) for x in re.findall(r"【專題\s*(\d{2})[：:]", raw)}
+    # 專題之數取 H4 之實目（〔專題 NN〕，含 12B 之字母號）——舊法數【專題 NN：】之列舉行，
+    # 該列舉無 12B，故封面恆作『十五 則』而章題作『十六則』，兩處打架（外路第三十二報告）。
+    topics = {t for lv, t in heads
+              if lv == 4 and re.match(u"〔專題\\s*[0-9]{2}[A-Z]?〕", t.strip())}
     modern = {int(x) for x in re.findall(r"〔案例\s*現(\d{2})〕", raw)}
     pian = sum(1 for lv, t in heads if lv == 1 and TXT_PIAN.match(t))
     zhang = sum(1 for lv, t in heads if lv == 2 and TXT_ZHANG.match(t))
@@ -807,6 +828,16 @@ def merge(parts, meta):
             land = d.page_count
             div_i = land
             blocks = [div[0] + div[1]] if land % 2 == 1 else [div[0], div[1]]
+            # 合冊連續絕對頁碼之對照（D4）：頁數自算，附於隔頁之末塊
+            _v2 = land + len(blocks) + 1
+            blocks[-1] = blocks[-1] + [
+                u"", u"──────",
+                u"本合冊之連續頁碼（切口外側上方所印）：封面 1；卷一 2–%d；"
+                u"合璧說明 %d–%d；卷二 %d–%d。"
+                % (land, land + 1, land + len(blocks), _v2, _v2 + sizes[1] - 1),
+                u"兩軌之辨：切口上方者合冊之次，地心所印者各卷之本數；"
+                u"引頁・查書籤一以地心為準，唯翻檢尋紙乃看切口。"
+                u"封面與隔頁亦計頁，故亦印其號，非誤也。兩卷之分流：卷一首重「一般原則」（自言治為常態），卷二第五章第三節立「極限宣告」（唯性罪既遂・鐵證排他・三度反詰・全僧一致四鎖俱足，方得沉默中宣告），是為一原則一例外，非兩法相爭。"]
             for blk in blocks:
                 n = d.page_count
                 pg = d.new_page(pno=n, width=w, height=h)
@@ -836,6 +867,17 @@ def merge(parts, meta):
                        "prefix": u"合璧", "style": "D", "firstpagenum": 1})
         labels.append({"startpage": vol2_i, "prefix": u"卷二·", "style": "D", "firstpagenum": 1})
     d.set_page_labels(labels)
+    # 合冊連續絕對頁碼（D4）：切口外側上方，9pt（不下細字門檻）；封面（p1）不印
+    _fp = _num_font_path()
+    for i in range(1, d.page_count):
+        pg = d[i]
+        if (i + 1) % 2 == 1:                       # 奇數頁＝recto，外側在右
+            rc, al = pm.Rect(pg.rect.width - 70, 8, pg.rect.width - 26, 26), 2
+        else:
+            rc, al = pm.Rect(26, 8, 70, 26), 0
+        kw = dict(fontfile=_fp) if _fp else {}
+        pg.insert_textbox(rc, str(i + 1), fontname="pgnum", fontsize=9,
+                          color=(0.32, 0.32, 0.32), align=al, **kw)
     # 子集化：封面／隔頁所嵌之明體・黑體本是整檔（一檔數十 MB），不縮則合冊由 6.7 MB 漲至 34 MB。
     # 只收本檔用到的字形（Chromium 之嵌入本已子集，重跑無損）；落檔後另以 pairface 辛目覆核。
     d.subset_fonts()
@@ -858,6 +900,20 @@ def main():
     got = []
     for cfg in BOOKS:
         if ONLY and cfg["key"] != ONLY:
+            continue
+        if SLIM and cfg["key"] == "1":
+            # 精簡本只削卷二之附錄；卷一（含附錄）直用完整影印版，不另出精簡檔
+            import pymupdf as _pm0
+            p0 = os.path.join(HERE, cfg["out"] + u"影印版.pdf")
+            if not os.path.isfile(p0):
+                raise SystemExit(u"精簡本需卷一之完整影印版：%s" % os.path.basename(p0))
+            d0 = _pm0.open(p0)
+            mp = os.path.join(HERE, u"pair1_merge.pdf")   # 合冊用：版心互換之卷一
+            if not os.path.isfile(mp):
+                raise SystemExit(u"精簡本需合冊用卷一（pair1_merge.pdf）——請先出完整影印版")
+            got.append((p0, d0.page_count, len(d0.get_toc()), 0, mp))
+            d0.close()
+            print(u"  卷一用完整影印版（附錄照留）：%s" % os.path.basename(p0))
             continue
         r = build(cfg)
         if r:
