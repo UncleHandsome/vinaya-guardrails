@@ -250,6 +250,20 @@ def int2cn(n):
     return U[n // 10] + u"十" + (U[n % 10] if n % 10 else u"")
 
 
+def num_cn(n):
+    """百位數之漢讀（第 89 輪・A3 附錄終筆用）：int2cn 只及九十九，號數四百八十三在彼即越界。
+    終筆之數一取 _TOT 自算，不手打——手打則改表之日必漂。"""
+    if n < 100:
+        return int2cn(n)
+    h, r = divmod(n, 100)
+    s = U[h] + u"百"
+    if r == 0:
+        return s
+    if r < 10:
+        return s + u"〇" + U[r]
+    return s + int2cn(r)
+
+
 def book_index():
     """書中條次索引：{(族, 罪級, 條次): 「第N章案例M」或「第N章第X節」}；章→族類之配屬依本書今制。
 
@@ -260,9 +274,22 @@ def book_index():
     L = io.open(BOOK, encoding="utf-8", newline="").read().split(u"\r\n")
     CHH = re.compile(u"^# 第(.+?)章")
     st = [(cn2int(m.group(1)), i) for i, l in enumerate(L) for m in [CHH.match(l)] if m]
-    kind = {5: (u"比", u"波羅夷"), 6: (u"比", u"僧殘"), 7: (u"比", u"捨墮"),
-            8: (u"比", u"單提"), 9: (u"比", u"單提"), 10: (u"比", u"提舍尼"),
-            12: (u"尼", u"波羅夷"), 13: (u"尼", u"捨墮"), 14: (u"尼", u"單提"), 15: (u"尼", u"單提")}
+    # 章→(族, 罪級) 不手打章號（第 91 輪之教：拆章後舊表 12/13/14/15 盡錯，附錄『－』暴增 127 號）；
+    # 改取 H1 之題與族類對位——題含『比丘尼／不共單提』者歸尼，含罪級名者取其級；
+    # 尼部首章題作『為什麼比丘尼戒更多？』而不名罪級，其內含八波羅夷與十七僧殘，故歸波羅夷，
+    # 僧殘之號由標記旁之篇名（KW）另定。
+    kind = {}
+    _CH2 = re.compile(u"^# 第(.+?)章\s*(.*)$")
+    for _m in [_CH2.match(x) for x in L]:
+        if not _m:
+            continue
+        _n, _t = cn2int(_m.group(1)), _m.group(2)
+        _fam = u"尼" if (u"比丘尼" in _t or u"不共單提" in _t) else u"比"
+        _cat = next((k2 for k2 in (u"波羅夷", u"僧殘", u"捨墮", u"單提", u"提舍尼") if k2 in _t), None)
+        if _cat is None and u"比丘尼" in _t:
+            _cat = u"波羅夷"
+        if _cat:
+            kind[_n] = (_fam, _cat)
     NUM = re.compile(u"[〇零一二三四五六七八九十百]{1,4}|\\d{1,3}")
     RNG = re.compile(u"(\\d{1,3}|[〇零一二三四五六七八九十百]{1,4})\\s*(?:[～~–—-]|至)\\s*(?:第)?(\\d{1,3}|[〇零一二三四五六七八九十百]{1,4})")
     SECH = re.compile(u"^### ([〇零一二三四五六七八九十]+)、")
@@ -277,6 +304,14 @@ def book_index():
     for b, st_, ti, c_, e_, tg in PLAN:
         famcat.setdefault(u"尼" if u"尼" in b else u"比", set()).add(c_)
     idx, idxr, names = {}, {}, []
+
+    def _put(key, lab, isc):
+        """強指針之寫入：案例優先於節（第 87 輪）——舊法 setdefault 先掃者勝，
+        而第十二章第三節（以『#### 1. …（第N條）』逐條述）在案例一・二之前，
+        遂令尼波羅夷 5～8 停在『第十二章第三節』、永不取案例一／二之現行犯解剖。"""
+        old = idx.get(key)
+        if old is None or (isc and u"案例" not in old):
+            idx[key] = lab
 
     def num(s):
         return int(s) if s.isdigit() else cn2int(s)
@@ -331,12 +366,12 @@ def book_index():
                     for x in NUM.findall(run):      # 範圍之外常並列他號（『第150～155、157、158條』），
                         n2 = num(x)                 # 只展開範圍便漏掉並列者，故兩類俱收
                         if n2 > 0:
-                            idx.setdefault((fam, cat2, n2), label)
+                            _put((fam, cat2, n2), label, isc)
                     continue
                 for x in NUM.findall(run):
                     n = num(x)
                     if n > 0:
-                        idx.setdefault((fam, cat2, n), label)
+                        _put((fam, cat2, n), label, isc)
             for piece in SPLIT.split(tt):
                 if len(piece) >= 5 and piece.endswith(u"戒"):
                     core = re.sub(u"^(不得|若|故|聽|得)", u"", piece)[:-1]
@@ -527,6 +562,10 @@ for _s in md:
 md = [s.replace(u"@@DASHR@@", str(_dr)).replace(u"@@DASHN@@", str(_dn))
         .replace(u"@@DASHL@@", u"，".join(_dl)) for s in md]
 print(u"『－』自算：%d 行・%d 號（%s）" % (_dr, _dn, u"，".join(_dl)))
+# 終筆（第 89 輪・終審 A3）：末條之下居中一行小字，收束兩部歷條。其數取 _TOT（＝_ja＋_ni），
+# 與扉頁之「合 %d 號」同一法源；樣式在 `_print/build_hulan.py` 之 p.apx-end。
+md += [u"", u"<p class=\"apx-end\">兩部戒本歷條%s號，登記畢。</p>" % num_cn(_TOT), u""]
+print(u"附錄終筆：兩部戒本歷條%s號（_TOT=%d）" % (num_cn(_TOT), _TOT))
 txt = u"\r\n".join(md) + u"\r\n"
 OUT = os.path.join(ROOT, u"_work", u"appendix_jieben.md")
 if u"--go" in sys.argv:

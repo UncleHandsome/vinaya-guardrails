@@ -137,6 +137,19 @@ b38.PRINT_CSS = b38.PRINT_CSS + (
     "\n.apxcover .arule { width: 16mm; border-top: 1.2px solid #555; margin: 0 auto 7mm; }\n"
     "\n.apxcover .ac2 { font-size: 13.2pt; color: #111; line-height: 1.9; }\n"
     "\n.apxcover .ac3 { font-size: 11.6pt; color: #555; line-height: 1.9; margin-top: 2.2mm; }\n"
+    # 書名雙軌（第 89 輪・終審 B1）：卷首扉頁主標題之下加一行細字，明「書名」與「義理主題」之從屬。
+    # 選擇器用 p.alias（0,1,1）不用 .alias，蓋 build38 有 `h1 + p{margin:0 0 .9em}`（0,0,2）在後；
+    # 唯先於該條者以權重勝之，否則此行之距被拉成 .9em，副題反被推開。
+    # 書名細字改用 pandoc 之圍籬 div（原始 <p> 之收尾標籤含半形斜線，`punctchk` 判為散文斜線）；
+    # 類名掛 div，樣式落其內之 p。
+    "\n.alias { text-align: center; }\n"
+    "\n.alias p { font-size: 10.8pt; color: #666; margin: -.1em 0 .3em; letter-spacing: .02em; }\n"
+    # 附錄終筆（第 89 輪・終審 A3）：末條之下居中一行小字，收束兩部歷條。字級 10.8pt 不入正文字級鏈。
+    "\np.apx-end { text-align: center; color: #6a6a6a; font-size: 10.8pt;"
+    " margin: 1.6em 0 .2em; letter-spacing: .08em; }\n"
+    # 段距微縮（第 89 輪・終審 A1「前一頁段距微縮 2–3pt」之落地）：正文 13.2pt 下 .2em→.1em
+    # ＝每段省 2.64pt，恰在裁決所定之 2–3pt 內。li／blockquote 不動：一動則清單與引塊之距失衡。
+    "\np { margin: .1em 0; }\n"
 )
 
 META = {
