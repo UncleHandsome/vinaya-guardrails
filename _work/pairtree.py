@@ -5,6 +5,11 @@
     A = 38   樹軸
     R = 72   右欄（循環線）
     兩框 18–58（內寬 38）
+第卅九波又添二印面之病（尺 `_work/pairrow.py` 逮之，源檔自查不能見）：
+    一、『➔』ord<0x2E80 而 Consolas 無其形，退向 Segoe UI Symbol 占 1.82 格（`pairprobe` 實測）
+        ➔ 全圖唯此行用之，今改『→』（實測恰一格），右欄遂不復凸出。
+    二、循環線頂端無拐、中途又插一『▼』箭頭，讀作斷線——今頂角補『┐』（rowc）、
+        箭頭移於線之末（轉折前一行），線身一氣到底。
 用法：python -X utf8 _work/pairtree.py            # 只印
       python -X utf8 _work/pairtree.py --write    # 覆寫正本之該段圍欄
 """
@@ -29,6 +34,13 @@ def row(t):
     return t + u" " * (R - dw(t) - 1) + u"│"
 
 
+def rowc(t, corner=u"┐"):
+    """右欄之拐：以框線填其餘，末字落於右欄（循環線之起點須有拐，否則讀作斷線）。"""
+    if dw(t) > R - 1:
+        raise SystemExit(u"行逾右欄：%d＞%d｜%s" % (dw(t), R - 1, t))
+    return t + u"\u2500" * (R - dw(t) - 1) + corner
+
+
 def ax(s):
     return u" " * max(0, A - dw(s) // 2) + s
 
@@ -51,8 +63,8 @@ def bar(l, r, mid):
 
 def build():
     L = []
-    L.append(row(ax(u"【果實：斷現在有漏、斷未來有漏】（正理八·解脫終極歸宿）")))
-    L.append(row(u" " * A + u"▲")[:R] + u"（果熟落核）")
+    L.append(rowc(ax(u"【果實：斷現在有漏、斷未來有漏】（正理八·解脫終極歸宿）")))
+    L.append(row(u" " * A + u"▲（果熟落核）"))
     L.append(conn(u"（成熟解脫·無漏清涼）"))
     L.append(bar(u"┌", u"┐", u"─"))
     L.append(box(u"法相之葉（起心動念臨床全息案卷）"))
@@ -66,7 +78,7 @@ def build():
     L.append(row(u" " * A + u"▲"))
     L.append(conn(u"（微觀過濾·起心動念）"))
     L.append(row(ax(u"【動機審查窗櫺】")))
-    L.append(row(ax(u"（境想作意 ➔ 意志動發 ➔ 邊界自察）")))
+    L.append(row(ax(u"（境想作意 → 意志動發 → 邊界自察）")))
     L.append(row(u" " * A + u"▲"))
     L.append(conn(u"（法度支撐·天平尺規）"))
     L.append(row(ax(u"【八大天平尺規】")))
@@ -87,9 +99,9 @@ def build():
     L.append(conn(u"（環境滋養·立足根基）"))
     L.append(row(u" " * BL + u"=" * IN))
     L.append(row(ax(u"【土壤環境：自淨其意之法性空間 ＋ 世間信心防火牆】")))
-    L.append(row(u" " * A + u"▲")[:R] + u"（歸土化泥）")
-    L.append(row(u" " * A + u"│")[:-1] + u"▼")
-    L.append(u" " * A + u"│ （種子萌發·長養林下無事之清淨日常）")
+    L.append(row(u" " * A + u"▲（種子萌發·長養清淨日常）"))
+    L.append(row(u" " * A + u"│"))
+    L.append(row(u" " * A + u"│" + u" " * 15 + u"（歸土化泥）")[:-1] + u"▼")
     seed = ax(u"【種子：三十二字略戒心印（體）】") + u" ◄"
     L.append(seed + u"─" * (R - dw(seed) - 1) + u"┘")
     L.append(ax(u"（善護三業，但自觀行；蜂採其華，不惱他人；"))
