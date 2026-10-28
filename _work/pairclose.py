@@ -107,7 +107,7 @@ uni = len(set().union(*nums)) if nums else 0
 print("=" * 72)
 print(u"■ 丁 案卷卡數｜法源：F1 卡 %d・案號去重 %d・案次 %d"
       % (cards, uni, sum(len(x) for x in nums)))
-RX_CARD = re.compile(u"[這的共今]([一二三四五六七八九十]{1,3})(?:張案卷|卡)")
+RX_CARD = re.compile(u"[這的共今（]([一二三四五六七八九十]{1,3})(?:張案卷|卡)")
 mis = 0
 for src in BOOKS:
     for i, l in enumerate(io.open(src, encoding="utf-8").read().replace("\r\n", "\n").split("\n")):
