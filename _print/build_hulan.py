@@ -133,6 +133,8 @@ b38.PRINT_CSS = b38.PRINT_CSS + (
     "\nh1.apx-open { font-size: 27.0pt; letter-spacing: .1em; text-indent: .1em;"
     " border-bottom: none; padding-top: 34mm; margin-bottom: .9em; }\n"
     "\n.apxcover { break-after: page; text-align: center; margin: 0; }\n"
+    "\nthead { break-after: avoid; }\n"
+    "\ntbody tr:last-child { break-after: avoid; }\n"
     "\n.apxcover p { margin: 0; text-align: center; }\n"
     "\n.apxcover .arule { width: 16mm; border-top: 1.2px solid #555; margin: 0 auto 7mm; }\n"
     "\n.apxcover .ac2 { font-size: 13.2pt; color: #111; line-height: 1.9; }\n"
