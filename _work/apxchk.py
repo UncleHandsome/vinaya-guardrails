@@ -138,7 +138,13 @@ def drift():
     raw = io.open(BOOK, encoding="utf-8", newline=u"").read()
     a = raw.find(u"# 附錄")
     assert a >= 0, u"書中查無附錄"
-    book_apx = raw[a:].replace(u"\r\n", u"\n").rstrip(u"\n")
+    # 版權頁（第 94 輪之外部增補）附於全書之末，非附錄之文；漂移檢以此為界。
+    _col = raw.find(u"**版權頁**", a)
+    _seg = raw[a:_col] if _col > 0 else raw[a:]
+    _seg = _seg.rstrip()
+    if _seg.endswith(u"---"):
+        _seg = _seg[:-3].rstrip()
+    book_apx = _seg.replace(chr(13) + chr(10), chr(10))
     ap = os.path.join(os.path.dirname(os.path.abspath(__file__)), u"appendix_jieben.md")
     md = io.open(ap, encoding="utf-8", newline=u"").read().replace(u"\r\n", u"\n").rstrip(u"\n")
     import contextlib as _cl
