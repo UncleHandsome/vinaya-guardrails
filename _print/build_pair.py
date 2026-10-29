@@ -163,11 +163,13 @@ def cover_of(cfg, counts):
     <p class="pcov-count">%s・%s・%s</p>
     <p class="pcov-twin">姊妹篇《%s》＝%s・%s・終局心印『%s』</p>
     <p class="pcov-foot">第一版・%s　兩冊各自成冊，合冊本另為接排</p>
+    <p class="pcov-slim">%s</p>
   </div></div>
 </section>
 """ % (cfg["frame"], cfg["vol"], cfg["vol_cn"], cfg["seal"], cfg["short"], cfg["subtitle"],
        cfg["motto1"], cfg["motto2"], counts["pian_c"], counts["zhang_c"], counts["cap"],
-       cfg["sister"], cfg["sister_vol"], cfg["sister_cn"], cfg["sister_seal"], TAGL)
+       cfg["sister"], cfg["sister_vol"], cfg["sister_cn"], cfg["sister_seal"], TAGL,
+       (u"正文修持節本（不含四篇文獻與檢索附錄）" if SLIM else u""))
 
 
 BOOKS = [
