@@ -784,6 +784,8 @@ def draw_pair_cover(pg, sizes, edition):
             u"分卷之獨立檔（卷一・卷二，螢幕版與影印版）俱在，便於分卷誦讀與單卷印製。")):
         cen(y + 42 + k * 20, 10, line, font=fh)
     cen(h * 0.845, 11.5, u"第一版・%s" % edition, font=fh)
+    if u"精簡" in edition:
+        cen(h * 0.878, 10, u"正文修持節本（不含四篇文獻與檢索附錄）", font=fh)
     # 產物層自證①：該上之字須真在冊上（`insert_textbox` 放不下時**靜默不畫**，
     # 橫界之檢查看不到『沒有字』——舊框 19.7pt 容 33pt 之印字遂成空框，今雙檢）。
     gone = [ch for ch in COVER_MUST if ch not in pg.get_text()]
