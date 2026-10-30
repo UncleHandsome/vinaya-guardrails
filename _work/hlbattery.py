@@ -30,7 +30,8 @@ RULERS = ["srccchk", "hlchk", "ordchk", "refchk", "apxchk", "claimchk", "sigchk"
           "punctchk", "tocsync", "gapcensus", "simp_sweep", "starbal", "h4seq",
           "hlface", "fence_audit", "exchkr", "case_inventory", "tocnum", "hlannot",
            "hlgrid", "hlfnode", "mapchk", "toccensus",
-           "wufenchk"]   # 第 96 輪：化地部鏡像之引文核（《五分律》語料）
+           "wufenchk",   # 第 96 輪：化地部鏡像之引文核（《五分律》語料）
+           "negchk"]     # 第 103 輪：否定宣稱之核（「本律無／不記」對《四分律》語料反查）
 # 需外部參數（草稿檔／待檢檔／中介檔）者，跑批不跑，只入冊防漂移
 ARGV_ONLY = ["inschk", "hl_unseen", "fence_size", "hl_render", "draft_clean",
              "topic_audit"]
