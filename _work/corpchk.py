@@ -27,6 +27,12 @@ V = _tk.VINAYA
 F = wufen.flat()
 
 SIX = [u"三十竟", u"九十單提法之一", u"八波羅夷法", u"安居揵度竟", u"法揵度具足竟", u"毘尼增一具足竟"]
+# 二十犍度之末界（第 111 輪補）：迦絺那衣一段之界作「迦絺那衣具足竟」，不帶「揵度」二字，
+# 故前此之「揵度竟」通配漏其一；此處逐一列名，不以通配代記。
+K20 = [u"受戒揵度具足竟", u"說戒揵度竟", u"安居揵度竟", u"自恣揵度竟", u"皮革揵度竟",
+       u"衣揵度具足竟", u"藥揵度具足竟", u"迦絺那衣具足竟", u"拘睒彌揵度具足竟", u"瞻波揵度具足竟",
+       u"呵責揵度具足竟", u"人揵度具足竟", u"覆藏揵度具足竟", u"遮揵度具足竟", u"破僧揵度具足竟",
+       u"滅諍揵度具足竟", u"尼揵度具足竟", u"法揵度具足竟", u"房舍揵度具足竟", u"雜揵度具足竟"]
 if NEGTEST:
     SIX = SIX + [u"此形絕不應有"]
 
@@ -48,6 +54,7 @@ bad = []
 q_head = V.startswith(u"四分律卷第一")
 q_tail = V.endswith(u"毘尼增一具足竟")
 q_seg = [s for s in SIX if s not in V]
+q_k20 = [s for s in K20 if s not in V]
 q_len = len(V) >= 600000
 if not q_head:
     bad.append(u"四分律首不合")
@@ -55,6 +62,8 @@ if not q_tail:
     bad.append(u"四分律尾不合（末卷截斷？）")
 for s in q_seg:
     bad.append(u"四分律段標缺：%s" % s)
+for s in q_k20:
+    bad.append(u"四分律犍度末界缺：%s" % s)
 if not q_len:
     bad.append(u"四分律字數不足：%d" % len(V))
 
@@ -72,9 +81,9 @@ if miss:
 if not f_len:
     bad.append(u"五分律字數不足：%d" % len(F))
 
-print(u"管轄｜四分律 %d 字（首 %s・尾 %s・段標 %d/%d）｜五分律 %d 字（卷 %d/30・題 %d 見）" % (
+print(u"管轄｜四分律 %d 字（首 %s・尾 %s・段標 %d/%d・犍度 %d/20）｜五分律 %d 字（卷 %d/30・題 %d 見）" % (
     len(V), u"合" if q_head else u"不合", u"合" if q_tail else u"不合",
-    len(SIX) - len(q_seg), len(SIX), len(F), 30 - len(miss), len(markers)))
+    len(SIX) - len(q_seg), len(SIX), len(K20) - len(q_k20), len(F), 30 - len(miss), len(markers)))
 if VERBOSE:
     for s in SIX:
         print(u"  段標｜%s｜%s" % (s, u"有" if s in V else u"無"))
