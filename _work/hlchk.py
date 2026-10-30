@@ -31,6 +31,17 @@ L = raw.split(u"\r\n")
 U = u"零一二三四五六七八九十"
 PUNC = re.compile(u"[，、：；。（）「」『』…—·\\s\\*]")
 errs, warns = [], []
+# 第 96 輪：【化地部鏡像】塊（> **【化地部鏡像…】 起，至非引言行為止）另屬《五分律》語料，
+# 不與四分律之閘相混；其逐字之核見 `_work/wufenchk.py`（第 24 尺）。
+WF = set()
+_wf = False
+for _i, _l in enumerate(L):
+    if _l.startswith(u"> **【化地部鏡像"):
+        _wf = True
+    elif _wf and not _l.startswith(u">"):
+        _wf = False
+    if _wf:
+        WF.add(_i)
 
 
 def cn2int(s):
@@ -290,7 +301,7 @@ x_in = x_bad = 0
 seen_x = set()                              # 同一引文可跨多行重複出現，去重後逐段全收
 buf = []
 for i in range(apx0):
-    if i in in_case or i in att_lines:      # 有署名之題詞歸庚管，此處不複報
+    if i in in_case or i in att_lines or i in WF:      # 有署名之題詞歸庚管，此處不複報
         buf = []
         continue
     buf.append(L[i])
@@ -319,7 +330,7 @@ print(u"辛 案例區外律文句法之自稱逐字：%d 段入閘（無據 %d�
 ATT2 = re.compile(u"律師|祖師|大師|尊者|元照|道宣|弘一|資持記|行事鈔|比丘尼鈔|法句經|中阿含|阿姜")
 y_in = y_bad = 0
 for i in range(apx0):
-    if i in in_case or i in att_lines:
+    if i in in_case or i in att_lines or i in WF:
         continue
     for m in lane.PIN.finditer(L[i]):            # 同款①式樣，形制判別共器（免抄本＋免 `\*` 之escape警告）
         q0 = m.group(1) or m.group(2)
@@ -376,6 +387,8 @@ LZ = re.compile(u"^> \\*\\*【律制】：\\*\\*\\s*(.*)$")
 PAR = re.compile(u"[（(][^（()）]*[)）]")
 lz_in = lz_bad = 0
 for i in range(apx0):
+    if i in WF:
+        continue
     m = LZ.match(L[i])
     if not m:
         continue
