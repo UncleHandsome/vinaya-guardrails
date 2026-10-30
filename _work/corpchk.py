@@ -33,6 +33,9 @@ K20 = [u"受戒揵度具足竟", u"說戒揵度竟", u"安居揵度竟", u"自�
        u"衣揵度具足竟", u"藥揵度具足竟", u"迦絺那衣具足竟", u"拘睒彌揵度具足竟", u"瞻波揵度具足竟",
        u"呵責揵度具足竟", u"人揵度具足竟", u"覆藏揵度具足竟", u"遮揵度具足竟", u"破僧揵度具足竟",
        u"滅諍揵度具足竟", u"尼揵度具足竟", u"法揵度具足竟", u"房舍揵度具足竟", u"雜揵度具足竟"]
+# 五分律五分之首（第 112 輪補）：一至五分各自之開篇，逐一列名，不以「第N分」通配代記。
+F5 = [u"第一分初波羅夷法", u"第二分初尼律波羅夷法", u"第三分初受戒法",
+      u"第四分初滅諍法", u"第五分初破僧法"]
 if NEGTEST:
     SIX = SIX + [u"此形絕不應有"]
 
@@ -69,6 +72,7 @@ if not q_len:
 
 f_head = F.startswith(u"彌沙塞部和醯五分律卷第一")
 f_tail = F.endswith(u"同舟云爾")
+f_fen = [s for s in F5 if s not in F]
 markers = [cn(x) for x in re.findall(u"五分律卷[第]?([一二三四五六七八九十]+)", F)]
 miss = [v for v in range(1, 31) if v not in set(markers)]
 f_len = len(F) >= 260000
@@ -76,14 +80,17 @@ if not f_head:
     bad.append(u"五分律首不合")
 if not f_tail:
     bad.append(u"五分律尾不合（跋截斷？）")
+for s in f_fen:
+    bad.append(u"五分律分標缺：%s" % s)
 if miss:
     bad.append(u"五分律缺卷：%s" % u"、".join(str(x) for x in miss))
 if not f_len:
     bad.append(u"五分律字數不足：%d" % len(F))
 
-print(u"管轄｜四分律 %d 字（首 %s・尾 %s・段標 %d/%d・犍度 %d/20）｜五分律 %d 字（卷 %d/30・題 %d 見）" % (
+print(u"管轄｜四分律 %d 字（首 %s・尾 %s・段標 %d/%d・犍度 %d/20）｜五分律 %d 字（卷 %d/30・分 %d/5・題 %d 見）" % (
     len(V), u"合" if q_head else u"不合", u"合" if q_tail else u"不合",
-    len(SIX) - len(q_seg), len(SIX), len(K20) - len(q_k20), len(F), 30 - len(miss), len(markers)))
+    len(SIX) - len(q_seg), len(SIX), len(K20) - len(q_k20),
+    len(F), 30 - len(miss), len(F5) - len(f_fen), len(markers)))
 if VERBOSE:
     for s in SIX:
         print(u"  段標｜%s｜%s" % (s, u"有" if s in V else u"無"))
