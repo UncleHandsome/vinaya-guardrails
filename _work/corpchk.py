@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""第 26 尺：二典語料之完整性（corpchk）——尺之底，亦須有尺。
+"""第 26 尺：三典語料之完整性（corpchk）——尺之底，亦須有尺。
 
 緣起：negchk 之「四分律 0 見」以 `_tk.VINAYA` 為尺，wufenchk 之「五分律無據」以 `wufen.flat()` 為尺；
       尺之底若缺卷、截尾、少檔，則二尺之綠皆為假綠。此目量其底，不量書。
@@ -19,12 +19,14 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "_work"))
 import _tk
 import wufen
+import shisong
 
 ARGS = sys.argv[1:]
 VERBOSE = u"-v" in ARGS
 NEGTEST = u"--negtest" in ARGS
 V = _tk.VINAYA
 F = wufen.flat()
+S = shisong.flat()
 
 SIX = [u"三十竟", u"九十單提法之一", u"八波羅夷法", u"安居揵度竟", u"法揵度具足竟", u"毘尼增一具足竟"]
 # 二十犍度之末界（第 111 輪補）：迦絺那衣一段之界作「迦絺那衣具足竟」，不帶「揵度」二字，
@@ -87,10 +89,28 @@ if miss:
 if not f_len:
     bad.append(u"五分律字數不足：%d" % len(F))
 
-print(u"管轄｜四分律 %d 字（首 %s・尾 %s・段標 %d/%d・犍度 %d/20）｜五分律 %d 字（卷 %d/30・分 %d/5・題 %d 見）" % (
+# 十誦律（第 114 輪入冊）：CBETA T23n1435 轉出，六十一卷
+s_head = S.startswith(u"十誦律卷一")
+s_mark = [cn(x) for x in re.findall(u"十誦律卷([一二三四五六七八九十]+)", S)]
+s_miss = [v for v in range(1, 62) if v not in set(s_mark)]
+S_KEY = [u"四波羅夷法", u"僧殘法", u"捨墮法", u"波逸提法", u"提舍尼法",
+         u"眾學法", u"滅諍法", u"毘尼序", u"比丘尼"]
+s_key = [k for k in S_KEY if k not in S]
+s_len = len(S) >= 600000
+if not s_head:
+    bad.append(u"十誦律首不合")
+if s_miss:
+    bad.append(u"十誦律缺卷：%s" % u"、".join(str(x) for x in s_miss))
+for k in s_key:
+    bad.append(u"十誦律篇缺：%s" % k)
+if not s_len:
+    bad.append(u"十誦律字數不足：%d" % len(S))
+
+print(u"管轄｜四分律 %d 字（首 %s・尾 %s・段標 %d/%d・犍度 %d/20）｜五分律 %d 字（卷 %d/30・分 %d/5・題 %d 見）｜十誦律 %d 字（卷 %d/61・篇 %d/9）" % (
     len(V), u"合" if q_head else u"不合", u"合" if q_tail else u"不合",
     len(SIX) - len(q_seg), len(SIX), len(K20) - len(q_k20),
-    len(F), 30 - len(miss), len(F5) - len(f_fen), len(markers)))
+    len(F), 30 - len(miss), len(F5) - len(f_fen), len(markers),
+    len(S), 61 - len(s_miss), len(S_KEY) - len(s_key)))
 if VERBOSE:
     for s in SIX:
         print(u"  段標｜%s｜%s" % (s, u"有" if s in V else u"無"))
@@ -98,7 +118,7 @@ if NEGTEST:
     caught = any(u"段標缺" in x for x in bad)
     print(u"負測｜植「此形絕不應有」於界標，逮 %s（宜逮）" % (u"有" if caught else u"未逮"))
     sys.exit(0 if caught else 1)
-print(u"判：二典語料首尾完整、卷數無缺" if not bad else u"判：%d 事病" % len(bad))
+print(u"判：三典語料首尾完整、卷數無缺" if not bad else u"判：%d 事病" % len(bad))
 for x in bad:
     print(u"  × " + x)
 sys.exit(1 if bad else 0)
