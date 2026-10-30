@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
 """第 24 尺：化地部鏡像之引文核（《五分律》語料）。
 
-管轄二目：
+管轄三目：
 子・【化地部鏡像…】塊內之「」引文（折標點後 ≥10 字者）——每一段須為《五分律》三十卷之連寫子串
     （以「……」分段）；否則紅並點名。
 丑・《十一線地圖》第十一線（兩典對照）之跨典行——第二欄所稱「卷X」須真為該案例鏡像引文之所在卷：
     取該案例之【化地部鏡像】塊、「」引文 ≥6 字者，逐一按卷核之；所稱之卷不在其中者紅，
     且該案例無鏡可核者亦紅（索引不得空指）。此目之縫：卷次非自成之宣稱，皆由引文之實位反查。
+寅・鏡像塊內自稱卷次者（如「卷第八」）——其卷須為該塊某段引文（≥10 字）所在之卷；
+    稱卷而不合者紅。此目與丑同法：稱卷之真偽，只以引文之實位判，不以印象判。
 說明：此欄之引文不加粗體——粗體＋引號之形仍專屬《四分律》，由 hlchk 之戊・壬兩軸守之；
       本尺只守「五分律之文不得出五分律之外」，與四分律語料兩不相混。
 用法：python -X utf8 _work/wufenchk.py [-v] [--book PATH]（--book 供負測，不寫檔）
@@ -156,9 +158,33 @@ if x0 is not None:
             xbad.append((i + 1, u"卷次不合：稱卷%s｜引文實見卷%s" % (
                 cn2int(m.group(3)), u"、".join(str(x) for x in sorted(got)) or u"無")))
 print(u"丑 十一線跨典：%d 行入閘（卷次不符或無鏡可核 %d）" % (x_in, x_bad))
+
+
+# ── 寅：鏡像塊內自稱卷次者，其卷須為該塊某段引文之實卷 ──────────────
+b_in = b_bad = 0
+bbad = []
+for ln, lines in blocks:
+    txt = u"".join(lines)
+    stated = {cn2int(x) for x in re.findall(u"卷[第]?([一二三四五六七八九十]+)", txt)}
+    if not stated:
+        continue
+    b_in += 1
+    got = set()
+    for q in re.findall(u"「([^」]+)」", txt):
+        if len(wufen.norm(q)) >= 10:
+            got |= vols_of(q)
+    miss = stated - got
+    if miss:
+        b_bad += 1
+        bbad.append((ln, u"稱卷 %s｜引文實見 %s" % (
+            u"、".join(str(x) for x in sorted(miss)),
+            u"、".join(str(x) for x in sorted(got)) or u"無")))
+print(u"寅 鏡像稱卷：%d 塊入閘（稱卷不合 %d）" % (b_in, b_bad))
 if VERBOSE:
     for ln, q in bad:
         print(u"    × L%d｜%s" % (ln, q))
     for ln, q in xbad:
         print(u"    × L%d｜%s" % (ln, q))
-sys.exit(1 if (n_bad or x_bad) else 0)
+    for ln, q in bbad:
+        print(u"    × L%d｜%s" % (ln, q))
+sys.exit(1 if (n_bad or x_bad or b_bad) else 0)
