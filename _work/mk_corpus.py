@@ -1,13 +1,15 @@
 # -*- coding: utf-8 -*-
-"""把 CBETA TEI-XML（T23n1435 十誦律）轉為純文本語料，供 `_work/ship.py` 使用。
+"""把 CBETA TEI-XML 轉為純文本語料（十誦律・摩訶僧祇律等），供各語料模組使用。
 
 口徑：
   一、正文取 <lem>（<app> 之校定讀法），棄 <rdg>（異讀）。
   二、<note>（校注）整棵略去——其為校勘記，非律文。
-  三、<g ref="#…">…</g> 之字面即該字（CBETA 已置字於內），照錄。
+  三、<g ref="#…">…</g> 之字面即該字（CBETA 已置字於內），照錄；<choice> 取 <corr>。
   四、<pb>、<lb>、<anchor>、<cb:juan fun="close"> 無文可錄，略之；<cb:juan fun="open"> 為卷界。
-  五、每卷之前加一行「十誦律卷第X」，以存卷次（原 XML 之卷界僅有 n= 屬性）。
-用法：python -X utf8 _work/mk_ship.py [xml]（預設 _work/_ship/T23n1435.xml）
+  五、每卷之前加「{題}卷第X」，以存卷次（原 XML 之卷界僅有 n= 屬性）。
+用法：
+  python -X utf8 _work/mk_corpus.py [--xml PATH] [--out DIR] [--title 題] [--last N]
+  預設：--xml _work/_ship/T23n1435.xml --out 十誦律 --title 十誦律 --last 61
 """
 import io
 import os
@@ -78,29 +80,42 @@ def scan(el):
             buf.append(ch.tail)
 
 
+def opt(name, default):
+    a = sys.argv
+    return a[a.index(name) + 1] if name in a else default
+
+
 def main():
-    src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "_work", "_ship", "T23n1435.xml")
+    src = opt(u"--xml", os.path.join(ROOT, "_work", "_ship", "T23n1435.xml"))
+    out = opt(u"--out", u"十誦律")
+    title = opt(u"--title", u"十誦律")
+    last = int(opt(u"--last", u"61"))
     body = ET.parse(src).getroot().find(".//t:text/t:body", NS)
     scan(body)
     if cur:
         vols.append((cur, u"".join(buf)))
-    outdir = os.path.join(ROOT, u"十誦律")
+    outdir = os.path.join(ROOT, out)
     if not os.path.isdir(outdir):
         os.makedirs(outdir)
-    groups = [(1, 10), (11, 20), (21, 30), (31, 40), (41, 50), (51, 61)]
+    groups = []
+    a = 1
+    while a <= last:
+        b = min(a + 9, last)
+        groups.append((a, b))
+        a = b + 1
     total = 0
     for a, b in groups:
         parts = []
         for n, txt in vols:
             if a <= n <= b:
-                parts.append(u"十誦律卷%s\n\n%s\n" % (cn(n), txt.strip()))
+                parts.append(u"%s卷%s\n\n%s\n" % (title, cn(n), txt.strip()))
                 total += len(txt.strip())
         name = u"%02d-%02d原文.txt" % (a, b)
         io.open(os.path.join(outdir, name), "w", encoding="utf-8", newline=u"").write(u"\n".join(parts))
         print(u"出 %s：%d 卷・%d 字" % (
             name, sum(1 for n, _ in vols if a <= n <= b), sum(len(t) for n, t in vols if a <= n <= b)))
-    print(u"卷數 %d（首 %s・末 %s）｜正文合計 %d 字" % (
-        len(vols), vols[0][0] if vols else u"無", vols[-1][0] if vols else u"無", total))
+    print(u"卷數 %d（首 %s・末 %s）｜正文合計 %d 字｜題 %s" % (
+        len(vols), vols[0][0] if vols else u"無", vols[-1][0] if vols else u"無", total, title))
 
 
 if __name__ == u"__main__":
