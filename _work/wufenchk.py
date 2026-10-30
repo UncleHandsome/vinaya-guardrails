@@ -9,6 +9,9 @@
     且該案例無鏡可核者亦紅（索引不得空指）。此目之縫：卷次非自成之宣稱，皆由引文之實位反查。
 寅・鏡像塊內自稱卷次者（如「卷第八」）——其卷須為該塊某段引文（≥10 字）所在之卷；
     稱卷而不合者紅。此目與丑同法：稱卷之真偽，只以引文之實位判，不以印象判。
+卯・鏡像塊內「」短引（折標點後 4–9 字者）——須見於《五分律》或《四分律》之一；
+    兩典俱無者紅（短引不得以自撰之語冒充引文）。本書自標之記法（「此形在此律 0 見」）入豁免，
+    逐條記由並印出人數。口徑：≥10 字者歸子目（只認五分律），故本目不重複管之。
 說明：此欄之引文不加粗體——粗體＋引號之形仍專屬《四分律》，由 hlchk 之戊・壬兩軸守之；
       本尺只守「五分律之文不得出五分律之外」，與四分律語料兩不相混。
 用法：python -X utf8 _work/wufenchk.py [-v] [--book PATH]（--book 供負測，不寫檔）
@@ -23,6 +26,9 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "_work"))
 import hulan_path as HP
 import wufen
+import _tk
+
+VINA = _tk.VINAYA
 
 ARGS = sys.argv[1:]
 BOOK = HP.SRC
@@ -180,6 +186,26 @@ for ln, lines in blocks:
             u"、".join(str(x) for x in sorted(miss)),
             u"、".join(str(x) for x in sorted(got)) or u"無")))
 print(u"寅 鏡像稱卷：%d 塊入閘（稱卷不合 %d）" % (b_in, b_bad))
+
+
+# ── 卯：短引（4–9 字）須見於兩典之一 ───────────────────────────
+SHORT_EXEMPT = [(u"此形在此律 0 見", u"本書自標之記法（工具輸出），非兩典之文")]
+s_in = s_bad = s_ex = 0
+sbad = []
+for ln, lines in blocks:
+    for q in re.findall(u"「([^」]+)」", u"".join(lines)):
+        nn = wufen.norm(q)
+        if not (4 <= len(nn) < 10):
+            continue
+        s_in += 1
+        if wufen.has(q) or nn in VINA:
+            continue
+        if any(x[0] in q for x in SHORT_EXEMPT):
+            s_ex += 1
+            continue
+        s_bad += 1
+        sbad.append((ln, q[:24]))
+print(u"卯 短引：%d 段入閘（兩典俱無 %d・豁免 %d）" % (s_in, s_bad, s_ex))
 if VERBOSE:
     for ln, q in bad:
         print(u"    × L%d｜%s" % (ln, q))
@@ -187,4 +213,8 @@ if VERBOSE:
         print(u"    × L%d｜%s" % (ln, q))
     for ln, q in bbad:
         print(u"    × L%d｜%s" % (ln, q))
-sys.exit(1 if (n_bad or x_bad or b_bad) else 0)
+    for ln, q in sbad:
+        print(u"    × L%d｜%s" % (ln, q))
+    for _k, _w in SHORT_EXEMPT:
+        print(u"    豁免｜%s｜%s" % (_k, _w))
+sys.exit(1 if (n_bad or x_bad or b_bad or s_bad) else 0)
