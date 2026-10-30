@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""第 26 尺：五典語料之完整性（corpchk）——尺之底，亦須有尺。
+"""第 26 尺：六典語料之完整性（corpchk）——尺之底，亦須有尺。
 
 緣起：negchk 之「四分律 0 見」以 `_tk.VINAYA` 為尺，wufenchk 之「五分律無據」以 `wufen.flat()` 為尺；
       尺之底若缺卷、截尾、少檔，則二尺之綠皆為假綠。此目量其底，不量書。
@@ -22,6 +22,7 @@ import wufen
 import shisong
 import sengqi
 import genyou
+import pali
 
 ARGS = sys.argv[1:]
 VERBOSE = u"-v" in ARGS
@@ -31,6 +32,7 @@ F = wufen.flat()
 S = shisong.flat()
 G = sengqi.flat()
 Y = genyou.flat()
+P = pali.flat()
 
 SIX = [u"三十竟", u"九十單提法之一", u"八波羅夷法", u"安居揵度竟", u"法揵度具足竟", u"毘尼增一具足竟"]
 # 二十犍度之末界（第 111 輪補）：迦絺那衣一段之界作「迦絺那衣具足竟」，不帶「揵度」二字，
@@ -141,6 +143,21 @@ for k in y_key:
     bad.append(u"根有律篇缺：%s" % k)
 if not y_len:
     bad.append(u"根有律字數不足：%d" % len(Y))
+# 巴利律（第 117 輪入冊）：SuttaCentral 六檔（戒本二・分別二・犍度・附隨）
+p_head = P.startswith(u"Dvemātikāpāḷi")
+P_KEY = [u"Pārājika", u"Saṅghādisesa", u"Nissaggiya", u"Pācittiya",
+         u"Pāṭidesanīya", u"Sekhiya", u"Adhikaraṇasamatha"]
+p_key = [k for k in P_KEY if k not in P]
+p_files = len(pali.files())
+p_len = len(P) >= 3000000
+if not p_head:
+    bad.append(u"巴利律首不合")
+if p_files != 6:
+    bad.append(u"巴利律檔數 %d（宜 6）" % p_files)
+for k in p_key:
+    bad.append(u"巴利律篇缺：%s" % k)
+if not p_len:
+    bad.append(u"巴利律字數不足：%d" % len(P))
 if not s_head:
     bad.append(u"十誦律首不合")
 if s_miss:
@@ -150,13 +167,14 @@ for k in s_key:
 if not s_len:
     bad.append(u"十誦律字數不足：%d" % len(S))
 
-print(u"管轄｜四分律 %d 字（首 %s・尾 %s・段標 %d/%d・犍度 %d/20）｜五分律 %d 字（卷 %d/30・分 %d/5・題 %d 見）｜十誦律 %d 字（卷 %d/61・篇 %d/9）｜僧祇律 %d 字（卷 %d/40・篇 %d/9）｜根有律 %d 字（卷 %d/50・尼 %d/20・篇 %d/8）" % (
+print(u"管轄｜四分律 %d 字（首 %s・尾 %s・段標 %d/%d・犍度 %d/20）｜五分律 %d 字（卷 %d/30・分 %d/5・題 %d 見）｜十誦律 %d 字（卷 %d/61・篇 %d/9）｜僧祇律 %d 字（卷 %d/40・篇 %d/9）｜根有律 %d 字（卷 %d/50・尼 %d/20・篇 %d/8）｜巴利律 %d 字（六檔・篇 %d/7）" % (
     len(V), u"合" if q_head else u"不合", u"合" if q_tail else u"不合",
     len(SIX) - len(q_seg), len(SIX), len(K20) - len(q_k20),
     len(F), 30 - len(miss), len(F5) - len(f_fen), len(markers),
     len(S), 61 - len(s_miss), len(S_KEY) - len(s_key),
     len(G), 40 - len(g_miss), len(G_KEY) - len(g_key),
-    len(Y), 50 - len(y_miss_b), 20 - len(y_miss_n), len(Y_KEY) - len(y_key)))
+    len(Y), 50 - len(y_miss_b), 20 - len(y_miss_n), len(Y_KEY) - len(y_key),
+    len(P), len(P_KEY) - len(p_key)))
 if VERBOSE:
     for s in SIX:
         print(u"  段標｜%s｜%s" % (s, u"有" if s in V else u"無"))
@@ -164,7 +182,7 @@ if NEGTEST:
     caught = any(u"段標缺" in x for x in bad)
     print(u"負測｜植「此形絕不應有」於界標，逮 %s（宜逮）" % (u"有" if caught else u"未逮"))
     sys.exit(0 if caught else 1)
-print(u"判：五典語料首尾完整、卷數無缺" if not bad else u"判：%d 事病" % len(bad))
+print(u"判：六典語料首尾完整、結構無缺" if not bad else u"判：%d 事病" % len(bad))
 for x in bad:
     print(u"  × " + x)
 sys.exit(1 if bad else 0)
