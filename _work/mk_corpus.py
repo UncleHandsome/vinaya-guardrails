@@ -8,8 +8,9 @@
   四、<pb>、<lb>、<anchor>、<cb:juan fun="close"> 無文可錄，略之；<cb:juan fun="open"> 為卷界。
   五、每卷之前加「{題}卷第X」，以存卷次（原 XML 之卷界僅有 n= 屬性）。
 用法：
-  python -X utf8 _work/mk_corpus.py [--xml PATH] [--out DIR] [--title 題] [--last N]
+  python -X utf8 _work/mk_corpus.py [--xml PATH] [--out DIR] [--title 題] [--last N] [--prefix 字]
   預設：--xml _work/_ship/T23n1435.xml --out 十誦律 --title 十誦律 --last 61
+  --prefix 用於同一資料夾收兩部（如根有律之比丘 50 卷與尼 20 卷）。
 """
 import io
 import os
@@ -90,6 +91,7 @@ def main():
     out = opt(u"--out", u"十誦律")
     title = opt(u"--title", u"十誦律")
     last = int(opt(u"--last", u"61"))
+    prefix = opt(u"--prefix", u"")
     body = ET.parse(src).getroot().find(".//t:text/t:body", NS)
     scan(body)
     if cur:
@@ -110,7 +112,7 @@ def main():
             if a <= n <= b:
                 parts.append(u"%s卷%s\n\n%s\n" % (title, cn(n), txt.strip()))
                 total += len(txt.strip())
-        name = u"%02d-%02d原文.txt" % (a, b)
+        name = u"%s%02d-%02d原文.txt" % (prefix, a, b)
         io.open(os.path.join(outdir, name), "w", encoding="utf-8", newline=u"").write(u"\n".join(parts))
         print(u"出 %s：%d 卷・%d 字" % (
             name, sum(1 for n, _ in vols if a <= n <= b), sum(len(t) for n, t in vols if a <= n <= b)))

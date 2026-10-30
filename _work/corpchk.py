@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""第 26 尺：四典語料之完整性（corpchk）——尺之底，亦須有尺。
+"""第 26 尺：五典語料之完整性（corpchk）——尺之底，亦須有尺。
 
 緣起：negchk 之「四分律 0 見」以 `_tk.VINAYA` 為尺，wufenchk 之「五分律無據」以 `wufen.flat()` 為尺；
       尺之底若缺卷、截尾、少檔，則二尺之綠皆為假綠。此目量其底，不量書。
@@ -21,6 +21,7 @@ import _tk
 import wufen
 import shisong
 import sengqi
+import genyou
 
 ARGS = sys.argv[1:]
 VERBOSE = u"-v" in ARGS
@@ -29,6 +30,7 @@ V = _tk.VINAYA
 F = wufen.flat()
 S = shisong.flat()
 G = sengqi.flat()
+Y = genyou.flat()
 
 SIX = [u"三十竟", u"九十單提法之一", u"八波羅夷法", u"安居揵度竟", u"法揵度具足竟", u"毘尼增一具足竟"]
 # 二十犍度之末界（第 111 輪補）：迦絺那衣一段之界作「迦絺那衣具足竟」，不帶「揵度」二字，
@@ -116,6 +118,29 @@ for k in g_key:
     bad.append(u"僧祇律篇缺：%s" % k)
 if not g_len:
     bad.append(u"僧祇律字數不足：%d" % len(G))
+# 根本說一切有部律（第 116 輪入冊）：T23n1442 比丘五十卷＋T23n1443 尼二十卷；
+# 其篇名用根有自家語（波羅市迦・僧伽伐尸沙・泥薩祇波逸底迦・波逸底迦・波羅底提舍尼）。
+y_head = Y.startswith(u"根本說一切有部毘奈耶卷一")
+# 卷題在原文另起一行；若在折標點後取，「卷一」會與次行「三藏」黏成「一三」。故取原文與行尾。
+YR = genyou.raw()
+y_bh = [cn(x) for x in re.findall(u"根本說一切有部毘奈耶卷([一二三四五六七八九十]+)\n", YR)]
+y_ni = [cn(x) for x in re.findall(u"根本說一切有部苾芻尼毘奈耶卷([一二三四五六七八九十]+)\n", YR)]
+y_miss_b = [v for v in range(1, 51) if v not in set(y_bh)]
+y_miss_n = [v for v in range(1, 21) if v not in set(y_ni)]
+Y_KEY = [u"波羅市迦", u"僧伽伐尸沙", u"泥薩祇波逸底迦", u"波逸底迦",
+         u"波羅底提舍尼", u"眾學", u"滅諍", u"苾芻尼"]
+y_key = [k for k in Y_KEY if k not in Y]
+y_len = len(Y) >= 500000
+if not y_head:
+    bad.append(u"根有律首不合")
+if y_miss_b:
+    bad.append(u"根有律缺卷：%s" % u"、".join(str(x) for x in y_miss_b))
+if y_miss_n:
+    bad.append(u"根有尼律缺卷：%s" % u"、".join(str(x) for x in y_miss_n))
+for k in y_key:
+    bad.append(u"根有律篇缺：%s" % k)
+if not y_len:
+    bad.append(u"根有律字數不足：%d" % len(Y))
 if not s_head:
     bad.append(u"十誦律首不合")
 if s_miss:
@@ -125,12 +150,13 @@ for k in s_key:
 if not s_len:
     bad.append(u"十誦律字數不足：%d" % len(S))
 
-print(u"管轄｜四分律 %d 字（首 %s・尾 %s・段標 %d/%d・犍度 %d/20）｜五分律 %d 字（卷 %d/30・分 %d/5・題 %d 見）｜十誦律 %d 字（卷 %d/61・篇 %d/9）｜僧祇律 %d 字（卷 %d/40・篇 %d/9）" % (
+print(u"管轄｜四分律 %d 字（首 %s・尾 %s・段標 %d/%d・犍度 %d/20）｜五分律 %d 字（卷 %d/30・分 %d/5・題 %d 見）｜十誦律 %d 字（卷 %d/61・篇 %d/9）｜僧祇律 %d 字（卷 %d/40・篇 %d/9）｜根有律 %d 字（卷 %d/50・尼 %d/20・篇 %d/8）" % (
     len(V), u"合" if q_head else u"不合", u"合" if q_tail else u"不合",
     len(SIX) - len(q_seg), len(SIX), len(K20) - len(q_k20),
     len(F), 30 - len(miss), len(F5) - len(f_fen), len(markers),
     len(S), 61 - len(s_miss), len(S_KEY) - len(s_key),
-    len(G), 40 - len(g_miss), len(G_KEY) - len(g_key)))
+    len(G), 40 - len(g_miss), len(G_KEY) - len(g_key),
+    len(Y), 50 - len(y_miss_b), 20 - len(y_miss_n), len(Y_KEY) - len(y_key)))
 if VERBOSE:
     for s in SIX:
         print(u"  段標｜%s｜%s" % (s, u"有" if s in V else u"無"))
@@ -138,7 +164,7 @@ if NEGTEST:
     caught = any(u"段標缺" in x for x in bad)
     print(u"負測｜植「此形絕不應有」於界標，逮 %s（宜逮）" % (u"有" if caught else u"未逮"))
     sys.exit(0 if caught else 1)
-print(u"判：四典語料首尾完整、卷數無缺" if not bad else u"判：%d 事病" % len(bad))
+print(u"判：五典語料首尾完整、卷數無缺" if not bad else u"判：%d 事病" % len(bad))
 for x in bad:
     print(u"  × " + x)
 sys.exit(1 if bad else 0)
