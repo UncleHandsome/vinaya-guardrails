@@ -1,13 +1,15 @@
 # -*- coding: utf-8 -*-
-"""十線地圖指針尺（mapchk・第 75 輪立）：卷首《十線地圖》之行・指針・宣稱・形制四目對合。
+"""十一線地圖指針尺（mapchk・第 75 輪立）：卷首《十一線地圖》之行・指針・宣稱・形制四目對合。
 一、指針：每一表格行之『書中位置』須為書中實存之案例或小節；其『條號』須與附錄倒排所指同一位置
     （法源＝書中附錄《全戒本歷條總表》，本尺不另立第二套落點）。
 二、宣稱：①導言「十線共X行，點名Y案」須等於實數；②「第N章（M案）」須等於該章案例實數；
     ③標題與導引中以「N 場／N 樁」計該線行數者，須等於該線實有之表格行數。
-三、形制：十線之 H2 序號連貫（一〜十）；每一線須有導引段（題與表之間有文）與『現代維度』段。
-四、《附記》之『抽哪幾線』須覆蓋一〜十，不得有線無所歸（語義之當否非尺所能判，只判有無所歸）。
-口徑兩則（豁免亦是宣稱，故記於此）：①散句中之『一樁／一場』多作冠詞（如『禁了一樁』），不計為行數宣稱；
-②『點名Y案』唯計指到案例之行之去重者，指到小節者（『第N章第X節』）不算一案。
+三、形制：線之 H2 序號連貫（一〜十一）；每一線須有導引段（題與表之間有文）與『現代維度』段。
+四、《附記》之『抽哪幾線』須覆蓋一〜十一，不得有線無所歸（語義之當否非尺所能判，只判有無所歸）。
+口徑三則（豁免亦是宣稱，故記於此）：①散句中之『一樁／一場』多作冠詞（如『禁了一樁』），不計為行數宣稱；
+②『點名Y案』唯計指到案例之行之去重者，指到小節者（『第N章第X節』）不算一案；
+③跨典線（第十一線）之第二欄為《五分律》卷次而非四分律條號，故不校附錄倒排——此行之數當場印出，
+  其人數由 CROSSV 判（『卷』起首者），不靠欄目名；卷次之實另由 wufenchk 以鏡像引文之卷別核之。
 管轄自印：線數・資料行數・點名句數・涉章數・附錄鍵數俱當場印出（殭尺之綠非綠）。
 用法：python -X utf8 _work/mapchk.py [-v]
 """
@@ -74,6 +76,7 @@ HDR = re.compile(u"^## ([甲乙])、比丘尼?戒本：(.+?)（戒本")
 NUM = re.compile(u"^(\\d+)(?:～(\\d+))?\\.\\s")
 POS = re.compile(u"書中：(.+?)\\s*$")
 KEYS = (u"波羅夷", u"僧殘", u"二不定", u"捨墮", u"單提", u"提舍尼", u"眾學", u"七滅諍")
+CROSSV = re.compile(u"^卷[第]?[一二三四五六七八九十]+")   # 跨典線之第二欄：《五分律》卷次
 
 
 def nums_of(tiao):
@@ -94,7 +97,7 @@ def nums_of(tiao):
 
 def structure(L):
     apx = next(i for i, s in enumerate(L) if s.startswith(u"# 附錄"))
-    mlo = next(i for i, s in enumerate(L) if s.startswith(u"# 十線地圖"))
+    mlo = next(i for i, s in enumerate(L) if s.startswith(u"# 十一線地圖"))
     mhi = next(i for i in range(mlo + 1, len(L)) if L[i].startswith(u"# 【"))
     cases, secs, cur = {}, {}, None
     for i in range(mhi, apx):
@@ -164,6 +167,8 @@ def row_problems(L):
             js = [cn2int(m2.group(2))] + ([cn2int(m2.group(3))] if m2.group(3) else [])
             if any((c, j) not in secs for j in js):
                 bad.append((ln_, u"小節查無", pos))
+        if CROSSV.match(tiao):
+            continue
         if u"第" in tiao and u"條" in tiao:
             who = u"尼" if tiao.startswith(u"尼") else u"比"
             key = next((x for x in KEYS if x in tiao), None)
@@ -204,7 +209,7 @@ def check():
                             (m.group(1), m.group(2), _cn(x["k"]), len(x["rows"]))))
     bad += row_problems(L)
     it = u"".join(L[mlo:xian[0]["ln"] - 1])
-    m = re.search(u"十線共([一二三四五六七八九十百]+)行，點名([一二三四五六七八九十百]+)案", it)
+    m = re.search(u"(?:十|十一)線共([一二三四五六七八九十百]+)行，點名([一二三四五六七八九十百]+)案", it)
     # 『案』唯計指到案例者；指到小節（『第N章第X節』）之行不算一案——程序之落點不得冒充案例之戶口。
     ncase = len({r[1] for r in data if MPCASE.match(r[1])})
     if not m:
@@ -231,13 +236,15 @@ def check():
         for _l, a, b, _c in fu[0]["rows"]:
             for t in re.findall(u"[一二三四五六七八九十]+", b):
                 v = cn2int(t)
-                if 1 <= v <= 10:
+                if 1 <= v <= len(xian):
                     cov.add(v)
-        missx = [i for i in range(1, 11) if i not in cov]
+        missx = [i for i in range(1, len(xian) + 1) if i not in cov]
         if missx:
             bad.append((fu[0]["ln"], u"附記未覆蓋", u"第 %s 線無所歸" % u"、".join(_cn(i) for i in missx)))
-    print(u"管轄｜十線 %d・資料行 %d・點名 %d 案・涉章 %d・案例戶口 %d・附錄鍵 %d" % (
-        len(xian), len(data), ncase, len({r[1][:r[1].index(u"章") + 1] for r in data}), len(cases), len(inv)))
+    cross = [r for r in data if CROSSV.match(r[2])]
+    print(u"管轄｜線 %d・資料行 %d（跨典 %d，不校四分條號）・點名 %d 案・涉章 %d・案例戶口 %d・附錄鍵 %d" % (
+        len(xian), len(data), len(cross), ncase,
+        len({r[1][:r[1].index(u"章") + 1] for r in data}), len(cases), len(inv)))
     if u"-v" in sys.argv:
         for x in xian:
             print(u"  L%-5d %-32s 行 %d・導引 %d 段・現代維度 %s" % (

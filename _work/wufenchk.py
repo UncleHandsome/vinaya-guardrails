@@ -1,24 +1,74 @@
 # -*- coding: utf-8 -*-
 """第 24 尺：化地部鏡像之引文核（《五分律》語料）。
 
-管轄：【化地部鏡像…】塊內之「」引文（折標點後 ≥10 字者）。
-判：每一段須為《五分律》三十卷之連寫子串（以「……」分段）；否則紅並點名。
+管轄二目：
+子・【化地部鏡像…】塊內之「」引文（折標點後 ≥10 字者）——每一段須為《五分律》三十卷之連寫子串
+    （以「……」分段）；否則紅並點名。
+丑・《十一線地圖》第十一線（兩典對照）之跨典行——第二欄所稱「卷X」須真為該案例鏡像引文之所在卷：
+    取該案例之【化地部鏡像】塊、「」引文 ≥6 字者，逐一按卷核之；所稱之卷不在其中者紅，
+    且該案例無鏡可核者亦紅（索引不得空指）。此目之縫：卷次非自成之宣稱，皆由引文之實位反查。
 說明：此欄之引文不加粗體——粗體＋引號之形仍專屬《四分律》，由 hlchk 之戊・壬兩軸守之；
       本尺只守「五分律之文不得出五分律之外」，與四分律語料兩不相混。
-用法：python -X utf8 _work/wufenchk.py [-v]
+用法：python -X utf8 _work/wufenchk.py [-v] [--book PATH]（--book 供負測，不寫檔）
 """
 import io
 import os
 import re
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "_work"))
 import hulan_path as HP
 import wufen
 
+ARGS = sys.argv[1:]
 BOOK = HP.SRC
+if u"--book" in ARGS:
+    BOOK = ARGS[ARGS.index(u"--book") + 1]
+VERBOSE = u"-v" in ARGS
 L = io.open(BOOK, encoding="utf-8", newline="").read().split(u"\r\n")
+S = u"零一二三四五六七八九"
+
+
+def cn2int(s):
+    s = s.strip()
+    if s.isdigit():
+        return int(s)
+    tot, cur = 0, 0
+    for ch in s:
+        if ch == u"百":
+            tot += (cur or 1) * 100
+            cur = 0
+        elif ch == u"十":
+            tot += (cur or 1) * 10
+            cur = 0
+        elif ch in S:
+            cur = S.index(ch)
+    return tot + cur
+
+
+# ── 卷別索引：以卷題行切三十卷（卷題之形如「五分律卷第二(彌沙塞)」，不作字面依賴）──
+VRE = re.compile(u"(?m)^.{0,6}卷[第]?[一二三四五六七八九十]+.{0,12}$")
+VOLS = []
+for _f in sorted(os.listdir(os.path.join(ROOT, u"五分律"))):
+    if not _f.endswith(u".txt"):
+        continue
+    _t = io.open(os.path.join(ROOT, u"五分律", _f), encoding="utf-8").read()
+    _cuts = [0] + [m.start() for m in VRE.finditer(_t) if m.start() > 0]
+    for _k in range(len(_cuts)):
+        _j = _cuts[_k + 1] if _k + 1 < len(_cuts) else len(_t)
+        VOLS.append(wufen.norm(_t[_cuts[_k]:_j]))
+assert len(VOLS) >= 30, u"卷別索引 %d 卷（宜 30）" % len(VOLS)
+VOLS = VOLS[:30]
+
+
+def vols_of(q):
+    n = wufen.norm(q)
+    return {i + 1 for i, v in enumerate(VOLS) if n in v}
+
+
+# ── 子：鏡像引文 ────────────────────────────────────────────────
 blocks = []
 cur = None
 for i, l in enumerate(L):
@@ -33,7 +83,7 @@ for i, l in enumerate(L):
 n_q = n_bad = 0
 bad = []
 for ln, lines in blocks:
-    for m in re.finditer(u"「([^」]+)」", u"\n".join(lines)):
+    for m in re.finditer(u"「([^」]+)」", u"".join(lines)):
         q = m.group(1)
         if len(wufen.norm(q)) < 10:
             continue
@@ -42,7 +92,73 @@ for ln, lines in blocks:
             n_bad += 1
             bad.append((ln, q[:44]))
 print(u"子 化地部鏡像：%d 塊・引文 %d 段入閘（五分律無據 %d）" % (len(blocks), n_q, n_bad))
-if u"-v" in sys.argv:
+
+
+# ── 丑：第十一線之跨典行，卷次須合鏡像引文之實位 ────────────────────
+def span(ch, case):
+    a, cur = None, None
+    for i, s in enumerate(L):
+        mm = re.match(u"^# 第([一二三四五六七八九十]+)章", s)
+        if mm:
+            if a is not None:
+                return a, i
+            cur = mm.group(1)
+            continue
+        if a is None:
+            if cur == ch and re.match(u"^#### 案例%s[：:]" % case, s):
+                a = i
+        elif re.match(u"^#{1,4} ", s):
+            return a, i
+    return a, len(L)
+
+
+def quotes_in(ch, case):
+    a, b = span(ch, case)
+    if a is None:
+        return None
+    qs = []
+    for s in L[a:b]:
+        if s.startswith(u"> **【化地部鏡像"):
+            qs += re.findall(u"「([^」]+)」", s)
+    return qs
+
+
+XROW = re.compile(u"^\\| 第([一二三四五六七八九十]+)章案例([一二三四五六七八九十]+) \\| 卷[第]?([一二三四五六七八九十]+)")
+x_in = x_bad = 0
+xbad = []
+try:
+    x0 = next(i for i, s in enumerate(L) if s.startswith(u"## 十一、"))
+    x1 = next(i for i in range(x0 + 1, len(L)) if L[i].startswith(u"## ") or L[i].startswith(u"# "))
+except StopIteration:
+    x0 = x1 = None
+if x0 is not None:
+    for i in range(x0, x1):
+        m = XROW.match(L[i])
+        if not m:
+            continue
+        x_in += 1
+        ch, case, vol = m.group(1), m.group(2), cn2int(m.group(3))
+        qs = quotes_in(ch, case)
+        if qs is None:
+            x_bad += 1
+            xbad.append((i + 1, u"案例查無：第%s章案例%s" % (ch, case)))
+            continue
+        hits = [q for q in qs if len(wufen.norm(q)) >= 6]
+        if not hits:
+            x_bad += 1
+            xbad.append((i + 1, u"無鏡可核：第%s章案例%s" % (ch, case)))
+            continue
+        got = set()
+        for q in hits:
+            got |= vols_of(q)
+        if vol not in got:
+            x_bad += 1
+            xbad.append((i + 1, u"卷次不合：稱卷%s｜引文實見卷%s" % (
+                cn2int(m.group(3)), u"、".join(str(x) for x in sorted(got)) or u"無")))
+print(u"丑 十一線跨典：%d 行入閘（卷次不符或無鏡可核 %d）" % (x_in, x_bad))
+if VERBOSE:
     for ln, q in bad:
         print(u"    × L%d｜%s" % (ln, q))
-sys.exit(1 if n_bad else 0)
+    for ln, q in xbad:
+        print(u"    × L%d｜%s" % (ln, q))
+sys.exit(1 if (n_bad or x_bad) else 0)

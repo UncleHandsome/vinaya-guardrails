@@ -6,7 +6,7 @@
     中間層與附論（###/#### 【…】）；H4 之散文子項（如『1. 什麼是性戒』）由目錄撮述或不列，不作要求，
     但其數須當場印出。『第N部』以 ### **【…】** 之形入目錄，另目校之。
     另二目（第 76 輪添・79 輪改護作者之制）：書中有『# 附錄』H1 則目錄須有其條；
-    十線地圖之**條目**須列於目錄之末（尾聲之後）且自注『前置於第一部之前』，
+    十一線地圖之**條目**須列於目錄之末（尾聲之後）且自注『前置於第一部之前』，
     其**正文區塊**須仍在第一部之前——目錄列末・正文排先乃作者兩地之制，非倒置。
 用法：python -X utf8 _work/toccensus.py [-v]
 """
@@ -45,7 +45,7 @@ def norm(s):
 def run():
     L = io.open(BOOK, encoding="utf-8-sig").read().replace("\r\n", "\n").split("\n")
     dlo = next(i for i, s in enumerate(L) if s.startswith(u"# 【全書詳細目錄】"))
-    dhi = next(i for i in range(dlo + 1, len(L)) if L[i].startswith(u"# 十線地圖"))
+    dhi = next(i for i in range(dlo + 1, len(L)) if L[i].startswith(u"# 十一線地圖"))
     apx = next(i for i, s in enumerate(L) if s.startswith(u"# 附錄"))
     toc = norm(u"".join(L[dlo + 1:dhi]))
     toc_items = [s for s in L[dlo + 1:dhi] if re.match(u"^\\s*[*\\-] ", s)]
@@ -92,7 +92,7 @@ def run():
     if any(s.startswith(u"# 附錄") for s in L) and not any(u"附錄　全戒本歷條總表" in s for s in toc_items):
         bad.append((dlo + 1, u"目錄漏附錄", u"書中有附錄 H1 而目錄無其條"))
     reg = L[dlo + 1:dhi]
-    i_x = next((i for i, s in enumerate(reg) if s.startswith(u"* **") and u"十線地圖" in s), None)
+    i_x = next((i for i, s in enumerate(reg) if s.startswith(u"* **") and u"十一線地圖" in s), None)
     i_1 = next((i for i, s in enumerate(reg) if u"【第一部" in s), None)
     i_z = next((i for i, s in enumerate(reg) if u"尾聲" in s), None)
     # 作者之制（第 79 輪正 76 輪依外路之誤移）：十線地圖之**條目**列於目錄之末（末章尾聲之後），
@@ -100,15 +100,15 @@ def run():
     # 故括注『前置於第一部之前』即此制之法源：缺括注而列末，才是真『倒置』（讀者求不得）。
     if i_x is not None:
         if i_z is not None and i_x < i_z:
-            bad.append((dlo + 1 + i_x, u"目錄序位", u"十線地圖條目列於尾聲之前（第 %d 行，尾聲在第 %d 行）"
+            bad.append((dlo + 1 + i_x, u"目錄序位", u"十一線地圖條目列於尾聲之前（第 %d 行，尾聲在第 %d 行）"
                                 u"——作者之制為列於目錄之末" % (i_x + 1, i_z + 1)))
         if u"前置於第一部之前" not in reg[i_x]:
             bad.append((dlo + 1 + i_x, u"目錄序位無交代",
                         u"條目列末而不注其正文之實位，讀者求不得：%s" % reg[i_x][:40]))
-    b_x = next((i for i, s in enumerate(L) if s.startswith(u"# ") and u"十線地圖" in s), None)
+    b_x = next((i for i, s in enumerate(L) if s.startswith(u"# ") and u"十一線地圖" in s), None)
     b_1 = next((i for i, s in enumerate(L) if s.startswith(u"# 【第一部")), None)
     if b_x is not None and b_1 is not None and b_x > b_1:
-        bad.append((b_x + 1, u"正文序位", u"十線地圖區塊（L%d）在第一部（L%d）之後——作者自標『前置於第一部之前』"
+        bad.append((b_x + 1, u"正文序位", u"十一線地圖區塊（L%d）在第一部（L%d）之後——作者自標『前置於第一部之前』"
                     % (b_x + 1, b_1 + 1)))
     # 章條之副題（第 82 輪立）：目錄之章條若帶副題，須與正文該章之 H2 副題逐字相合。
     # 病源：第十四・十五章換稿後，正文之副題已改，目錄仍存舊稿之兩句（『身體純化…』『度人考核…』），
