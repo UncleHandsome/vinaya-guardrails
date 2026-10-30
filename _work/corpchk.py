@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""第 26 尺：三典語料之完整性（corpchk）——尺之底，亦須有尺。
+"""第 26 尺：四典語料之完整性（corpchk）——尺之底，亦須有尺。
 
 緣起：negchk 之「四分律 0 見」以 `_tk.VINAYA` 為尺，wufenchk 之「五分律無據」以 `wufen.flat()` 為尺；
       尺之底若缺卷、截尾、少檔，則二尺之綠皆為假綠。此目量其底，不量書。
@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.join(ROOT, "_work"))
 import _tk
 import wufen
 import shisong
+import sengqi
 
 ARGS = sys.argv[1:]
 VERBOSE = u"-v" in ARGS
@@ -27,6 +28,7 @@ NEGTEST = u"--negtest" in ARGS
 V = _tk.VINAYA
 F = wufen.flat()
 S = shisong.flat()
+G = sengqi.flat()
 
 SIX = [u"三十竟", u"九十單提法之一", u"八波羅夷法", u"安居揵度竟", u"法揵度具足竟", u"毘尼增一具足竟"]
 # 二十犍度之末界（第 111 輪補）：迦絺那衣一段之界作「迦絺那衣具足竟」，不帶「揵度」二字，
@@ -97,6 +99,23 @@ S_KEY = [u"四波羅夷法", u"僧殘法", u"捨墮法", u"波逸提法", u"提�
          u"眾學法", u"滅諍法", u"毘尼序", u"比丘尼"]
 s_key = [k for k in S_KEY if k not in S]
 s_len = len(S) >= 600000
+# 摩訶僧祇律（第 115 輪入冊）：CBETA T22n1425 轉出，四十卷；其篇名用僧祇自家語（僧伽婆尸沙・
+# 尼薩耆波夜提・波夜提・波羅提提舍尼・雜跋渠），故以彼語立檢，不以四分語套之。
+g_head = G.startswith(u"摩訶僧祇律卷一")
+g_mark = [cn(x) for x in re.findall(u"摩訶僧祇律卷([一二三四五六七八九十]+)", G)]
+g_miss = [v for v in range(1, 41) if v not in set(g_mark)]
+G_KEY = [u"四波羅夷法", u"僧伽婆尸沙", u"尼薩耆波夜提", u"波夜提", u"波羅提提舍尼",
+         u"眾學法", u"滅諍法", u"雜跋渠", u"比丘尼"]
+g_key = [k for k in G_KEY if k not in G]
+g_len = len(G) >= 400000
+if not g_head:
+    bad.append(u"僧祇律首不合")
+if g_miss:
+    bad.append(u"僧祇律缺卷：%s" % u"、".join(str(x) for x in g_miss))
+for k in g_key:
+    bad.append(u"僧祇律篇缺：%s" % k)
+if not g_len:
+    bad.append(u"僧祇律字數不足：%d" % len(G))
 if not s_head:
     bad.append(u"十誦律首不合")
 if s_miss:
@@ -106,11 +125,12 @@ for k in s_key:
 if not s_len:
     bad.append(u"十誦律字數不足：%d" % len(S))
 
-print(u"管轄｜四分律 %d 字（首 %s・尾 %s・段標 %d/%d・犍度 %d/20）｜五分律 %d 字（卷 %d/30・分 %d/5・題 %d 見）｜十誦律 %d 字（卷 %d/61・篇 %d/9）" % (
+print(u"管轄｜四分律 %d 字（首 %s・尾 %s・段標 %d/%d・犍度 %d/20）｜五分律 %d 字（卷 %d/30・分 %d/5・題 %d 見）｜十誦律 %d 字（卷 %d/61・篇 %d/9）｜僧祇律 %d 字（卷 %d/40・篇 %d/9）" % (
     len(V), u"合" if q_head else u"不合", u"合" if q_tail else u"不合",
     len(SIX) - len(q_seg), len(SIX), len(K20) - len(q_k20),
     len(F), 30 - len(miss), len(F5) - len(f_fen), len(markers),
-    len(S), 61 - len(s_miss), len(S_KEY) - len(s_key)))
+    len(S), 61 - len(s_miss), len(S_KEY) - len(s_key),
+    len(G), 40 - len(g_miss), len(G_KEY) - len(g_key)))
 if VERBOSE:
     for s in SIX:
         print(u"  段標｜%s｜%s" % (s, u"有" if s in V else u"無"))
@@ -118,7 +138,7 @@ if NEGTEST:
     caught = any(u"段標缺" in x for x in bad)
     print(u"負測｜植「此形絕不應有」於界標，逮 %s（宜逮）" % (u"有" if caught else u"未逮"))
     sys.exit(0 if caught else 1)
-print(u"判：三典語料首尾完整、卷數無缺" if not bad else u"判：%d 事病" % len(bad))
+print(u"判：四典語料首尾完整、卷數無缺" if not bad else u"判：%d 事病" % len(bad))
 for x in bad:
     print(u"  × " + x)
 sys.exit(1 if bad else 0)
