@@ -1,0 +1,88 @@
+# -*- coding: utf-8 -*-
+"""第 26 尺：二典語料之完整性（corpchk）——尺之底，亦須有尺。
+
+緣起：negchk 之「四分律 0 見」以 `_tk.VINAYA` 為尺，wufenchk 之「五分律無據」以 `wufen.flat()` 為尺；
+      尺之底若缺卷、截尾、少檔，則二尺之綠皆為假綠。此目量其底，不量書。
+判：①四分律——首作「四分律卷第一」、尾作「毘尼增一具足竟」（全帙之末），六檔之界標俱在，
+      字數不下 60 萬；②五分律——首作「彌沙塞部和醯五分律卷第一」、尾作全典之跋（「同舟云爾」），
+      卷題一至三十無缺，字數不下 26 萬。凡一不合者紅。
+負測：`--negtest` 追加一必不可見之界標，尺須逮之。
+用法：python -X utf8 _work/corpchk.py [-v] [--negtest]
+"""
+import io
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "_work"))
+import _tk
+import wufen
+
+ARGS = sys.argv[1:]
+VERBOSE = u"-v" in ARGS
+NEGTEST = u"--negtest" in ARGS
+V = _tk.VINAYA
+F = wufen.flat()
+
+SIX = [u"三十竟", u"九十單提法之一", u"八波羅夷法", u"安居揵度竟", u"法揵度具足竟", u"毘尼增一具足竟"]
+if NEGTEST:
+    SIX = SIX + [u"此形絕不應有"]
+
+CN = u"一二三四五六七八九十"
+
+
+def cn(s):
+    if len(s) == 1:
+        return 10 if s == u"十" else CN.index(s) + 1
+    if s[0] == u"十":
+        return 10 + CN.index(s[1]) + 1
+    t = CN.index(s[0]) + 1
+    if s[1] == u"十":
+        return t * 10 + (CN.index(s[2]) + 1 if len(s) > 2 else 0)
+    return t * 10 + CN.index(s[1]) + 1
+
+
+bad = []
+q_head = V.startswith(u"四分律卷第一")
+q_tail = V.endswith(u"毘尼增一具足竟")
+q_seg = [s for s in SIX if s not in V]
+q_len = len(V) >= 600000
+if not q_head:
+    bad.append(u"四分律首不合")
+if not q_tail:
+    bad.append(u"四分律尾不合（末卷截斷？）")
+for s in q_seg:
+    bad.append(u"四分律段標缺：%s" % s)
+if not q_len:
+    bad.append(u"四分律字數不足：%d" % len(V))
+
+f_head = F.startswith(u"彌沙塞部和醯五分律卷第一")
+f_tail = F.endswith(u"同舟云爾")
+markers = [cn(x) for x in re.findall(u"五分律卷[第]?([一二三四五六七八九十]+)", F)]
+miss = [v for v in range(1, 31) if v not in set(markers)]
+f_len = len(F) >= 260000
+if not f_head:
+    bad.append(u"五分律首不合")
+if not f_tail:
+    bad.append(u"五分律尾不合（跋截斷？）")
+if miss:
+    bad.append(u"五分律缺卷：%s" % u"、".join(str(x) for x in miss))
+if not f_len:
+    bad.append(u"五分律字數不足：%d" % len(F))
+
+print(u"管轄｜四分律 %d 字（首 %s・尾 %s・段標 %d/%d）｜五分律 %d 字（卷 %d/30・題 %d 見）" % (
+    len(V), u"合" if q_head else u"不合", u"合" if q_tail else u"不合",
+    len(SIX) - len(q_seg), len(SIX), len(F), 30 - len(miss), len(markers)))
+if VERBOSE:
+    for s in SIX:
+        print(u"  段標｜%s｜%s" % (s, u"有" if s in V else u"無"))
+if NEGTEST:
+    caught = any(u"段標缺" in x for x in bad)
+    print(u"負測｜植「此形絕不應有」於界標，逮 %s（宜逮）" % (u"有" if caught else u"未逮"))
+    sys.exit(0 if caught else 1)
+print(u"判：二典語料首尾完整、卷數無缺" if not bad else u"判：%d 事病" % len(bad))
+for x in bad:
+    print(u"  × " + x)
+sys.exit(1 if bad else 0)
