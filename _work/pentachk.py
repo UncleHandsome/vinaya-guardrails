@@ -12,6 +12,11 @@
     與凡例改寬而正文未實，俱現形。（立尺之由：兩面既已入十誦・僧祇・根有・巴利，
     舊凡例「今唯《五分律》」「四部今止為校核之底，未入正文」遂成虛稱，而諸尺無一守之。）
 辰・塊內「N部」「N典」之自稱不得超過該塊實收之部數（式樣名「五部多棱鏡」先剝，不計）。
+巳・面內之卷次（第 127 輪立）：部名句內自稱「卷第X」「尼卷第X」者，X 須為該句某段引文實見之卷
+    （由 canonvol 之卷別索引反查，法源同 corpchk 之底）。可核者四部——五分・十誦・僧祇・根有；
+    四分本地之檔無逐卷之題（行首卷題只得二枚）、巴利無卷，故此二部於面內一標卷次即紅
+    （不可核者不得標，與『未覆核者不得掛號』之凡例同一心法）。
+    索引自身之缺號・非單調，本尺先量而後判——底不合則全紅。
 口徑：『』為他部引文之形（「」仍屬《四分律》與鏡像之形，由 hlchk 與 wufenchk 管）；
       四分以 `_tk.VINAYA` 核，餘五部各以其語料模組核。變音符號與異體不折。
 用法：python -X utf8 _work/pentachk.py [-v] [--negtest] [--book PATH]（後二者供負測，不寫檔）
@@ -26,6 +31,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "_work"))
 import hulan_path as HP
 import _tk, wufen, shisong, sengqi, genyou, pali
+import canonvol as CV
 
 ARGS = sys.argv[1:]
 VERBOSE = u"-v" in ARGS
@@ -39,6 +45,7 @@ MAP = {u"五分": wufen, u"十誦": shisong, u"僧祇": sengqi, u"根有": genyo
 OTHERS = (u"五分", u"十誦", u"僧祇", u"根有", u"巴利")
 NAMES = u"四分|五分|十誦|僧祇|根有|巴利"
 HEAD = re.compile(u"^(?:" + NAMES + u")")   # 句首部名即可，不強求冒號（「僧祇不以問答起…」亦一句之始）
+STATED = re.compile(u"(尼?)卷[第]?([一二三四五六七八九十]+)")
 S = u"零一二三四五六七八九"
 
 
@@ -81,10 +88,40 @@ def grab(mark):
 blocks = grab(u"【五部多棱鏡")
 mirrors = grab(u"【化地部鏡像")
 
+def shi(canon, s, qs):
+    """句內自稱之卷次，須落在該句引文實見之卷上。回（有無自稱，病句或 None）。"""
+    st = set()
+    for g1, g2 in STATED.findall(s):
+        v = CV.cn2int(g2)
+        st.add(100 + v if (g1 and canon == u"根有") else v)
+    if not st:
+        return False, None
+    said = u"、".join(CV.label(canon, x) for x in sorted(st))
+    if canon not in CV.VERIFIABLE:
+        return True, (u"卷次不可核", u"%s 標 %s（四分無逐卷之題、巴利無卷，故不得標）" % (canon, said))
+    got = set()
+    for q in qs:
+        got |= set(CV.vols(canon, q))
+    if st - got:
+        return True, (u"卷次不合", u"%s 稱 %s｜該句引文實見 %s" % (
+            canon, u"、".join(CV.label(canon, x) for x in sorted(st - got)),
+            u"、".join(CV.label(canon, x) for x in sorted(got)) or u"查無"))
+    return True, None
+
+
 n_q = n_bad = 0
 bad = []
 dist = {}
 QUOTED = set()          # 兩式實引之他部（卯・辰共帳）
+shi_in = 0
+# 巳・先量卷別之底，而後判面內之卷次（底不合則此目無一是）
+BASE = []
+for c in CV.VERIFIABLE:
+    miss, mono = CV.verify(c)
+    BASE.append((c, len(miss), mono))
+    if miss or not mono:
+        bad.append((0, u"卷別之底", u"%s 缺號 %d・單調 %s" % (c, len(miss), mono)))
+
 for ln, lines in blocks:
     txt = u"".join(lines)
     if NEGTEST:
@@ -97,9 +134,11 @@ for ln, lines in blocks:
             continue
         canon = m.group(0)
         nf = pali.norm if canon == u"巴利" else _tk.norm   # 尺之單位須與被量者同域
+        qs_here = []
         for q in re.findall(u"『([^』]+)』", s):
             if len(nf(q)) < 6:
                 continue
+            qs_here.append(q)
             seen.add(canon)          # 部數只計真帶引文之部；僅提及者不計
             n_q += 1
             if not has(canon, q):
@@ -107,6 +146,13 @@ for ln, lines in blocks:
                 bad.append((ln, canon, q[:36]))
             elif canon in OTHERS:
                 QUOTED.add(canon)
+        # 巳・句內卷次須為該句引文實見之卷；不可核之部（四分・巴利）一標即紅
+        states, err = shi(canon, s, qs_here)
+        if states:
+            shi_in += 1
+        if err:
+            n_bad += 1
+            bad.append((ln, err[0], err[1]))
     dist[len(seen)] = dist.get(len(seen), 0) + 1
     if len(seen) < 4:
         n_bad += 1
@@ -122,8 +168,10 @@ for ln, lines in mirrors:
             QUOTED.add(u"五分")
             break
 
-print(u"子・丑・寅・辰｜多棱鏡 %d 塊・引文 %d 段入閘（病 %d）｜部數分布 %s" % (
-    len(blocks), n_q, n_bad, u"／".join(u"%d部×%d" % (k, dist[k]) for k in sorted(dist))))
+print(u"子・丑・寅・辰・巳｜多棱鏡 %d 塊・引文 %d 段入閘・稱卷 %d 句（病 %d）｜部數分布 %s" % (
+    len(blocks), n_q, shi_in, len(bad), u"／".join(u"%d部×%d" % (k, dist[k]) for k in sorted(dist))))
+print(u"卷別之底｜%s" % u"・".join(u"%s 缺%d%s" % (c, mi, u"" if mo else u"・非單調")
+                                  for c, mi, mo in BASE))
 
 
 # ── 卯・凡例稱部之帳（函式化：負測得真投假帳）────────────────────
@@ -166,12 +214,22 @@ if NEGTEST:
     fake = QUOTED | {u"十誦"}
     n2, out2 = mao([u"**（校核之底假帳）《十誦律》今止為校核之底，未入正文。"], fake)
     n3, out3 = mao([u"**（部派對照假帳）凡引他部律典（今唯《五分律》）者，另立一欄。"], fake)
+    # 巳・卷次之負測：誤卷須逮、不可核之部標卷須逮、正卷須放（通道未證則尺亦待證）
+    q5 = u"屏處者：眼所不見處"
+    e_wrong = shi(u"五分", u"五分（卷第九）：『" + q5 + u"』。", [q5])[1]
+    e_unver = shi(u"四分", u"四分（卷第九十九）：『屏處者，見屏處、聞屏處』。",
+                  [u"屏處者，見屏處、聞屏處"])[1]
+    e_right = shi(u"五分", u"五分（卷第四）：『" + q5 + u"』。", [q5])[1]
     print(u"負測・引文｜植『此形絕不應有』於根有句：逮 %s（宜逮）" % (u"有" if caught else u"未逮"))
     print(u"負測・凡例過稱｜植『十誦未入正文』而帳中已引：逮 %s・入閘 %d（宜逮 1）" % (
         u"有" if out2 else u"未逮", n2))
     print(u"負測・凡例不及｜植『今唯五分』而帳中有巴利：逮 %s・入閘 %d（宜逮 1）" % (
         u"有" if out3 else u"未逮", n3))
-    sys.exit(0 if (caught and out2 and out3 and n2 == 1 and n3 == 1) else 1)
+    print(u"負測・卷次｜五分植卷第九（實卷第四）：逮 %s（宜逮）" % (u"有" if e_wrong else u"未逮"))
+    print(u"負測・卷次｜四分植卷第九十九（不可核之部）：逮 %s（宜逮）" % (u"有" if e_unver else u"未逮"))
+    print(u"負測・卷次｜正卷自證（五分卷第四宜放）：%s（宜無病）" % (u"無病" if e_right is None else e_right[1]))
+    sys.exit(0 if (caught and out2 and out3 and e_wrong and e_unver and e_right is None
+                   and n2 == 1 and n3 == 1) else 1)
 print(u"判：多棱鏡引文俱有據、部數俱足、凡例稱部對實收之帳" if not n_bad
       else u"判：%d 事病（引文 %d・凡例 %d）" % (n_bad, len(bad), len(mbad)))
 sys.exit(1 if n_bad else 0)
