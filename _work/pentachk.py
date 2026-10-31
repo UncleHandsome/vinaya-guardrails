@@ -60,10 +60,11 @@ for ln, lines in blocks:
         if not m:
             continue
         canon = m.group(0)
-        seen.add(canon)
+        nf = pali.norm if canon == u"巴利" else _tk.norm   # 尺之單位須與被量者同域
         for q in re.findall(u"『([^』]+)』", s):
-            if len(_tk.norm(q)) < 6:
+            if len(nf(q)) < 6:
                 continue
+            seen.add(canon)          # 部數只計真帶引文之部；僅提及者不計
             n_q += 1
             if not has(canon, q):
                 n_bad += 1
