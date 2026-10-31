@@ -13,6 +13,10 @@
 卯・鏡像塊內「」短引（折標點後 4–9 字者）——須見於《五分律》或《四分律》之一；
     兩典俱無者紅（短引不得以自撰之語冒充引文）。本書自標之記法（「此形在此律 0 見」）入豁免，
     逐條記由並印出人數。口徑：≥10 字者歸子目（只認五分律），故本目不重複管之。
+辰・鏡像塊內之專名（人名・城名・國名），須與塊內引文同段共見（第 129 輪立，名單・異形俱在
+    共器 `propernames`，與 pentachk 之午目同帳，不兩抄）。立尺之由：《五分律》通篇作「調達」，
+    全典 0 見「提婆達多」——敘事之異名須有帳，不然「各從其語」之凡例無從落地。
+    塊內無可定位之引文者報「未置」，不判亦不混入綠。
 說明：此欄之引文不加粗體——粗體＋引號之形仍專屬《四分律》，由 hlchk 之戊・壬兩軸守之；
       本尺只守「五分律之文不得出五分律之外」，與四分律語料兩不相混。
 用法：python -X utf8 _work/wufenchk.py [-v] [--book PATH]（--book 供負測，不寫檔）
@@ -207,6 +211,23 @@ for ln, lines in blocks:
         s_bad += 1
         sbad.append((ln, q[:24]))
 print(u"卯 短引：%d 段入閘（兩典俱無 %d・豁免 %d）" % (s_in, s_bad, s_ex))
+
+# ── 辰・鏡像塊內之專名，須與塊內引文同段共見（第 129 輪立，名單在共器 propernames）──
+import propernames as PN
+c_in = c_bad = c_un = 0
+cbad = []
+for ln, lines in blocks:
+    txt = u"".join(lines)
+    qs = [q for q in re.findall(u"「([^」]+)」", txt) if len(wufen.norm(q)) >= 6]
+    n, miss, un = PN.cooccur(u"五分", txt, qs)
+    c_in += n
+    c_un += un
+    if miss:
+        c_bad += 1
+        cbad.append((ln, u"窗內不見：%s｜引文可定位 %d 段" % (u"、".join(miss), len(qs))))
+    elif un:
+        cbad.append((ln, u"未置（塊內無可定位之引文）・名 %d 枚" % n))
+print(u"辰 鏡像專名：%d 枚入閘（同段無據 %d・未置 %d）" % (c_in, c_bad, c_un))
 if VERBOSE:
     for ln, q in bad:
         print(u"    × L%d｜%s" % (ln, q))
@@ -218,4 +239,4 @@ if VERBOSE:
         print(u"    × L%d｜%s" % (ln, q))
     for _k, _w in SHORT_EXEMPT:
         print(u"    豁免｜%s｜%s" % (_k, _w))
-sys.exit(1 if (n_bad or x_bad or b_bad or s_bad) else 0)
+sys.exit(1 if (n_bad or x_bad or b_bad or s_bad or c_bad) else 0)
