@@ -38,9 +38,32 @@ def rules(name, upto=30):
         chunk = seg[prev:p]
         prev = p
         ms = CORE.findall(chunk)
-        # 取『第一』個核心句：比端之窗含制戒因緣＋戒文＋細判，細判中重現之『若比丘…波逸提』乃釋文非本條戒相
-        #（137 輪量得：取末句者會抓到『一日得衣二日得衣…』之釋文，遂與尼端戒文零重合——尺之盲源於此）。
-        out.append((k + 1, ms[0] if ms else u"", chunk))
+        # 取『最長』之核心句：一段之內戒文屢見（略句・全句・釋文所引），
+        # 取首會挑到略句（『若比丘畜長衣者尼薩耆波逸提』）、取末會挑到細判釋文（137・138 兩輪各犯一次），
+        # 兩者與他端長句皆零重合——即 137 假紅之源。最長式方是本條之全相。
+        out.append((k + 1, max(ms, key=len) if ms else u"", chunk))
+    return out
+
+
+FORM = re.compile(u"若比[丘尼](?:(?!若比[丘尼]).){3,140}?尼薩耆波逸提")
+
+
+def formulas(name, upto=30):
+    """逐條之全部戒文式（略句・全句・釋文所引俱收）：回 [(條次, [句子…])]。
+       對應之判對一條之諸式取最大相似——只憑一式必偏（138 之教）。"""
+    _a, _b, seg = window(name)
+    pos = [m.start() for m in JING.finditer(seg)]
+    out, prev = [], 0
+    for k, p in enumerate(pos[:upto]):
+        chunk = seg[prev:p]
+        prev = p
+        seen, arr = set(), []
+        for m in FORM.finditer(chunk):
+            t = m.group(0)
+            if t not in seen:
+                seen.add(t)
+                arr.append(t)
+        out.append((k + 1, arr))
     return out
 
 

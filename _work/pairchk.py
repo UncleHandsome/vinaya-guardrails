@@ -1,16 +1,19 @@
 # -*- coding: utf-8 -*-
-"""pairchk ——『同甲部第N條』對應之探器（第 137 輪立，**未成尺・不入跑批**）。
+"""第 30 尺：尼・比『同制』條號對應之核（pairchk）——書中稱尼端某條『同甲部第N條』者，N 須即該戒文在比端之條次。
 
-何以未成尺（第 137 輪量得・記此為往後之基）：
-  ①比端之窗是『制戒因緣＋戒文＋細判』之合段，以『N竟』分段會把上一條之細判切進下一條——
-     於是書中真確之對應（尼1 畜長衣→比1、尼6 乞衣→比6）反報『條號可疑』（假紅）。
-     量據：尼端引文『衣已竟迦絺那衣已捨畜長衣經十日…』之最合者落在比端第2 段（0.35），
-     『從非親里居士居士婦乞衣』之最合者落在第7 段（0.45）——皆偏一格。
-  ②故正確之條界須取於『三十捨墮法之N』之heading・或以戒文公式『自今已去與比丘結戒…欲說戒者當如是說』
-     為界，另立對位表——與他冊『同案合一之前提未齊』同一型（碼在不等於文在）。
-  ③假紅比無尺更壞：它訓練執尺者忽略紅。故此器只供取證，不入 hlbattery（29 尺之數不變）。
-已成之副產物（可用）：canonseg 得『甲三十捨墮之篇』窗（46171–90543，44,372 字・切 30 段・比結戒 27 見）
-  與逐段核心句抽取（取『第一』個核心句，非末個——末個常是細判之釋文）。
+緣起：第十四章（尼捨墮）全章之結構立於『同制／不共』之判，書中逐條標『同甲部第N條』，
+      而歷尺只校指針可達（apxchk）・戒文逐字（hlchk），無人校『兩端條號之對應』本身。
+口徑（137・138 兩輪量得，兩輪各犯一病，俱記於此）：
+  ①不作全句包含——兩端戒文本有異文（比端『迦絺那衣已出…得畜』、尼端『已捨…得持』），全句比對則真對應報無據；
+  ②不作一條一式——一段之內戒文屢見（略句・全句・釋文所引），取首取末皆會挑錯
+     （137 取末→抓到細判釋文；138 取首→抓到略句『若比丘畜長衣者』，兩者與他端長句零重合＝假紅之源）；
+     今對 `canonseg.formulas` 之一條諸式取最大重合（四字組重合率），方不漏；
+  ③閾 0.34 由產物推：可對者落在 0.50–1.00，異文過大者落在 0.00–0.20，兩群之間有空隙，閾置隙中；
+  ④三判：合（候選含 N）・可疑（候選非空而不含 N，紅）・未定位（候選空，軟報不紅——
+     如『自取金銀若錢若教人取』對『自手捉金銀若錢教人捉』、『知物向僧』對『知是僧物』，
+     義同字異，文字無從證。不判非放行：此類須人工，且如實印其枚數）。
+分工：apxchk 管指針可達，negchk 管否定宣稱，occchk 管見數宣稱，本尺管兩端條號之對應——句式互斥。
+管轄自印：宣稱枚數・合・可疑・未定位・比端條數・一條諸式之總枚（切條若失或管轄為空，綠即假綠）。
 用法：python -X utf8 _work/pairchk.py [-v]
 """
 import io
@@ -66,18 +69,19 @@ def score(rule, core):
 
 
 def candidates(text, btab, thr=0.34, top=3):
+    """btab = canonseg.formulas(...)：對每條之諸戒文式取最大重合，方不漏略句與全句之異。"""
     sc = []
-    for k, core, _chunk in btab:
-        r, best = score(text, core)
-        sc.append((r, k, best))
+    for k, arr in btab:
+        best = max([score(text, c) for c in arr] or [(0.0, u"")], key=lambda x: x[0])
+        sc.append((best[0], k, best[1]))
     sc.sort(reverse=True)
     got = [k for r, k, _b in sc[:top] if r >= thr]
     return got, sc[:top]
 
 
 def check(lines, upto, btab=None):
-    btab = btab if btab is not None else canonseg.rules(u"甲三十捨墮之篇")
-    ok = doubt = lost = 0
+    btab = btab if btab is not None else canonseg.formulas(u"甲三十捨墮之篇")
+    ok = doubt = lost = weak = 0
     hits = []
     for i in range(min(upto, len(lines))):
         s = lines[i].replace(u"*", u"")
@@ -94,44 +98,60 @@ def check(lines, upto, btab=None):
             rule = qs[-1]
             got, top = candidates(rule, btab)
             detail = u"｜".join(u"%d:%.2f(%s)" % (k, r, b[:6]) for r, k, b in top)
-            if not got:
-                lost += 1
-                hits.append((i + 1, N, u"未定位", rule[:26], detail))
-            elif N in got:
+            first = top[0] if top else (0.0, 0, u"")
+            if N in got:
                 ok += 1
                 hits.append((i + 1, N, u"合", rule[:26], detail))
-            else:
+            elif got:
                 doubt += 1
                 hits.append((i + 1, N, u"條號可疑", rule[:26], detail))
-    return ok, doubt, lost, hits, len(btab)
+            elif first[1] == N and first[0] >= 0.05:
+                weak += 1                       # 最佳者即所稱之條，惟異文過大，重合未及閾——弱證，不紅
+                hits.append((i + 1, N, u"合（弱證）", rule[:26], detail))
+            else:
+                lost += 1
+                hits.append((i + 1, N, u"未定位", rule[:26], detail))
+    return ok, doubt, lost, hits, len(btab), weak
 
 
 def main():
     lines = io.open(HP.SRC, encoding="utf-8-sig").read().replace("\r\n", "\n").split("\n")
     apx = next(i for i, s in enumerate(lines) if s.startswith(u"# 附錄"))
-    ok, doubt, lost, hits, nb = check(lines, apx)
-    print(u"管轄｜稱『甲部第N條』%d 枚（合 %d・可疑 %d・未定位 %d）｜比端切條 %d" % (
-        ok + doubt + lost, ok, doubt, lost, nb))
-    if u"-v" in sys.argv:
-        for ln, N, tag, rule, extra in hits:
-            print(u"   L%-5d 第%-3d｜%-6s｜%s｜%s" % (ln, N, tag, rule, extra))
-    bad = [h for h in hits if h[2] == u"條號可疑"]
+    ft = canonseg.formulas(u"甲三十捨墮之篇")
+    ok, doubt, lost, hits, nb, weak = check(lines, apx, btab=ft)
+    print(u"管轄｜稱『甲部第N條』%d 枚（合 %d・弱證 %d・可疑 %d・未定位 %d）｜比端 %d 條・一條諸式共 %d 句" % (
+        ok + doubt + lost + weak, ok, weak, doubt, lost, nb, sum(len(a) for _k, a in ft)))
+    for ln, N, tag, rule, extra in hits:
+        if tag not in (u"合", u"合（弱證）") or u"-v" in sys.argv:
+            print(u"   L%-5d 第%-3d｜%-8s｜%s｜%s" % (ln, N, tag, rule, extra))
     neg = ntest()
     print(u"負測｜%s" % neg)
-    # 探器不判成敗：條界未準之前，紅是假紅、綠是假綠，故一律退 0 而把可疑如實印出。
-    print(u"探器｜可疑 %d・未定位 %d（皆因比端『竟』分段把細判切進他條，非書之病）" % (len(bad), lost))
-    return 0
+    if doubt:
+        print(u"判：%d 枚條號可疑" % doubt)
+        return 1
+    if not ok:
+        print(u"判：管轄為空（無一枚可對）——綠非綠")
+        return 1
+    if lost or weak:
+        print(u"（弱證 %d 枚：最佳即所稱之條而異文過大；未定位 %d 枚：文字無從證——皆須人工，本尺不判虛實）" % (weak, lost))
+    print(u"判：可對之條號俱合" if neg.endswith(u"俱合") else u"判：尺不自證，退")
+    return 0 if neg.endswith(u"俱合") else 1
 
 
 def ntest():
-    btab = canonseg.rules(u"甲三十捨墮之篇")
-    a = candidates(u"若比丘尼，衣已竟、迦絺那衣已捨，畜長衣經十日不淨施得持。若過，尼薩耆波逸提。", btab)[0]
-    b = candidates(u"若比丘尼，知物向僧，自求入己，尼薩耆波逸提。", btab)[0]
-    c = candidates(u"若比丘尼，自取金銀、若錢，若教人取、若口可受，尼薩耆波逸提。", btab)[0]
-    d = candidates(u"若比丘尼，決無此等句式之假戒文一二三四五六七八九十。", btab)[0]
-    good = (1 in a and 30 in b and 18 in c and not d)
-    return u"異文中 1（得%s）・僧物中 30（得%s）・金銀中 18（得%s）・假文不中（得%s）｜%s" % (
-        a, b, c, d, u"四桩俱合" if good else u"有未合")
+    """須逮者：錯號報可疑・假戒文無候選；須放者：對號報合・異文過大只落未定位而不紅。"""
+    ft = canonseg.formulas(u"甲三十捨墮之篇")
+    zhi = candidates(u"若比丘尼，自求縷使非親里織師織作衣者，尼薩耆波逸提。", ft)[0]
+    chang = candidates(u"若比丘尼，衣已竟、迦絺那衣已捨，畜長衣經十日不淨施得持。若過，尼薩耆波逸提。", ft)[0]
+    xi = candidates(u"若比丘尼，知物向僧，自求入己，尼薩耆波逸提。", ft)[0]
+    jia = candidates(u"若比丘尼，決無此等句式之假戒文一二三四五六七八九十。", ft)[0]
+    # 錯號之判：以同一戒文而稱第5條 → 第5 不在候選（候選只含 23）＝可疑
+    wrong = (23 in zhi) and (5 not in zhi)
+    good = (23 in zhi) and (1 in chang) and (not xi) and (not jia) and wrong
+    return u"織衣含23 %s・含畜長衣1 %s・知物向僧不判 %s・假文不中 %s・錯號可逮 %s｜%s" % (
+        u"是" if 23 in zhi else u"否", u"是" if 1 in chang else u"否",
+        u"是" if not xi else u"否（得%s）" % xi, u"是" if not jia else u"否",
+        u"是" if wrong else u"否", u"五桩俱合" if good else u"有未合")
 
 
 if __name__ == u"__main__":
