@@ -22,6 +22,8 @@
     十誦律卷第一實作王舍城（摩竭國主阿闍世王之法）。**引文有尺而敘事無尺，遂帶著病綠了兩輪（第 127 輪始逮）。**
     口徑：窗取該句各段引文位置前後各 600 字；句中無引文可定位者不判（如實報「未置」，不混入綠）。
     名單之外之專名（新出之人名・城名）不入此目——本目之管轄以名單為界，隨面而增。
+未・第十一線之「四面索引」（第 133 輪立）：凡例既稱「面別立于第十一線」，則索引之段須在，
+    且其所列面名與書中實有之面一一對合——有面無錄者報缺，有錄無面者報幽靈（索引亦是一筆宣稱）。
 口徑：『』為他部引文之形（「」仍屬《四分律》與鏡像之形，由 hlchk 與 wufenchk 管）；
       四分以 `_tk.VINAYA` 核，餘五部各以其語料模組核。變音符號與異體不折。
 用法：python -X utf8 _work/pentachk.py [-v] [--negtest] [--book PATH]（後二者供負測，不寫檔）
@@ -192,6 +194,32 @@ print(u"卷別之底｜%s｜專名未置（句中無引文可定位）%d 枚" % 
     u"・".join(u"%s 缺%d%s" % (c, mi, u"" if mo else u"・非單調") for c, mi, mo in BASE), wu_un))
 
 
+# ── 未・第十一線之「四面索引」須與實有之面對合（第 133 輪立：凡例既稱面別立於地圖，則不可有漏、亦不可有幽靈）
+def wei(act, line):
+    """索引句所列之面名 vs 實有之面：回（缺，多）。"""
+    if line is None:
+        return sorted(act), []
+    listed = set(re.findall(u"([^、；：（）\\s]{2,4})（第[一二三四五六七八九十]+章案例[一二三四五六七八九十]+", line))
+    return sorted(act - listed), sorted(listed - act)
+
+
+ACT = set()
+for ln, lines in blocks:
+    mm = re.search(u"【五部多棱鏡·([^】]+)】", u"".join(lines))
+    if mm:
+        ACT.add(mm.group(1))
+idx = [l for l in L if l.startswith(u"**五部多棱鏡四面。")]
+u_in = len(ACT)
+missing, ghost = wei(ACT, idx[0] if idx else None)
+if not idx or missing or ghost:
+    n_bad += 1
+    bad.append((idx[0] if idx else 0, u"面索引", u"%s｜缺 %s・多 %s（實有 %d 面）" % (
+        u"索引不在" if not idx else u"索引與實不合",
+        u"、".join(missing) or u"無", u"、".join(ghost) or u"無", len(ACT))))
+print(u"未 面索引：%d 面實有・索引 %s（缺漏與幽靈俱入病）" % (
+    len(ACT), u"在" if idx else u"無"))
+
+
 # ── 卯・凡例稱部之帳（函式化：負測得真投假帳）────────────────────
 def mao(lines, quoted):
     n_in, out = 0, []
@@ -250,13 +278,22 @@ if NEGTEST:
     print(u"負測・卷次｜五分植卷第九（實卷第四）：逮 %s（宜逮）" % (u"有" if e_wrong else u"未逮"))
     print(u"負測・卷次｜四分植卷第九十九（不可核之部）：逮 %s（宜逮）" % (u"有" if e_unver else u"未逮"))
     print(u"負測・卷次｜正卷自證（五分卷第四宜放）：%s（宜無病）" % (u"無病" if e_right is None else e_right[1]))
+    # 未・面索引之負測：缺一面＋多一名須逮；實錄須兩頭皆空
+    fake_idx = u"**五部多棱鏡四面。** 甲：五錢（第五章案例二）、人之始（第五章案例三）、四藥（第七章案例十七）、幽靈（第八章案例五）。"
+    miss_w, ghost_w = wei(ACT, fake_idx)
+    ok_w = wei(ACT, idx[0] if idx else None)
+    print(u"負測・面索引｜植『缺屏處而多幽靈』：缺 %s・多 %s（宜各 1）" % (
+        u"、".join(miss_w) or u"無", u"、".join(ghost_w) or u"無"))
+    print(u"負測・面索引｜實錄自證（宜兩頭皆空）：%s" % (
+        u"皆空" if (not ok_w[0] and not ok_w[1]) else u"%s／%s" % (ok_w[0], ok_w[1])))
     print(u"負測・專名｜十誦句植『舍衛城』（127 真病之形）：逮 %s・入閘 %d（宜逮・宜 2）" % (
         u"有" if w_bad[1] else u"未逮", w_bad[0]))
     print(u"負測・專名｜正名自證（王舍城・阿難宜放）：%s（宜無病）" % (
         u"無病" if not w_ok[1] else u"誤報：" + u"、".join(w_ok[1])))
     sys.exit(0 if (caught and out2 and out3 and e_wrong and e_unver and e_right is None
                    and w_bad[1] == [u"舍衛城"] and w_bad[0] == 2 and not w_ok[1]
+                   and miss_w == [u"屏處"] and ghost_w == [u"幽靈"] and not any(ok_w)
                    and n2 == 1 and n3 == 1) else 1)
-print(u"判：多棱鏡引文有據、部數俱足、凡例稱部對帳、卷次與專名俱落同段" if not n_bad
+print(u"判：引文有據、部數俱足、凡例稱部對帳、卷次與專名俱落同段、面索引與實有對合" if not n_bad
       else u"判：%d 事病（引文 %d・凡例 %d）" % (n_bad, len(bad), len(mbad)))
 sys.exit(1 if n_bad else 0)

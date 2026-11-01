@@ -208,6 +208,20 @@ def check():
                 bad.append((x["ln"], u"行數宣稱", u"稱『%s%s』而%s線實 %d 行" %
                             (m.group(1), m.group(2), _cn(x["k"]), len(x["rows"]))))
     bad += row_problems(L)
+    # 散句之指針（第 133 輪立）：表行之外的散文若點到「第N章案例M／第N章第X節」，同須實存
+    prose = 0
+    for x in xian:
+        for s in [t for t in L[x["ln"] - 1:x["end"] - 1] if not t.startswith(u"|")]:
+            for mm in re.finditer(u"第([一二三四五六七八九十百]+)章案例([一二三四五六七八九十百]+)", s):
+                prose += 1
+                key = (cn2int(mm.group(1)), cn2int(mm.group(2)))
+                if key not in cases:
+                    bad.append((x["ln"], u"散句指針查無", u"%s｜%s" % (u"第%s章案例%s" % (
+                        mm.group(1), mm.group(2)), s.strip()[:24])))
+            for mm in re.finditer(u"第([一二三四五六七八九十百]+)章第([一二三四五六七八九十百]+)節", s):
+                prose += 1
+                if (cn2int(mm.group(1)), cn2int(mm.group(2))) not in secs:
+                    bad.append((x["ln"], u"散句小節查無", u"第%s章第%s節" % (mm.group(1), mm.group(2))))
     it = u"".join(L[mlo:xian[0]["ln"] - 1])
     m = re.search(u"(?:十|十一)線共([一二三四五六七八九十百]+)行，點名([一二三四五六七八九十百]+)案", it)
     # 『案』唯計指到案例者；指到小節（『第N章第X節』）之行不算一案——程序之落點不得冒充案例之戶口。
@@ -242,8 +256,8 @@ def check():
         if missx:
             bad.append((fu[0]["ln"], u"附記未覆蓋", u"第 %s 線無所歸" % u"、".join(_cn(i) for i in missx)))
     cross = [r for r in data if CROSSV.match(r[2])]
-    print(u"管轄｜線 %d・資料行 %d（跨典 %d，不校四分條號）・點名 %d 案・涉章 %d・案例戶口 %d・附錄鍵 %d" % (
-        len(xian), len(data), len(cross), ncase,
+    print(u"管轄｜線 %d・資料行 %d（跨典 %d，不校四分條號）・散句指針 %d 處・點名 %d 案・涉章 %d・案例戶口 %d・附錄鍵 %d" % (
+        len(xian), len(data), len(cross), prose, ncase,
         len({r[1][:r[1].index(u"章") + 1] for r in data}), len(cases), len(inv)))
     if u"-v" in sys.argv:
         for x in xian:
