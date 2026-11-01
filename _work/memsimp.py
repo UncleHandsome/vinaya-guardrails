@@ -7,6 +7,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SLUG = _re.sub(u'[^0-9A-Za-z]', u'-', ROOT)
 DIRS = [os.path.expanduser(u'~/.qoder/memory'),
         os.path.expanduser(u'~/.qoder/projects/%s/memory' % SLUG)]
+# 本器口徑有盲：字表只取 _simpmap 一張（58 字，孤立簡形），且引號內免較——
+# 故新撰句內之簡形 U+987B（須之簡）歷輪逃報。全表（與 _simpdict 合一）自掃與逐枚改法見 memsimp2。
 import _simpmap as _SM          # 簡形↔繁體對照今在 `_simpmap.py`（第 238 輪歸一，勿再各抄一份）
 S, T, MAP = _SM.S, _SM.T, _SM.MAP
 APPLY = len(sys.argv) > 1 and sys.argv[1] == u'apply'
