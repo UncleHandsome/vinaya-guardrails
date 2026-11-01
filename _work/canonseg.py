@@ -22,7 +22,26 @@ V = _tk.VINAYA
 # 窗名 → (起標, 迄標)。起訖俱取篇題之首見（本地語料無逐卷之題，故以篇題定界）。
 SEG = {
     u"尼三十捨墮之篇": (u"三十捨墮法爾時佛在舍衛國", u"一百七十八單提法"),
+    u"甲三十捨墮之篇": (u"三十捨墮法之一", u"九十單提法之一"),
 }
+JING = re.compile(u"([一二三四五六七八九十]{1,3})竟")
+CORE = re.compile(u"若比[丘尼].{3,110}?尼薩耆波逸提")
+
+
+def rules(name, upto=30):
+    """某篇聚之逐條：以『N竟』為界（戒本連誦之體例），取條末之核心句（若比丘…尼薩耆波逸提）。
+       回 [(條次, 核心句, 整段)]；核心句缺者回空字（因緣長段而戒文在别處者）。"""
+    _a, _b, seg = window(name)
+    pos = [m.start() for m in JING.finditer(seg)]
+    out, prev = [], 0
+    for k, p in enumerate(pos[:upto]):
+        chunk = seg[prev:p]
+        prev = p
+        ms = CORE.findall(chunk)
+        # 取『第一』個核心句：比端之窗含制戒因緣＋戒文＋細判，細判中重現之『若比丘…波逸提』乃釋文非本條戒相
+        #（137 輪量得：取末句者會抓到『一日得衣二日得衣…』之釋文，遂與尼端戒文零重合——尺之盲源於此）。
+        out.append((k + 1, ms[0] if ms else u"", chunk))
+    return out
 
 
 def window(name):
@@ -67,6 +86,13 @@ def selftest():
     print(u"自證｜尼三十捨墮之篇：結戒 %d 見（宜 13）・『欲說戒者當如此說』%d 見（宜 1）・窗長 %d" % (k, one, ln))
     if k != 13 or one != 1:
         bad.append((u"尼三十捨墮之篇", u"與第 135 輪量得不合"))
+    for name, 宜 in ((u"甲三十捨墮之篇", 30), (u"尼三十捨墮之篇", 30)):
+        rs = rules(name)
+        core = [r for r in rs if r[1]]
+        print(u"自證｜%s：切 %d 條（宜 %d）・有核心句 %d 條｜末條『%s』" % (
+            name, len(rs), 宜, len(core), (rs[-1][1] if rs else u"")[:18]))
+        if len(rs) != 宜:
+            bad.append((name, u"切條數不合：%d" % len(rs)))
     print(u"判：%s" % (u"窗表俱合" if not bad else u"病 %d 事" % len(bad)))
     for x in bad:
         print(u"   %s｜%s" % x)
