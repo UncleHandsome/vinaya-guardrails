@@ -17,6 +17,9 @@
     共器 `propernames`，與 pentachk 之午目同帳，不兩抄）。立尺之由：《五分律》通篇作「調達」，
     全典 0 見「提婆達多」——敘事之異名須有帳，不然「各從其語」之凡例無從落地。
     塊內無可定位之引文者報「未置」，不判亦不混入綠。
+巳・鏡像塊內以『』引《四分律》者（折標點後 ≥6 字）——須為四分律六十卷之連寫子串。
+    立尺之由：子・卯二目只掃「」之形（彼形屬五分），pentachk 之管轄又只及多棱鏡塊；
+    故鏡像塊中「以『』引本律」之文，向來無尺（第 131 輪通讀 22 塊時始查此縫，今有據 3 段）。
 說明：此欄之引文不加粗體——粗體＋引號之形仍專屬《四分律》，由 hlchk 之戊・壬兩軸守之；
       本尺只守「五分律之文不得出五分律之外」，與四分律語料兩不相混。
 用法：python -X utf8 _work/wufenchk.py [-v] [--book PATH]（--book 供負測，不寫檔）
@@ -228,6 +231,20 @@ for ln, lines in blocks:
     elif un:
         cbad.append((ln, u"未置（塊內無可定位之引文）・名 %d 枚" % n))
 print(u"辰 鏡像專名：%d 枚入閘（同段無據 %d・未置 %d）" % (c_in, c_bad, c_un))
+
+# ── 巳・鏡像塊內以『』引《四分律》者（第 131 輪立：此向之久無尺——子卯只認「」，pentachk 只管面）──
+e_in = e_bad = 0
+ebad = []
+for ln, lines in blocks:
+    for q in re.findall(u"『([^』]+)』", u"".join(lines)):
+        nq = _tk.norm(q)
+        if len(nq) < 6:
+            continue
+        e_in += 1
+        if nq not in VINA:
+            e_bad += 1
+            ebad.append((ln, q[:34]))
+print(u"巳 鏡像引四分：%d 段入閘（四分無據 %d）" % (e_in, e_bad))
 if VERBOSE:
     for ln, q in bad:
         print(u"    × L%d｜%s" % (ln, q))
@@ -237,6 +254,10 @@ if VERBOSE:
         print(u"    × L%d｜%s" % (ln, q))
     for ln, q in sbad:
         print(u"    × L%d｜%s" % (ln, q))
+    for ln, w in cbad:
+        print(u"    × L%d｜辰｜%s" % (ln, w))
+    for ln, q in ebad:
+        print(u"    × L%d｜巳｜四分無據：%s" % (ln, q))
     for _k, _w in SHORT_EXEMPT:
         print(u"    豁免｜%s｜%s" % (_k, _w))
-sys.exit(1 if (n_bad or x_bad or b_bad or s_bad or c_bad) else 0)
+sys.exit(1 if (n_bad or x_bad or b_bad or s_bad or c_bad or e_bad) else 0)
