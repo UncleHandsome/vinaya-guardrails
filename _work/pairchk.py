@@ -29,6 +29,9 @@ import canonseg
 
 CLAIM = re.compile(u"甲部第([0-9一二三四五六七八九十]{1,3})條")
 QUOTE = re.compile(u"「([^」]{6,220}?)」")
+# 書中自限之註（義同字異・同一時制之兩面・與比丘端同）：有此註者，『文字無從證』不屬缺漏，
+# 列『已註』而不占軟報之名（豁免亦是宣稱，故把所認之詞列明於此）。
+NOTED = re.compile(u"義同字異|字異義同|同一時制之兩面|與比丘端同|異文")
 S = u"零一二三四五六七八九"
 
 
@@ -81,7 +84,7 @@ def candidates(text, btab, thr=0.34, top=3):
 
 def check(lines, upto, btab=None):
     btab = btab if btab is not None else canonseg.formulas(u"甲三十捨墮之篇")
-    ok = doubt = lost = weak = 0
+    ok = doubt = lost = weak = noted = 0
     hits = []
     for i in range(min(upto, len(lines))):
         s = lines[i].replace(u"*", u"")
@@ -99,6 +102,7 @@ def check(lines, upto, btab=None):
             got, top = candidates(rule, btab)
             detail = u"｜".join(u"%d:%.2f(%s)" % (k, r, b[:6]) for r, k, b in top)
             first = top[0] if top else (0.0, 0, u"")
+            tail = s[m.start():m.start() + 90]          # 自限之註只認本句之內（宣稱之後 90 字）
             if N in got:
                 ok += 1
                 hits.append((i + 1, N, u"合", rule[:26], detail))
@@ -106,23 +110,31 @@ def check(lines, upto, btab=None):
                 doubt += 1
                 hits.append((i + 1, N, u"條號可疑", rule[:26], detail))
             elif first[1] == N and first[0] >= 0.05:
-                weak += 1                       # 最佳者即所稱之條，惟異文過大，重合未及閾——弱證，不紅
-                hits.append((i + 1, N, u"合（弱證）", rule[:26], detail))
+                if NOTED.search(tail):
+                    noted += 1
+                    hits.append((i + 1, N, u"已註", rule[:26], detail))
+                else:
+                    weak += 1                   # 最佳者即所稱之條，惟異文過大，重合未及閾——弱證，不紅
+                    hits.append((i + 1, N, u"合（弱證）", rule[:26], detail))
+            elif NOTED.search(tail):
+                noted += 1
+                hits.append((i + 1, N, u"已註", rule[:26], detail))
             else:
                 lost += 1
                 hits.append((i + 1, N, u"未定位", rule[:26], detail))
-    return ok, doubt, lost, hits, len(btab), weak
+    return ok, doubt, lost, hits, len(btab), weak, noted
 
 
 def main():
     lines = io.open(HP.SRC, encoding="utf-8-sig").read().replace("\r\n", "\n").split("\n")
     apx = next(i for i, s in enumerate(lines) if s.startswith(u"# 附錄"))
     ft = canonseg.formulas(u"甲三十捨墮之篇")
-    ok, doubt, lost, hits, nb, weak = check(lines, apx, btab=ft)
-    print(u"管轄｜稱『甲部第N條』%d 枚（合 %d・弱證 %d・可疑 %d・未定位 %d）｜比端 %d 條・一條諸式共 %d 句" % (
-        ok + doubt + lost + weak, ok, weak, doubt, lost, nb, sum(len(a) for _k, a in ft)))
+    ok, doubt, lost, hits, nb, weak, noted = check(lines, apx, btab=ft)
+    print(u"管轄｜稱『甲部第N條』%d 枚（合 %d・弱證 %d・已註 %d・未定位 %d・可疑 %d）｜比端 %d 條・一條諸式共 %d 句" % (
+        ok + doubt + lost + weak + noted, ok, weak, noted, lost, doubt, nb,
+        sum(len(a) for _k, a in ft)))
     for ln, N, tag, rule, extra in hits:
-        if tag not in (u"合", u"合（弱證）") or u"-v" in sys.argv:
+        if tag not in (u"合",) or u"-v" in sys.argv:
             print(u"   L%-5d 第%-3d｜%-8s｜%s｜%s" % (ln, N, tag, rule, extra))
     neg = ntest()
     print(u"負測｜%s" % neg)
@@ -132,8 +144,9 @@ def main():
     if not ok:
         print(u"判：管轄為空（無一枚可對）——綠非綠")
         return 1
-    if lost or weak:
-        print(u"（弱證 %d 枚：最佳即所稱之條而異文過大；未定位 %d 枚：文字無從證——皆須人工，本尺不判虛實）" % (weak, lost))
+    if lost or weak or noted:
+        print(u"（弱證 %d・已註 %d・未定位 %d：字異而條可指、書中已自註義同字異、文字全無從證——皆軟報不紅）" % (
+            weak, noted, lost))
     print(u"判：可對之條號俱合" if neg.endswith(u"俱合") else u"判：尺不自證，退")
     return 0 if neg.endswith(u"俱合") else 1
 
