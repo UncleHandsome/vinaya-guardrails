@@ -33,7 +33,8 @@ RULERS = ["srccchk", "hlchk", "ordchk", "refchk", "apxchk", "claimchk", "sigchk"
            "wufenchk",   # 第 96 輪：化地部鏡像之引文核（《五分律》語料）
            "negchk",     # 第 103 輪：否定宣稱之核（「本律無／不記」對《四分律》語料反查）
            "corpchk",    # 第 110 輪：二典語料之完整性（尺之底亦須有尺）
-           "pentachk"]   # 第 123 輪：五部多棱鏡之引文核（每一部之言須見於該部語料）
+           "pentachk",   # 第 123 輪：五部多棱鏡之引文核（每一部之言須見於該部語料）
+           "simchk"]     # 第 134 輪：喻體之歸屬（掛典據之喻須語料實見；自設之喻須自稱是喻）
 # 需外部參數（草稿檔／待檢檔／中介檔）者，跑批不跑，只入冊防漂移
 ARGV_ONLY = ["inschk", "hl_unseen", "fence_size", "hl_render", "draft_clean",
              "topic_audit"]
