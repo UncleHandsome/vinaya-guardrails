@@ -91,10 +91,9 @@ def page_body(doc, i):
     眉之形自帶內之字求（幾何），其削則於行列中求同形之第一行——不假設文字之來序
     （實測：蓋入之眉附於內容流之尾，get_text() 仍以頁碼為首行，故『削首行』之法在此全錯）。"""
     L = [x.strip() for x in doc[i].get_text().split(u"\n") if x.strip()]
-    if L and re.fullmatch(u"\\d{1,3}", L[0]):
-        L = L[1:]
-    if L and re.fullmatch(u"\\d{1,3}", L[-1]):
-        L = L[:-1]
+    # 頁碼行可落行首・行尾，亦可因頁眉先入列而落在第二位（p82 實測）——故凡『純數字且等於頁序』之孤立行一律削去，不留假跨頁之隙。
+    pn = str(i + 1)
+    L = [x for x in L if not (re.fullmatch(r"\d{1,4}", x) and x == pn)]
     _h = norm(u"".join(s["text"] for b in doc[i].get_text("dict")["blocks"]
                        for ln in b.get("lines", []) for s in ln["spans"]
                        if s["bbox"][1] < HH.NEED))
