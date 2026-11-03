@@ -1,0 +1,76 @@
+# -*- coding: utf-8 -*-
+"""本書自撰之登記（hlregister，第 143 輪立）——題記之歸屬與自稱自撰之語，由正文實算成表。
+
+緣起：舊版《修訂版》有『附錄二·題記與本書自撰文句一覽』。其意可取（讀者須能一望而知哪一句不是《四分律》），
+     其文不可抄（它所記之句出自彼版，與今稿異）。今依今稿自算：**只登書中已有自稱者，不另立新說。**
+口徑：一、掃《第一章》起至《# 附錄》止（附錄內之引不屬題記）；
+     二、署名題詞取 `> ——` 行，其「核證之層」依凡例之記號判：義引／非逐字＝撮意·未及逐覆＝原本不在本地·
+         附大正藏冊號（Tnnnnnnn 之形）＝可檢索·《四分律》者＝本地語料可核；判不了者如實報『未標』；
+     三、自撰之辭取五式自稱（本書設喻·今譯其意·括其大意非逐字·撮譯大旨·據喻意作今語），登其句之頭四十字。
+用法：python -X utf8 _work/hlregister.py            # 印所算之表
+      import hlregister; hlregister.section(HP.SRC)  # 由 gen_appendix 取行入附錄
+"""
+import io
+import re
+import sys
+
+MARKS = (u"本書設喻", u"今譯其意", u"括其大意，非逐字", u"撮譯大旨", u"據喻意作今語")
+TSIG = re.compile(u"T\\d{2}n?\\d{4}")
+
+
+def _layer(t):
+    if u"義引" in t or u"非逐字" in t:
+        return u"撮意·取其旨非其句"
+    if u"未及逐覆" in t or u"未能逐字" in t:
+        return u"未及逐覆·原本不在本地語料"
+    if TSIG.search(t):
+        return u"附冊號·可檢索"
+    if u"四分律" in t:
+        return u"本律所出·本地語料可核"
+    return u"未標"
+
+
+def scan(src):
+    L = io.open(src, encoding="utf-8-sig", newline=u"").read().split(u"\r\n")
+    c = next((i for i, s in enumerate(L) if s.startswith(u"# 第一章")), 0)
+    a = next((i for i, s in enumerate(L) if s.startswith(u"# 附錄")), len(L))
+    tj, zy = [], []
+    for i in range(c, a):
+        st = L[i].strip()
+        if st.startswith(u"> ——"):
+            tj.append((re.sub(u"\\s+", u"", st[4:]), _layer(st)))
+        elif any(k in st for k in MARKS):
+            zy.append((re.sub(u"[>*#\\s]+", u"", st), next(k for k in MARKS if k in st)))
+    return tj, zy
+
+
+def _cell(s, lim):
+    """截cell不以字數硬切：先在限內找句末，找不到才加「…」（印面不現半語）。"""
+    if len(s) <= lim:
+        return s
+    p = s.find(u"。", 0, lim)
+    return s[:p + 1] if p > 8 else s[:lim] + u"…"
+
+
+def section(src):
+    tj, zy = scan(src)
+    md = [u"## 附·本書題記與自撰之登記", u"",
+          u"本節由 `_work/gen_appendix.py`（算於 `_work/hlregister.py`）自正文實算："
+          u"署名題詞 %d 條、自稱自撰之喻與今譯 %d 條——只登書中已有自稱者，不另立新說。"
+          u"凡例約『粗體與引號相合之形專留漢譯《四分律》』，此表即其反面之帳：下表所列，皆**不是**《四分律》之文。"
+          % (len(tj), len(zy)), u"",
+          u"| 所署 | 核證之層 |", u"| --- | --- |"]
+    md += [u"| %s | %s |" % (_cell(t, 46), w) for t, w in tj]
+    md += [u"", u"| 自撰之辭（其句之頭） | 其自稱 |", u"| --- | --- |"]
+    md += [u"| %s | %s |" % (_cell(s, 40), k) for s, k in zy]
+    md.append(u"")
+    return md
+
+
+if __name__ == u"__main__":
+    sys.path.insert(0, ".")
+    sys.path.insert(0, "_work")
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    import hulan_path as HP
+    for s in section(HP.SRC):
+        print(s)

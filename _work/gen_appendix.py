@@ -564,6 +564,11 @@ for _s in md:
 md = [s.replace(u"@@DASHR@@", str(_dr)).replace(u"@@DASHN@@", str(_dn))
         .replace(u"@@DASHL@@", u"，".join(_dl)) for s in md]
 print(u"『－』自算：%d 行・%d 號（%s）" % (_dr, _dn, u"，".join(_dl)))
+# ── 附·本書題記與自撰之登記（第 143 輪，收舊版《修訂版》附錄二之意）──────
+# 算在 `_work/hlregister.py`，只登書中已有自稱者（不另立新說）；此表即凡例『粗體＋引號專留四分律』之反面帳。
+sys.path.insert(0, os.path.join(ROOT, u"_work"))
+import hlregister
+md += hlregister.section(HP.SRC)
 # 終筆（第 89 輪・終審 A3）：末條之下居中一行小字，收束兩部歷條。其數取 _TOT（＝_ja＋_ni），
 # 與扉頁之「合 %d 號」同一法源；樣式在 `_print/build_hulan.py` 之 p.apx-end。
 md += [u"", u"<p class=\"apx-end\">兩部戒本歷條%s號，登記畢。</p>" % num_cn(_TOT), u""]
