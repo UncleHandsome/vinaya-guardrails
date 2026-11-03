@@ -19,6 +19,12 @@
     敏感度（153 量・今管轄自印為準）：散文句 29（入帳 26・祖師之說與圖例豁免 3），
     其中真病一句（「不記其辭」——律實有其白其辭，已改），餘如實；
     另「象王」「白四羯磨」等形通部有見，只可作結構證，不可作 0 見證——此限已寫入各條量記。
+丁（第 155 輪立）：以「六典」為主語之俱 0 見宣稱——形不另抄名單，自 trigger 前之『』取；
+    逐形反查六部語料，任何一部有見即紅，印部名・見數・上下文。
+    立此之由：丙之域詞表只收律域（本律・律文・尼端・本地…），「在本地六典語料俱 0 見」之句式
+    其主語是他典集合，故丙不取——155 以寬表覆掃即由此縫漏出一句虛報（『邪定』根有實有一見，已改其句）。
+    例外另立帳 LEDGER4（句片段・部名・見數之形・式・定位之形）：『獨見』須該部恰 1 見而餘五典 0 見；
+    帳內句片段之「卷X有一見」以 canonvol 反查定位之形對帳——人記之卷不如器查之卷（155 自犯之卷次誤由此接住）。
 用法：python -X utf8 _work/negchk.py [-v] [--negtest]
 """
 import io
@@ -31,6 +37,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "_work"))
 import hulan_path as HP
 import _tk
+import canonvol
 
 ARGS = sys.argv[1:]
 VERBOSE = u"-v" in ARGS
@@ -304,6 +311,73 @@ print(u"丙｜散文缺文宣稱 %d 句（入帳 %d・豁免 %d）・帳 %d 條�
           sum(1 for f, k, fm, nn in LEDGER3 if k == u"有" for x in fm),
           sum(1 for f, k, fm, nn in LEDGER3 if k == u"結")))
 
+# ── 丁・六典見數宣稱（第 155 輪立）───────────────────────────
+# 凡句稱某形「在本地六典語料俱 0 見」，其前點名之『形』須六典俱 0——形自句取，不另抄名單（名單必腐）。
+# 例外另立一帳：（句片段・部名・見數之形・式・定位之形）。『獨見』須該部恰 1 見而餘五典 0 見；
+#   句片段內之「卷X有一見」不憑人記，由 canonvol 以定位之形反查對帳——
+#   155 之自犯（『遠離邪定』誤記為卷三十二，實在卷三十一：根有之卷題在正文之前，此語在卷三十二之題前）
+#   即由此對帳接住。人記之卷不如器查之卷。
+# 立此之由：丙之管轄不取以「六典」為主語者（其域詞表只收律域之形），而 155 之寬掃即由此漏出一句虛報
+#         （『邪定』於根有實有一見），已改其句並植此句為負測之盆。
+TRIG4 = u"六典"
+QFORM = re.compile(u"『([^』“”]{2,12})』")
+VOLIN = re.compile(u"卷([〇零一二三四五六七八九十百]+)有一見")
+LEDGER4 = [(u"唯根有卷三十一有一見", u"根有", u"邪定", u"獨見", u"遠離邪定")]
+if NEGTEST:
+    LEDGER4 = LEDGER4 + [(u"負測・植錯卷之帳｜唯根有卷三十二有一見", u"根有", u"邪定", u"結", u"遠離邪定")]
+
+
+def six():
+    import wufen, shisong, sengqi, genyou, pali
+    return [(u"四分", V), (u"五分", wufen.flat()), (u"十誦", shisong.flat()),
+            (u"僧祇", sengqi.flat()), (u"根有", genyou.flat()), (u"巴利", pali.flat())]
+
+
+CORP6 = six()
+claims4, n_form4, n_ok4 = [], 0, 0
+EXTRA4 = [u"『邪定』『狂慧』『乾慧』三形在本地六典語料俱 0 見"] if NEGTEST else []
+for i, l in enumerate(L + EXTRA4, 1):
+    for sent in re.split(u"[。；！？]", l):
+        if TRIG4 not in sent or u"0 見" not in sent:
+            continue
+        head = sent.split(TRIG4)[0]
+        forms = QFORM.findall(head) or QFORM.findall(sent)
+        if not forms:
+            continue
+        claims4.append((i, sent.strip()[:56], forms))
+        for f in forms:
+            n_form4 += 1
+            nf = _tk.norm(f)
+            hits = [(k, c.count(nf)) for k, c in CORP6 if nf]
+            z = [k for k, n in hits if n]
+            if z:
+                k0 = z[0]
+                pos = dict(CORP6)[k0].find(nf)
+                bad.append((i, u"丁・宣稱六典俱 0 見而%s有見" % k0, u"%s｜%s %d 見｜…%s…" % (
+                    f, k0, dict(hits)[k0], re.sub(u"\\s*", u"", dict(CORP6)[k0][max(0, pos - 20):pos + 22]))))
+            else:
+                n_ok4 += 1
+for frag, canon, form, kind, anchor in LEDGER4:
+    if not (NEGTEST and frag.startswith(u"負測")) and frag not in raw:
+        bad.append((0, u"丁・帳目陳舊", frag))
+        continue
+    nf = _tk.norm(form)
+    cnts = {k: c.count(nf) for k, c in CORP6}
+    if kind == u"獨見":
+        if cnts[canon] != 1 or sum(cnts.values()) != 1:
+            bad.append((0, u"丁・獨見之宣稱不合", u"%s｜%s 見數 %s" % (form, canon, cnts)))
+    mv = VOLIN.search(frag)
+    if mv:
+        want = mv.group(1)
+        got = canonvol.vols(canon, anchor)
+        wantn = canonvol.cn2int(want)
+        if got != [wantn]:
+            bad.append((0, u"丁・帳內之卷次不合器查", u"%s｜句作卷%s(%d)・%s 實在 %s" % (
+                anchor, want, wantn, canon, u"・".join(canonvol.label(canon, v) for v in got) or u"查無")))
+
+print(u"丁｜六典俱 0 見之宣稱 %d 句・形 %d 枚（俱 0 見 %d）・例外之帳 %d 條" % (
+    len(claims4), n_form4, n_ok4, len(LEDGER4)))
+
 print(u"管轄｜否定宣稱 %d 句（入帳 %d・豁免 %d）・帳 %d 條・關鍵詞 %d 枚" % (
     len(claims), n_hit, n_ex, len(LEDGER), n_kw))
 if VERBOSE:
@@ -313,13 +387,19 @@ if NEGTEST:
     caught = any(b[1] == u"四分律有見" for b in bad)
     caught2 = any(b[1].startswith(u"乙・") and u"有見" in b[1] for b in bad)
     caught3 = any(b[1].startswith(u"丙・") and u"有見" in b[1] for b in bad)
+    caught4 = any(b[1].startswith(u"丁・宣稱六典") for b in bad)
+    caught6 = any(b[1].startswith(u"丁・帳內之卷次不合器查") for b in bad)
     print(u"負測｜植『波羅夷』於四分帳，逮 %s（宜逮）" % (u"有" if caught else u"未逮"))
     print(u"負測・乙｜植『七日藥』於根有帳（此形本典 7 見），逮 %s（宜逮）" % (
         u"有" if caught2 else u"未逮"))
     print(u"負測・丙｜植『草覆地之白』為『0 見』之帳（律實有此形），逮 %s（宜逮）" % (
         u"有" if caught3 else u"未逮"))
-    sys.exit(0 if (caught and caught2 and caught3) else 1)
-print(u"判：否定宣稱俱入帳、俱經反查（四分・他部・散文三帳）" if not bad else u"判：%d 事病" % len(bad))
+    print(u"負測・丁｜植改版前之句『邪定・狂慧・乾慧三形六典俱 0 見』（邪定根有有見），逮 %s（宜逮）" % (
+        u"有" if caught4 else u"未逮"))
+    print(u"負測・丁卷｜帳植『卷三十二』（器查實在三十一），逮 %s（宜逮）" % (
+        u"有" if caught6 else u"未逮"))
+    sys.exit(0 if (caught and caught2 and caught3 and caught4 and caught6) else 1)
+print(u"判：否定宣稱俱入帳、俱經反查（四分・他部・散文・六典四帳）" if not bad else u"判：%d 事病" % len(bad))
 for x in bad:
     print(u"  %s｜%s" % (x[1], x[2]))
 if VERBOSE:
@@ -327,7 +407,9 @@ if VERBOSE:
         print(u"  L%-5d %s" % (ln, sent.strip()[:64]))
     for ln, canon, s in claims2:
         print(u"  L%-5d 乙・%s｜%s" % (ln, canon, s[:58]))
-    for ln, s in claims3:
+    for ln, s, _o in claims3:
         got = [k for k in KEYS3 if k in s]
         print(u"  L%-5d 丙・%-6s｜%s" % (ln, (got[0] if got else u"未入帳"), s[:56]))
+    for ln, s, fs in claims4:
+        print(u"  L%-5d 丁・形 %s｜%s" % (ln, u"、".join(fs), s[:48]))
 sys.exit(1 if bad else 0)

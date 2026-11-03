@@ -9,13 +9,15 @@
      甲・**學科名**與**為證之動詞**同句共見者（一句為一宣稱）；
      丁・**無邊之優先宣稱**（人類／全人類／世界／史上 × 最早／第一次／首次／首創）——第 145 輪併入，
          其比對之業未作，故須限其範圍（文獻所見・律中・佛教・已知・古代・早期・罕其匹・之一）。
+      戊・凡例自舉『全書 0 見』之形——第 155 輪併入：其句本身即含所舉之形，
+          故計數須除陳稱之行；形自句中『』取（不另抄名單），本行外見數不為 0 者紅並點名。
 判：甲每一命中須帶『自限之稱』（假說・類比・框架・參照・通說・同調・不必執實・迭經質疑・讀作・
     兩造的對照・本書所設・科學之語），或在 LEDGER 帳中逐條記由；未帶而未入帳者紅並點名。
     丁每一命中須含範圍之限，否則紅。帳另有二檢：①帳之原句須仍在書中（帳目陳陳，尺量不到今書）；
-    ②關鍵之稱須真在該句。
+    ②關鍵之稱須真在該句。戊每一枚須本行外 0 見，否則紅並點名其形。
 口徑：只判「同一句內」之共見，跨句不認（與 pentachk 之子目同心法——歸屬須貼身）；
      唯『自限之稱』判於**全行**（同行之「按：…」屬貼身），與命中口徑相反——兩口徑俱記於此，免後人疑其寬。
-負測：植四桩——甲：無自限者須逮・帶自限者須放；丁：無邊者須逮・已限者須放。
+負測：植四桩——甲：無自限者須逮・帶自限者須放；丁：無邊者須逮・已限者須放；戊另植一行稱『研究顯示』全書 0 見（此形今實在凡例），須逮。
 用法：python -X utf8 _work/scicbk.py [-v] [--book PATH]
 """
 import io
@@ -73,6 +75,27 @@ def priors(lines, upto):
     return out
 
 
+# 戊（第 155 輪立）：凡例自舉「全書 0 見」之形——此類宣稱最易自犯（其句本身即含該形），
+#   故計數須除陳稱之行；形自句中『』取，不另抄名單。
+#   立此之由：155 以寬表覆掃，逮凡例『科學之語』款作「諸形在本書凡 0 見」而三形即見於本款，
+#   今其句已改作「除本款自舉之外全書 0 見」——改約之後，約須有守。
+QF = re.compile(u"『([^』”]{2,14})』")
+
+
+def selfzero(lines):
+    """回 [(行, 形, 本行外之見數)]：以『X』自舉而稱「全書／本書 0 見」者。
+       句為界（非行為界）：155 之實測——同一行別句之『護欄一塊磚都不能拆』曾被誤取，
+       其句非 0 見之宣稱，行級萃取即開假紅之縫。"""
+    out = []
+    for i, s in enumerate(lines):
+        for seg in sentences(s):
+            if u"0 見" not in seg or not any(k in seg for k in (u"全書", u"本書")):
+                continue
+            for f in QF.findall(seg.split(u"0 見")[0]):
+                out.append((i + 1, f, sum(x.count(f) for j, x in enumerate(lines) if j != i)))
+    return out
+
+
 def main():
     L = io.open(BOOK, encoding="utf-8-sig", newline=u"").read().split(u"\r\n")
     cut = next((i for i, s in enumerate(L) if s.startswith(u"# 附錄")), len(L))
@@ -106,6 +129,19 @@ def main():
             print(u"   L%-5d [%s] %s" % (ln, u"已限" if x else u"待判", seg[:110]))
     for ln, seg in pbad:
         print(u"   ✗ L%-5d 優先而無範圍：須作『文獻所見／律中／佛教』之限：%s" % (ln, seg[:110]))
+    sz = selfzero(L)
+    sbad = [x for x in sz if x[2]]
+    print(u"戊｜自舉『全書 0 見』之形 %d 枚（本行之外俱 0 見 %d・有見 %d）" % (
+        len(sz), len(sz) - len(sbad), len(sbad)))
+    if VERBOSE:
+        for ln, f, n in sz:
+            print(u"   L%-5d [%s] 『%s』 本行外 %d 見" % (ln, u"合" if not n else u"病", f, n))
+    for ln, f, n in sbad:
+        print(u"   ✗ L%-5d 自舉之形『%s』本行外尚有 %d 見：宣稱須除自舉・或改其所舉之形" % (ln, f, n))
+    psz = selfzero(L + [u"（『研究顯示』諸形，除本款自舉之外全書 0 見）"])
+    caught5 = any(x[0] == len(L) + 1 and x[2] for x in psz)
+    print(u"負測・戊｜植一行稱『研究顯示』全書 0 見（此形今在凡例），逮 %s（宜逮）" % (
+        u"有" if caught5 else u"未逮"))
     # 負測：一植必紅・一放須綠（管「判得準」，不只「報錯」）
     neg_src = (u"   社會學早已證實佛陀的戒律設計完全正確。\n"
                u"   社會學對此早有印證之說，本書讀作參照。\n"
@@ -121,10 +157,11 @@ def main():
           u"逮 %d・放 %d｜逮 %d・放 %d｜%s" % (
               caught, passed, ncaught, npassed,
               u"俱合" if (caught == 1 and passed == 1 and ncaught == 1 and npassed == 1) else u"尺盲"))
-    if bad or stale or pbad or not (caught == 1 and passed == 1 and ncaught == 1 and npassed == 1):
-        print(u"判：甲待判 %d 句・丁待判 %d 句（須自限／須限範圍／須入帳）" % (len(bad), len(pbad)))
+    if bad or stale or pbad or sbad or not (caught == 1 and passed == 1 and ncaught == 1 and npassed == 1 and caught5):
+        print(u"判：甲待判 %d 句・丁待判 %d 句・戊病 %d 枚（須自限／須限範圍／須入帳／須除自舉）" % (
+            len(bad), len(pbad), len(sbad)))
         return 1
-    print(u"判：以現代學科為律作證之句俱帶自限，優先之稱俱有範圍（凡例『科學之語』之約有守）")
+    print(u"判：以現代學科為律作證之句俱帶自限，優先之稱俱有範圍，自舉之形俱除本行而計（凡例『科學之語』之約有守）")
     return 0
 
 
