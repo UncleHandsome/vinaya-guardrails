@@ -279,7 +279,7 @@ def book_index():
     # 尼部首章題作『為什麼比丘尼戒更多？』而不名罪級，其內含八波羅夷與十七僧殘，故歸波羅夷，
     # 僧殘之號由標記旁之篇名（KW）另定。
     kind = {}
-    _CH2 = re.compile(u"^# 第(.+?)章\s*(.*)$")
+    _CH2 = re.compile(u"^# 第(.+?)章\\s*(.*)$")
     for _m in [_CH2.match(x) for x in L]:
         if not _m:
             continue

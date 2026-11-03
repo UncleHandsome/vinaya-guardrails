@@ -70,7 +70,7 @@ for i, s in enumerate(L):
                 own |= set(range(min(x, y), max(x, y) + 1))
         cases[(chap, m.group(1))] = (tt, own)
 
-SECT = re.compile(u"^### ([〇零一二三四五六七八九十]+)、\s*(.*)$")
+SECT = re.compile(u"^### ([〇零一二三四五六七八九十]+)、\\s*(.*)$")
 blk = {}
 SUB = re.compile(u"^#### ((?!案例)[^：]{2,40})：")
 names, span, chap_i = {}, {}, 0
