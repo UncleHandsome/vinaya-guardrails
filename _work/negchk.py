@@ -12,6 +12,13 @@
 乙（第 132 輪立）：多棱鏡面中以部名起而稱其「遍搜無得／未見／俱 0 見／俟考」之句，同須入帳；
     帳記其「已搜之形」，逐形反查於該部語料（須 0 見）。此目之管轄只認成套之語，
     不認句中孤立之「無」字（『無有第三人』之類戒文若入內，紅而無義）。
+丙（第 153 輪立）：兩塊以外之**散文**缺文宣稱（律域詞×成套否定語同句共見），須入帳且經反查。
+    触发前先剝引號內之文（款①・『』・「」）——戒文自帶之「不說」「無犯」不算宣稱；
+    帳分三式：『0』形須 0 見、『有』形須≥1 見、「結」為結構式（以案段・界標・逐見目驗定讞，
+    器不能自證）——三式之數一律自印，帳之強弱須可見（殭尺之誡）。
+    敏感度（153 量・今管轄自印為準）：散文句 29（入帳 26・祖師之說與圖例豁免 3），
+    其中真病一句（「不記其辭」——律實有其白其辭，已改），餘如實；
+    另「象王」「白四羯磨」等形通部有見，只可作結構證，不可作 0 見證——此限已寫入各條量記。
 用法：python -X utf8 _work/negchk.py [-v] [--negtest]
 """
 import io
@@ -70,6 +77,63 @@ LEDGER2 = [
 if NEGTEST:
     LEDGER2 = LEDGER2 + [(u"負測缺文帳", u"根有", [u"七日藥"])]   # 必紅：根有有此形
 EXEMPT2 = []
+
+# ── 丙・散文之缺文宣稱（第 153 輪立）──────────────────────────────
+# 管轄：【化地部鏡像】【五部多棱鏡】兩塊以外之散文句，其『律域詞』與『成套否定語』同句共見。
+#       判触发前先剝引號內之文（款①・『』・「」），免戒文自帶之「不說」誤入
+#         （153 實測：不剝則多一句偽陽——「我先忍便不說」掛在引號內）。
+# 帳：片段（以未剝之原句比對，須為其子串）｜證式｜形｜量記。
+#   證式三式，如實分計（殭尺之誡：帳之強弱須可見）：
+#     『0』其形於《四分律》語料須 0 見——此為必要之檢，非充分之證（異形窮舉仍待目驗）；
+#     『有』須≥1 見（多為「律但云X」之式：X 在則其引不虛；連寫之核仍屬 sigchk，此不兩抄）；
+#     『結』結構式宣稱（以案段・界標・逐見目驗定讞者）——器不能自證，只查帳目在書，
+#          其量記須寫明量法與年份，日後改動即須重量。
+DOM3 = (u"本律", u"律文", u"律中", u"律於", u"律但", u"律記", u"律不", u"律未", u"尼端",
+        u"尼犍度", u"戒本", u"本地", u"全律")
+NEG3 = (u"不記", u"未記", u"無明文", u"皆無", u"不云", u"不說", u"但記", u"但宣", u"但云",
+        u"不逐條", u"無其文", u"查無", u"無別立", u"不別起", u"未及", u"不別宣")
+LEDGER3 = [
+    (u"本律無明文", u"結", [], u"即【身與人的兩道門檻】鏡像之地圖重述；其形證在甲帳（去一卵・七日試看）"),
+    (u"從不說他們是試探者", u"0", [u"試探"], u"六群之定性唯呵責詞"),
+    (u"律中不記換算", u"0", [u"換算"], u"五錢之值無換算之文"),
+    (u"不記因緣之目", u"結", [], u"『因緣者』全書 3 見俱屬他篇（藥請・尼一切時遊行・羯磨二人三人）；"
+                               u"軍中諸戒之開緣但列命難・梵行難等，不立『軍中因緣』之目（153 量）"),
+    (u"不云是僧殘是波逸提", u"有", [u"我實犯如是如是罪"], u"覆藏他罪之因緣但云『如是如是罪』"),
+    (u"律於此法記其白、記其辭", u"有", [u"云何草覆地", u"僧今此諍事作草覆地懺悔"],
+     u"如草覆地有白有辭有定義（38-49 卷・153 量）"),
+    (u"律未及糞穢之文", u"0", [u"糞上", u"覆糞"], u"律但云『應滅此諍猶如草覆』，糞上之像屬本書設喻"),
+    (u"不記林園與象王之緣", u"0", [u"林園"], u"『林園』全書 0 見可用；『象王』通部 19 見（別為譬喻），"
+                                        u"故本案之證在案段而不在『象王』之形（153 量）"),
+    (u"本律衣犍度但記琉璃王", u"有", [u"為親里故不惜身命", u"借衣"], u"釋種之緣唯此數事"),
+    (u"無別立之制戒因緣故事", u"結", [], u"152 量：『三十捨墮法』前段（一竟〜十八竟）18 枚界標俱裸宣戒相"
+                                    u"（段長 23〜382 字），第 1 條前唯有一記結戒之式"),
+    (u"但宣其文", u"結", [], u"152 量同上；第 2 條雖內容不共，律文亦在裸宣之段"),
+    (u"不記已被劫奪之果", u"結", [], u"『為賊所劫』3 見俱在比丘端（期同道行・別眾食・單提34），"
+                                 u"尼端疑恐怖處一條但記賊謀與居士譏嫌（153 量）"),
+    (u"律不記官兵圍寺之事", u"0", [u"官兵", u"圍寺"], u"但記『父母夫主皆來將去』"),
+    (u"律不記罵者的出身", u"結", [], u"『工師種』1 見即罵詞本身，罵者之出身無文（153 量）"),
+    (u"未記誰是王妃", u"0", [u"王妃", u"公主"], u"律歷舉諸尼之名而不標其世俗位"),
+    (u"未記白四羯磨之儀", u"有", [u"時即共立如此制限"], u"『白四羯磨』通部 126 見，故不作 0 見之證，"
+                                                  u"只證其文但云『共立如此制限』（153 量）"),
+    (u"未數其人", u"有", [u"足滿二十人出罪", u"二部僧"],
+     u"147 刀：比端有文（足滿二十人出罪），尼端此文但作二部僧；四十人之數出《四分尼戒本》（未收），"
+     u"存其數而識所出——此帳所證者為『本律此文』之形，非尼戒本"),
+    (u"律文不別宣", u"結", [], u"附錄兩表之標題（共戒之號不別宣）；其『別宣 N 條』之見數宣稱屬 occchk 之職，此不兩抄"),
+    (u"律不說心所", u"結", [], u"『心所』12 見：心所樂 2・心所念 3・歡喜心。所謂 7，無一為術語（153 逐見目驗）"),
+    (u"律於尼犍度多但云如前", u"有", [u"如乞酥無異"], u"尼悔過法別宣者唯乞酥一類（22-30 檔）"),
+    (u"律文但云「義如上」而不別宣", u"有", [u"義如上"], u"附錄之自限句"),
+    (u"律文但云義如上", u"有", [u"義如上"], u"附錄兩表之自限句（無引號之形）"),
+]
+if NEGTEST:
+    LEDGER3 = LEDGER3 + [(u"負測・散文缺文帳", u"0", [u"僧今此諍事作草覆地懺悔"],
+                          u"必紅：律有此形（植一『0 見』之帳而形實有見）")]
+
+
+def strip_q(s):
+    s = re.sub(u"「[^」]*」", u"", s)
+    s = re.sub(u"『[^』]*』", u"", s)
+    return s
+
 
 # 豁免：句式命中而實非「本律缺文」之宣稱；每一條俱記其由，並於管轄印出人數。
 EXEMPT = [
@@ -171,6 +235,75 @@ for frag, canon, forms in LEDGER2:
 
 print(u"乙｜他部缺文宣稱 %d 句（入帳 %d・豁免 %d）・帳 %d 條・已搜之形 %d 枚" % (
     len(claims2), n_hit2, n_ex2, len(LEDGER2), n_kw2))
+
+# ── 丙・散文之缺文宣稱 ──────────────────────────────────────
+inb, cur = [], False
+for _l in L:
+    if _l.startswith(u"> **【化地部鏡像") or _l.startswith(u"> **【五部多棱鏡"):
+        cur = True
+    elif cur and not _l.startswith(u">"):
+        cur = False
+    inb.append(cur)
+
+claims3 = []
+for i, l in enumerate(L, 1):
+    if inb[i - 1] or l.startswith(u">"):
+        continue
+    # 先剝引號（整行），後斷句：句讀若切在引號之內（「**…不說…。**」之類），
+    # 逐句剝之則括弧已破、剝無效——153 之實測（不剝先斷，即多一句偽陽）。
+    for sent in re.split(u"[。；！？]", strip_q(l)):
+        bare = _tk.norm(sent)
+        if len(bare) < 12 or u"若比丘" in bare:
+            continue
+        if any(d in bare for d in DOM3) and any(n in bare for n in NEG3):
+            claims3.append((i, sent.strip(), l))
+KEYS3 = [x[0] for x in LEDGER3] + [x[0] for x in LEDGER]      # 甲之帳亦可覆地圖之重述
+# 祖師之說之自限（149 輪凡例款）：帶三師・疏家之名而云『未及覆核／未校／未收』者，
+# 其所缺在『他典不在校核之底』，非『本律無文』——不入此帳，如實計其數。
+ZUSHI = (u"南山", u"道宣", u"元照", u"弘一", u"疏家", u"羯磨疏", u"資持記", u"灵芝")
+BUKE = (u"未及", u"未校", u"未收", u"不在本地", u"未覆核")
+EXEMPT3_RULE = u"祖師之說・他典自限（凡例款）"
+EXEMPT3 = [(u"未及逐覆·原本不在本地語料", u"附錄出處表之圖例，非一樁缺文宣稱")]
+n_hit3 = n_ex3 = 0
+for ln, s, orig in claims3:
+    if any(k in orig for k in KEYS3):
+        n_hit3 += 1
+    elif any(z in orig for z in ZUSHI) and any(k in orig for k in BUKE):
+        n_ex3 += 1
+    elif any(x[0] in orig for x in EXEMPT3):
+        n_ex3 += 1
+    else:
+        bad.append((ln, u"丙・散文缺文未入帳", s[:52]))
+n_kw3 = n_zero = n_have = n_struct = 0
+for frag, kind, forms, note in LEDGER3:
+    planted = NEGTEST and frag.startswith(u"負測")
+    if not planted and frag not in raw:
+        bad.append((0, u"丙・帳目陳舊", frag))
+        continue
+    if kind == u"結":
+        n_struct += 1
+        if not forms:
+            continue
+    for kw in forms:
+        n_kw3 += 1
+        c = V.count(_tk.norm(kw))
+        if kind == u"0" and c:
+            i = V.find(_tk.norm(kw))
+            bad.append((0, u"丙・宣稱 0 見而語料有見", u"%s｜%d 見｜…%s…" % (
+                kw, c, V[max(0, i - 22):i + 22])))
+        elif kind == u"有" and not c:
+            bad.append((0, u"丙・所引之形今不存", kw))
+        elif kind == u"0":
+            n_zero += 1
+        elif kind == u"有":
+            n_have += 1
+print(u"丙｜散文缺文宣稱 %d 句（入帳 %d・豁免 %d）・帳 %d 條・形 %d 枚"
+      u"（0 見證 %d・有見證 %d）・結構式 %d 條（器不自證，只查帳目在書）" % (
+          len(claims3), n_hit3, n_ex3, len(LEDGER3), n_kw3,
+          sum(1 for f, k, fm, nn in LEDGER3 if k == u"0" for x in fm),
+          sum(1 for f, k, fm, nn in LEDGER3 if k == u"有" for x in fm),
+          sum(1 for f, k, fm, nn in LEDGER3 if k == u"結")))
+
 print(u"管轄｜否定宣稱 %d 句（入帳 %d・豁免 %d）・帳 %d 條・關鍵詞 %d 枚" % (
     len(claims), n_hit, n_ex, len(LEDGER), n_kw))
 if VERBOSE:
@@ -179,11 +312,14 @@ if VERBOSE:
 if NEGTEST:
     caught = any(b[1] == u"四分律有見" for b in bad)
     caught2 = any(b[1].startswith(u"乙・") and u"有見" in b[1] for b in bad)
+    caught3 = any(b[1].startswith(u"丙・") and u"有見" in b[1] for b in bad)
     print(u"負測｜植『波羅夷』於四分帳，逮 %s（宜逮）" % (u"有" if caught else u"未逮"))
     print(u"負測・乙｜植『七日藥』於根有帳（此形本典 7 見），逮 %s（宜逮）" % (
         u"有" if caught2 else u"未逮"))
-    sys.exit(0 if (caught and caught2) else 1)
-print(u"判：否定宣稱俱入帳、俱經反查（四分・他部兩帳）" if not bad else u"判：%d 事病" % len(bad))
+    print(u"負測・丙｜植『草覆地之白』為『0 見』之帳（律實有此形），逮 %s（宜逮）" % (
+        u"有" if caught3 else u"未逮"))
+    sys.exit(0 if (caught and caught2 and caught3) else 1)
+print(u"判：否定宣稱俱入帳、俱經反查（四分・他部・散文三帳）" if not bad else u"判：%d 事病" % len(bad))
 for x in bad:
     print(u"  %s｜%s" % (x[1], x[2]))
 if VERBOSE:
@@ -191,4 +327,7 @@ if VERBOSE:
         print(u"  L%-5d %s" % (ln, sent.strip()[:64]))
     for ln, canon, s in claims2:
         print(u"  L%-5d 乙・%s｜%s" % (ln, canon, s[:58]))
+    for ln, s in claims3:
+        got = [k for k in KEYS3 if k in s]
+        print(u"  L%-5d 丙・%-6s｜%s" % (ln, (got[0] if got else u"未入帳"), s[:56]))
 sys.exit(1 if bad else 0)
