@@ -19,6 +19,14 @@
     敏感度（153 量・今管轄自印為準）：散文句 29（入帳 26・祖師之說與圖例豁免 3），
     其中真病一句（「不記其辭」——律實有其白其辭，已改），餘如實；
     另「象王」「白四羯磨」等形通部有見，只可作結構證，不可作 0 見證——此限已寫入各條量記。
+丙拓（第 156 輪立）：155 留債——舊表只收律域詞與成套否定語，故「本律無此X／不見／未列／
+    無得／不標／未收／0 見」諸式在管轄外：155 寬掃得 21 句，實病三句已改，餘「今雖如實、
+    卻無帳無尺，改一字即無從知」。今拓 DOM3＋12 枚・NEG3＋22 枚，全文重掃得新增 10 句
+    （正文 8・附錄 2），逐句三分：入帳 7（可反查者給形＋式，結構者式『結』並記量法與年份）、
+    豁免 3（書之自制形制・他典自限・附錄表之體例，各記其由）、實病 0（155 已量俱如實，
+    本輪不動書）。**豁免仍先查帳後查豁免，且 BUKE 不單獨成規則**（免擾之閘吞真病，155 之誡）；
+    新豁免只用窄鍵，不擴 ZUSHI 規則。管轄自報新取之數與其三分，並 assert 覆蓋之數＝宣稱之數
+    （殭尺之誡：印出之數須由器算，不得手填）。
 丁（第 155 輪立）：以「六典」為主語之俱 0 見宣稱——形不另抄名單，自 trigger 前之『』取；
     逐形反查六部語料，任何一部有見即紅，印部名・見數・上下文。
     立此之由：丙之域詞表只收律域（本律・律文・尼端・本地…），「在本地六典語料俱 0 見」之句式
@@ -95,10 +103,19 @@ EXEMPT2 = []
 #     『有』須≥1 見（多為「律但云X」之式：X 在則其引不虛；連寫之核仍屬 sigchk，此不兩抄）；
 #     『結』結構式宣稱（以案段・界標・逐見目驗定讞者）——器不能自證，只查帳目在書，
 #          其量記須寫明量法與年份，日後改動即須重量。
-DOM3 = (u"本律", u"律文", u"律中", u"律於", u"律但", u"律記", u"律不", u"律未", u"尼端",
-        u"尼犍度", u"戒本", u"本地", u"全律")
-NEG3 = (u"不記", u"未記", u"無明文", u"皆無", u"不云", u"不說", u"但記", u"但宣", u"但云",
-        u"不逐條", u"無其文", u"查無", u"無別立", u"不別起", u"未及", u"不別宣")
+# 拓表前之舊表（153・155）留作「新取」之鏡：器須自報拓表究竟多取了幾句，不許以手填之數充之。
+DOM3_OLD = (u"本律", u"律文", u"律中", u"律於", u"律但", u"律記", u"律不", u"律未", u"尼端",
+            u"尼犍度", u"戒本", u"本地", u"全律")
+NEG3_OLD = (u"不記", u"未記", u"無明文", u"皆無", u"不云", u"不說", u"但記", u"但宣", u"但云",
+            u"不逐條", u"無其文", u"查無", u"無別立", u"不別起", u"未及", u"不別宣")
+# 156 拓表（候選自 _p156 探針）：域詞取「典名・卷帙・篇聚」，否定語取「無此／不見／未列／0 見」諸式。
+DOM3_156 = (u"四分律", u"六十卷", u"律藏", u"《四分律》", u"四分之文", u"律無", u"律實",
+            u"尼戒", u"比戒", u"戒文", u"犍度", u"揵度")
+NEG3_156 = (u"無此", u"無之", u"無得", u"未列", u"未見", u"不見", u"不標", u"無卷", u"未收",
+            u"不列", u"不載", u"未載", u"0 見", u"無其名", u"無此目", u"無此制", u"無此文",
+            u"無其目", u"無條", u"無此條", u"無別宣", u"無出處")
+DOM3 = DOM3_OLD + DOM3_156
+NEG3 = NEG3_OLD + NEG3_156
 LEDGER3 = [
     (u"本律無明文", u"結", [], u"即【身與人的兩道門檻】鏡像之地圖重述；其形證在甲帳（去一卵・七日試看）"),
     (u"從不說他們是試探者", u"0", [u"試探"], u"六群之定性唯呵責詞"),
@@ -131,9 +148,35 @@ LEDGER3 = [
     (u"律文但云「義如上」而不別宣", u"有", [u"義如上"], u"附錄之自限句"),
     (u"律文但云義如上", u"有", [u"義如上"], u"附錄兩表之自限句（無引號之形）"),
 ]
+# ── 丙拓・156 新帳（六條）：前五條可反查者給形與式，末一條為附錄表之體例（式『結』） ──
+LEDGER3_156 = [
+    (u"《四分律》本地之檔無逐卷之題", u"結", [],
+     u"156 量：canonvol 自印四分卷題 3 枚・去重 2・缺號 58・可核否；巴利不在卷題表且語料無"
+     u"『卷』字（0 枚）——二部之卷次不可核，故兩式不標卷次。器不自證結構，量法與年份記此"),
+    (u"本律無此文", u"0", [u"佛陀成道後十二年不結戒"],
+     u"155 量・156 覆：後世律學之說四分 0 見；本律『十二年』六見（放光一・祠祀二・久病二・"
+     u"堂聽經營一）皆與結戒無涉，其數之核屬 occchk，此不兩抄"),
+    (u"漢譯《四分律》中無此四字", u"0", [u"以遮衛性", u"性罪", u"遮罪"],
+     u"155 量・156 覆：三形四分俱 0 見；四字出後人撮舉，性遮之判屬南山・靈芝，非律文之語"),
+    (u"此八字本律無文", u"0", [u"正法住", u"毘尼住"],
+     u"155 量・156 覆：二形四分俱 0 見；『毘尼住者正法亦住』連寫亦 0 見，八字為後世護律者"
+     u"替第十句義下之註腳"),
+    (u"律中無『隨方』之文", u"0", [u"隨方"],
+     u"155 量・156 覆：『隨方』四分 0 見；甲帳『六十卷無其文』同形，此為散文之重述——"
+     u"155 記為重述而實無帳，今補，使改一字即有尺知"),
+    (u"無別宣之號只列號與對應", u"結", [],
+     u"156 量：附錄表之列舉體例（號段之狀態），非本律缺文之宣稱；同行『律文但云義如上』"
+     u"另有丙帳，此條使本句自有其帳，不倚同行別句之覆蓋"),
+]
+LEDGER3 = LEDGER3 + LEDGER3_156
 if NEGTEST:
-    LEDGER3 = LEDGER3 + [(u"負測・散文缺文帳", u"0", [u"僧今此諍事作草覆地懺悔"],
-                          u"必紅：律有此形（植一『0 見』之帳而形實有見）")]
+    LEDGER3 = LEDGER3 + [
+        (u"負測・散文缺文帳", u"0", [u"僧今此諍事作草覆地懺悔"],
+         u"必紅：律有此形（植一『0 見』之帳而形實有見）"),
+        (u"負測・156 拓表新式之帳", u"0", [u"白四羯磨"],
+         u"必紅：此形通部 126 見（153 已記『只可作結構證』），植為 0 見之帳即當點名其見數"
+         u"與上下文——第六樁負測，點名真答案"),
+    ]
 
 
 def strip_q(s):
@@ -263,7 +306,9 @@ for i, l in enumerate(L, 1):
         if len(bare) < 12 or u"若比丘" in bare:
             continue
         if any(d in bare for d in DOM3) and any(n in bare for n in NEG3):
-            claims3.append((i, sent.strip(), l))
+            # 「新取」＝拓表前（153・155 舊表）不曾入管轄者；由器算，不手填。
+            isnew = not (any(d in bare for d in DOM3_OLD) and any(n in bare for n in NEG3_OLD))
+            claims3.append((i, sent.strip(), l, isnew))
 KEYS3 = [x[0] for x in LEDGER3] + [x[0] for x in LEDGER]      # 甲之帳亦可覆地圖之重述
 # 祖師之說之自限（149 輪凡例款）：帶三師・疏家之名而云『未及覆核／未校／未收』者，
 # 其所缺在『他典不在校核之底』，非『本律無文』——不入此帳，如實計其數。
@@ -271,16 +316,52 @@ ZUSHI = (u"南山", u"道宣", u"元照", u"弘一", u"疏家", u"羯磨疏", u"
 BUKE = (u"未及", u"未校", u"未收", u"不在本地", u"未覆核")
 EXEMPT3_RULE = u"祖師之說・他典自限（凡例款）"
 EXEMPT3 = [(u"未及逐覆·原本不在本地語料", u"附錄出處表之圖例，非一樁缺文宣稱")]
-n_hit3 = n_ex3 = 0
-for ln, s, orig in claims3:
+# 156 新豁免：只用「逐句記由」之窄鍵，不把 BUKE 升為單獨規則（否則「律未及X」之真宣稱
+# 會被免擾之閘吞掉——155「免擾之閘吞真病」之誡）。明確鍵先於 ZUSHI 規則判，故各句之由可印。
+EXEMPT3_156 = [
+    (u"只作本書之章首題記",
+     u"L75 凡例・署名題詞之自制形制：不掛引號・不加粗體・不署古德之名・不標編號，"
+     u"所約者為本書之標記法，非典據缺文（155 量・156 逐句記由）"),
+    (u"其原文本地未收",
+     u"L5762 第十八章坦尼沙羅英著之自限：所指為他典不在本地校核之底，非本律缺文"
+     u"（155 量・156 入豁免）"),
+    (u"無別宣者取其結戒句",
+     u"L6217 附錄表之列舉體例：『無別宣者』為條之狀態（形容），非『本律無此文』之宣稱"
+     u"（156 量）"),
+]
+EXEMPT3 = EXEMPT3 + EXEMPT3_156
+n_hit3 = n_ex3 = n_bad3 = 0
+n_new = n_new_hit = n_new_ex = n_new_bad = 0
+h3 = next((i for i, _l in enumerate(L, 1) if _l.startswith(u"# 附錄")), len(L) + 1)
+n_new_body = n_new_apx = 0
+for ln, s, orig, isnew in claims3:
+    if isnew:
+        n_new += 1
+        if ln < h3:
+            n_new_body += 1
+        else:
+            n_new_apx += 1
+    # 先查帳、後查豁免（155 之序）；豁免之內，明確鍵先於祖師規則，使逐句之由可印。
     if any(k in orig for k in KEYS3):
         n_hit3 += 1
-    elif any(z in orig for z in ZUSHI) and any(k in orig for k in BUKE):
-        n_ex3 += 1
+        if isnew:
+            n_new_hit += 1
     elif any(x[0] in orig for x in EXEMPT3):
         n_ex3 += 1
+        if isnew:
+            n_new_ex += 1
+    elif any(z in orig for z in ZUSHI) and any(k in orig for k in BUKE):
+        # BUKE 不單獨成規則：須與祖師之名同現，方免「律未及X」之真宣稱被吞（155 之誡）。
+        n_ex3 += 1
+        if isnew:
+            n_new_ex += 1
     else:
         bad.append((ln, u"丙・散文缺文未入帳", s[:52]))
+        n_bad3 += 1
+        if isnew:
+            n_new_bad += 1
+assert n_hit3 + n_ex3 + n_bad3 == len(claims3), u"丙・覆蓋之數與宣稱之數不合（殭尺）"
+assert n_new_hit + n_new_ex + n_new_bad == n_new == n_new_body + n_new_apx, u"丙拓・新取之數不合"
 n_kw3 = n_zero = n_have = n_struct = 0
 for frag, kind, forms, note in LEDGER3:
     planted = NEGTEST and frag.startswith(u"負測")
@@ -304,12 +385,24 @@ for frag, kind, forms, note in LEDGER3:
             n_zero += 1
         elif kind == u"有":
             n_have += 1
-print(u"丙｜散文缺文宣稱 %d 句（入帳 %d・豁免 %d）・帳 %d 條・形 %d 枚"
+print(u"丙｜散文缺文宣稱 %d 句（入帳 %d・豁免 %d・未入帳 %d）・帳 %d 條・形 %d 枚"
       u"（0 見證 %d・有見證 %d）・結構式 %d 條（器不自證，只查帳目在書）" % (
-          len(claims3), n_hit3, n_ex3, len(LEDGER3), n_kw3,
+          len(claims3), n_hit3, n_ex3, n_bad3, len(LEDGER3), n_kw3,
           sum(1 for f, k, fm, nn in LEDGER3 if k == u"0" for x in fm),
           sum(1 for f, k, fm, nn in LEDGER3 if k == u"有" for x in fm),
           sum(1 for f, k, fm, nn in LEDGER3 if k == u"結")))
+# 殭尺之誡：拓表多取了幾句、這些句如何歸類、新帳分式如何，一律由器算並同印，不手填。
+print(u"丙拓（156）｜域詞 +%d・否定語 +%d ⇒ 新取 %d 句（正文 %d・附錄 %d）："
+      u"入帳 %d・豁免 %d・未入帳 %d｜新帳 %d 條（0 式 %d・有式 %d・結式 %d）・新豁免 %d 條" % (
+          len(DOM3_156), len(NEG3_156), n_new, n_new_body, n_new_apx,
+          n_new_hit, n_new_ex, n_new_bad, len(LEDGER3_156),
+          sum(1 for f, k, fm, nn in LEDGER3_156 if k == u"0"),
+          sum(1 for f, k, fm, nn in LEDGER3_156 if k == u"有"),
+          sum(1 for f, k, fm, nn in LEDGER3_156 if k == u"結"),
+          len(EXEMPT3_156)))
+if VERBOSE:
+    for _k, _w in EXEMPT3_156:
+        print(u"  丙拓豁免｜%s｜%s" % (_k, _w))
 
 # ── 丁・六典見數宣稱（第 155 輪立）───────────────────────────
 # 凡句稱某形「在本地六典語料俱 0 見」，其前點名之『形』須六典俱 0——形自句取，不另抄名單（名單必腐）。
@@ -389,6 +482,8 @@ if NEGTEST:
     caught3 = any(b[1].startswith(u"丙・") and u"有見" in b[1] for b in bad)
     caught4 = any(b[1].startswith(u"丁・宣稱六典") for b in bad)
     caught6 = any(b[1].startswith(u"丁・帳內之卷次不合器查") for b in bad)
+    hit7 = [b[2] for b in bad if b[1] == u"丙・宣稱 0 見而語料有見" and u"白四羯磨" in b[2]]
+    caught7 = bool(hit7)
     print(u"負測｜植『波羅夷』於四分帳，逮 %s（宜逮）" % (u"有" if caught else u"未逮"))
     print(u"負測・乙｜植『七日藥』於根有帳（此形本典 7 見），逮 %s（宜逮）" % (
         u"有" if caught2 else u"未逮"))
@@ -398,7 +493,10 @@ if NEGTEST:
         u"有" if caught4 else u"未逮"))
     print(u"負測・丁卷｜帳植『卷三十二』（器查實在三十一），逮 %s（宜逮）" % (
         u"有" if caught6 else u"未逮"))
-    sys.exit(0 if (caught and caught2 and caught3 and caught4 and caught6) else 1)
+    print(u"負測・丙拓（156）｜植『白四羯磨』為 0 見之新帳（四分通部 126 見），逮 %s（宜逮）"
+          u"｜真答案：%s" % (u"有" if caught7 else u"未逮",
+                          hit7[0][:96] if hit7 else u"—（未逮則無答案可點名）"))
+    sys.exit(0 if (caught and caught2 and caught3 and caught4 and caught6 and caught7) else 1)
 print(u"判：否定宣稱俱入帳、俱經反查（四分・他部・散文・六典四帳）" if not bad else u"判：%d 事病" % len(bad))
 for x in bad:
     print(u"  %s｜%s" % (x[1], x[2]))
@@ -407,9 +505,18 @@ if VERBOSE:
         print(u"  L%-5d %s" % (ln, sent.strip()[:64]))
     for ln, canon, s in claims2:
         print(u"  L%-5d 乙・%s｜%s" % (ln, canon, s[:58]))
-    for ln, s, _o in claims3:
-        got = [k for k in KEYS3 if k in s]
-        print(u"  L%-5d 丙・%-6s｜%s" % (ln, (got[0] if got else u"未入帳"), s[:56]))
+    for ln, s, _o, _nw in claims3:
+        got = [k for k in KEYS3 if k in _o]
+        ex = [x[0] for x in EXEMPT3 if x[0] in _o]
+        if got:
+            tag = got[0]
+        elif ex:
+            tag = ex[0]
+        elif any(z in _o for z in ZUSHI) and any(k in _o for k in BUKE):
+            tag = u"祖師自限"
+        else:
+            tag = u"未入帳"
+        print(u"  L%-5d 丙・%s %-8s｜%s" % (ln, u"新" if _nw else u"舊", tag[:8], s[:56]))
     for ln, s, fs in claims4:
         print(u"  L%-5d 丁・形 %s｜%s" % (ln, u"、".join(fs), s[:48]))
 sys.exit(1 if bad else 0)
