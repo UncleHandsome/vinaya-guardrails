@@ -28,7 +28,7 @@ THEME_NAME = {
     2: u"空間幾何與兩性隔離",
     3: u"飲食與餐桌公義",
     4: u"微觀生態與敬畏生命",
-    5: u"人際秩序・司法與組織邊界（含物資規格）",
+    5: u"人際秩序·司法與組織邊界（含物資規格）",
 }
 CH_OF = {1: u"八", 2: u"八", 3: u"八", 4: u"九", 5: u"九"}
 CH_TITLE = {
@@ -96,7 +96,7 @@ def nums_of(title):
 
 
 def cases():
-    """自今書取第八・九章之案例：[(章, 案號, 行 index, 題, 條號)]。"""
+    """自今書取第八·九章之案例：[(章, 案號, 行 index, 題, 條號)]。"""
     L = io.open(HP.SRC, encoding="utf-8", newline=u"").read().split(u"\r\n")
     H1 = [(i, l) for i, l in enumerate(L) if l.startswith(u"# ")]
     out = []
@@ -155,20 +155,20 @@ def main():
     rows, cnt = plan()
     print(u"【自檢】條號 1〜90 各歸一次：%s｜板塊之數 %s" % (
         u"合" if sorted(THEME) == list(range(1, 91)) else u"不合",
-        u"・".join(u"%s=%d" % (THEME_NAME[t][:6], sum(1 for v in THEME.values() if v == t)) for t in sorted(THEME_NAME))))
-    print(u"【舊案】第八章 %d 案・第九章 %d 案（合 %d）" % (
+        u"·".join(u"%s=%d" % (THEME_NAME[t][:6], sum(1 for v in THEME.values() if v == t)) for t in sorted(THEME_NAME))))
+    print(u"【舊案】第八章 %d 案·第九章 %d 案（合 %d）" % (
         sum(1 for c in cs if c[0] == u"八"), sum(1 for c in cs if c[0] == u"九"), len(cs)))
-    print(u"【新案】第八章 %d 案・第九章 %d 案（合 %d）｜須拆之案 %d（拆出 %d 案）" % (
+    print(u"【新案】第八章 %d 案·第九章 %d 案（合 %d）｜須拆之案 %d（拆出 %d 案）" % (
         cnt[u"八"], cnt[u"九"], sum(cnt.values()), len(SPLIT), sum(len(v) for v in SPLIT.values())))
     covered = sorted(n for r in rows for n in r[5])
     print(u"【覆蓋】新案所攝條號 %d／90｜缺 %s｜重 %s" % (
         len(set(covered)), sorted(set(range(1, 91)) - set(covered)),
         sorted({n for n in covered if covered.count(n) > 1})))
-    print(u"\n【新舊對照】（新章・板塊・新案號 ← 舊章案號｜條號｜拆）")
+    print(u"\n【新舊對照】（新章·板塊·新案號 ← 舊章案號｜條號｜拆）")
     last = None
     for ch, t, new, ch0, no0, ns, title, sp in rows:
         if (ch, t) != last:
-            print(u"  ── %s・板塊%d %s" % (CH_TITLE[ch], t, THEME_NAME[t]))
+            print(u"  ── %s·板塊%d %s" % (CH_TITLE[ch], t, THEME_NAME[t]))
             last = (ch, t)
         print(u"     第%s章案例%s ← 第%s章案例%s｜%s%s" % (
             ch, int2cn(new), ch0, int2cn(no0), u"、".join(str(x) for x in ns), u"〔拆〕" if sp else u""))
