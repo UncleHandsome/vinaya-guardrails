@@ -3,7 +3,7 @@
 
 緣起：第 143 輪凡例立『科學之語』之約（此類語是本書之框架與類比，不是文獻之引證），
      約既成文，全書須有尺守之：舊例「立約而不清其反面，即成半實半虛之宣稱」（143 自犯而自查）。
-     此类句向無一尺（simchk 只管喻，negchk 只管「本律無」，occchk 只管見數）。
+     此類句向無一尺（simchk 只管喻，negchk 只管「本律無」，occchk 只管見數）。
 
 管轄：正文區（《第一章》起至《# 附錄》止）內兩類——
      甲・**學科名**與**為證之動詞**同句共見者（一句為一宣稱）；
@@ -17,7 +17,7 @@
     ②關鍵之稱須真在該句。戊每一枚須本行外 0 見，否則紅並點名其形。
 口徑：只判「同一句內」之共見，跨句不認（與 pentachk 之子目同心法——歸屬須貼身）；
      唯『自限之稱』判於**全行**（同行之「按：…」屬貼身），與命中口徑相反——兩口徑俱記於此，免後人疑其寬。
-負測：植四桩——甲：無自限者須逮・帶自限者須放；丁：無邊者須逮・已限者須放；戊另植一行稱『研究顯示』全書 0 見（此形今實在凡例），須逮。
+負測：植五樁——甲：無自限者須逮・帶自限者須放；丁：無邊優先與無邊最高級須逮・已限者須放；戊另植一行稱『研究顯示』全書 0 見（此形今實在凡例），須逮。
 用法：python -X utf8 _work/scicbk.py [-v] [--book PATH]
 """
 import io
@@ -43,6 +43,9 @@ HEDGE = (u"假說", u"類比", u"框架", u"參照", u"通說", u"同調", u"不
 # 丁（第 145 輪併入）：無邊之優先宣稱（人類／全人類／世界／史上 × 最早／第一次／首次／首創）
 #   須限其範圍（文獻所見・律中・佛教・已知・古代・早期・罕其匹・之一）——比較之業未作，即不可作全人稱。
 PRIOR = re.compile(u"(人類|全人類|世界|史上).{0,14}(最早|第一次|首次|首創)")
+#  丁之二（第 158 輪立）：無邊之最高級（人類／史上／全律藏／佛教 × 最＋形容詞）。
+#  域不取「全書」：作者自排其例（全書最重・全書最沉重之類）屬書內自評，非對世界之宣稱，不閘。
+PRIOR2 = re.compile(u"(人類|全人類|世界|史上|全律藏|佛教).{0,16}最[危險深沉隱蔽重要偉大完整精彩沉重深刻嚴]")
 SCOPE = (u"文獻", u"律中", u"佛教", u"已知", u"書中", u"古代", u"早期", u"罕", u"所見", u"之一", u"稀見")
 
 # 帳：句首之穩固片段｜記由（此形不是以學科為律作證，或已帶自限而須留名）
@@ -70,7 +73,7 @@ def priors(lines, upto):
     out = []
     for i, s in enumerate(lines[:upto]):
         for seg in sentences(s):
-            if PRIOR.search(seg):
+            if PRIOR.search(seg) or PRIOR2.search(seg):
                 out.append((i + 1, seg.strip(), any(v in seg for v in SCOPE)))
     return out
 
@@ -94,6 +97,14 @@ def selfzero(lines):
             for f in QF.findall(seg.split(u"0 見")[0]):
                 out.append((i + 1, f, sum(x.count(f) for j, x in enumerate(lines) if j != i)))
     return out
+
+
+def dual(lines):
+    """己（第 158 輪立）：凡例『雙因之讀』之約的守者——款須在，且第二十章須自標專論內因。
+       約之實質（每案兩因俱陳）不可機檢，所可機檢者唯此二載體；缺其一即紅，免其約無聲而廢。"""
+    want = [(u"凡例『雙因之讀』款", u"**（雙因之讀）"),
+            (u"第二十章內因自限之按", u"本章專論內因")]
+    return [name for name, key in want if not any(key in l for l in lines)]
 
 
 def main():
@@ -142,24 +153,30 @@ def main():
     caught5 = any(x[0] == len(L) + 1 and x[2] for x in psz)
     print(u"負測・戊｜植一行稱『研究顯示』全書 0 見（此形今在凡例），逮 %s（宜逮）" % (
         u"有" if caught5 else u"未逮"))
+    jbad = dual(L)
+    jneg = dual([l for l in L if u"雙因之讀" not in l])
+    print(u"己｜雙因之約：%s｜負測（削其款）：%s" % (
+        u"款與按俱在" if not jbad else u"缺 " + u"・".join(jbad),
+        u"逮" if jneg else u"未逮（尺盲）"))
     # 負測：一植必紅・一放須綠（管「判得準」，不只「報錯」）
     neg_src = (u"   社會學早已證實佛陀的戒律設計完全正確。\n"
                u"   社會學對此早有印證之說，本書讀作參照。\n"
                u"   佛陀創設了人類歷史上最早的准入審查。\n"
-               u"   此為人類歷史上最早的僧團帳目之一，律文可據。\n").split(u"\n")
-    nh = hits(neg_src, 4)
+               u"   此為人類歷史上最早的僧團帳目之一，律文可據。\n"
+               u"   此是人類歷史上最危險的制度設計。\n").split(u"\n")
+    nh = hits(neg_src, 5)
     caught = sum(1 for _l, s, x in nh if not x)
     passed = sum(1 for _l, s, x in nh if x)
-    npz = priors(neg_src, 4)
+    npz = priors(neg_src, 5)
     ncaught = sum(1 for _l, s, x in npz if not x)
     npassed = sum(1 for _l, s, x in npz if x)
-    print(u"負測｜植 4 句（甲：無據 1・自限 1｜丁：無邊 1・已限 1）："
+    print(u"負測｜植 5 句（甲：無據 1・自限 1｜丁：無邊優先 1・無邊最高級 1・已限 1）："
           u"逮 %d・放 %d｜逮 %d・放 %d｜%s" % (
               caught, passed, ncaught, npassed,
-              u"俱合" if (caught == 1 and passed == 1 and ncaught == 1 and npassed == 1) else u"尺盲"))
-    if bad or stale or pbad or sbad or not (caught == 1 and passed == 1 and ncaught == 1 and npassed == 1 and caught5):
-        print(u"判：甲待判 %d 句・丁待判 %d 句・戊病 %d 枚（須自限／須限範圍／須入帳／須除自舉）" % (
-            len(bad), len(pbad), len(sbad)))
+              u"俱合" if (caught == 1 and passed == 1 and ncaught == 2 and npassed == 1) else u"尺盲"))
+    if bad or stale or pbad or sbad or jbad or not jneg or not (caught == 1 and passed == 1 and ncaught == 2 and npassed == 1 and caught5):
+        print(u"判：甲待判 %d 句・丁待判 %d 句・戊病 %d 枚・己缺 %d（須自限／須限範圍／須入帳／須除自舉／須存雙因之約）" % (
+            len(bad), len(pbad), len(sbad), len(jbad)))
         return 1
     print(u"判：以現代學科為律作證之句俱帶自限，優先之稱俱有範圍，自舉之形俱除本行而計（凡例『科學之語』之約有守）")
     return 0
