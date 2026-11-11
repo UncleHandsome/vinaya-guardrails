@@ -52,10 +52,11 @@ def _cell(s, lim):
     return s[:p + 1] if p > 8 else s[:lim] + u"…"
 
 
+# 第 166 輪：印面不出 `_work/…` 之徑（外路報告②）——法源即本檔與 gen_appendix，記此不上印面。
 def section(src):
     tj, zy = scan(src)
     md = [u"## 附·本書題記與自撰之登記", u"",
-          u"本節由 `_work/gen_appendix.py`（算於 `_work/hlregister.py`）自正文實算："
+          u"本節自正文實算："
           u"署名題詞 %d 條、自稱自撰之喻與今譯 %d 條——只登書中已有自稱者，不另立新說。"
           u"凡例約『粗體與引號相合之形專留漢譯《四分律》』，此表即其反面之帳：下表所列，皆**不是**《四分律》之文。"
           % (len(tj), len(zy)), u"",

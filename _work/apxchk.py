@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """附錄稽核：只量**成文之書**（不複用生成器之記憶），證『每一條都有戶口』。
-   一、篇之有無與歷號：兩部戒本之十二篇俱在，篇下歷號 1..N 不缺不重
-      （N 以此尺自持之戒本數為準——比 4·13·2·30·90·4·100·7＝250，尼 8·17·30·178＝233）；
+   一、篇之有無與歷號：兩部戒本之十五篇俱在，篇下歷號 1..N 不缺不重
+      （N 以此尺自持之戒本數為準——比 4·13·2·30·90·4·100·7＝250，
+        尼 8·17·30·178·8·100·7＝348；第 166 輪補尼三篇，兩部合 598）；
    二、每行須有「｜書中：」欄，其值非『－』者須指向書中實存之『第N章案例M』；
    三、篇題自報之「戒本 N 條／律文別宣 M 條」須與實數相符（自報不虛）。
 用法：python -X utf8 _work/apxchk.py
@@ -25,7 +26,8 @@ ROW = re.compile(u"^(\\d+)(?:～(\\d+))?\\. .*｜書中：(\\S.*)$")
 CASE = re.compile(u"^#### 案例([一二三四五六七八九十]+)")
 SECT = re.compile(u"^### ([一二三四五六七八九十]+)、")
 CHAP = re.compile(u"^# 第(\\S+?)章")
-NIR = {u"波羅夷": 8, u"僧殘": 17, u"捨墮": 30, u"單提": 178, u"提舍尼": 8}
+NIR = {u"波羅夷": 8, u"僧殘": 17, u"捨墮": 30, u"單提": 178, u"提舍尼": 8,
+       u"學法": 100, u"滅諍": 7}   # 第 166 輪：尼三篇補入附錄，體例與甲部齊
 BHR = {u"波羅夷": 4, u"僧殘": 13, u"不定": 2, u"捨墮": 30, u"單提": 90, u"提舍尼": 4, u"學法": 100, u"滅諍": 7}
 
 
@@ -89,7 +91,8 @@ def main():
                     nhit += b - a + 1
                 else:
                     bad.append(u"%s：第%s條之指針『%s』書中無此案例" % (stem, tag, w))
-                if u"（律文合見前條" not in line and u"（與前部共戒" not in line:
+                if not any(k in line for k in (u"（律文合見前條", u"（與前部共戒",
+                                               u"（律云與大僧戒無異")):
                     ntxt += b - a + 1
                     # 戒文欄既自稱律文原句，須在語料連寫可查——本檢不複用產生器之假設，逕量成文之書。
                     body = line[line.find(u"「") + 1:line.rfind(u"」")] if u"「" in line else u""
@@ -115,10 +118,10 @@ def main():
         print(u"  %s戒｜%-16s｜歷號 %3d／%3d｜有戒文 %3d｜書中案例 %3d"
               % (fam, stem, len(seen), n, ntxt, nhit))
         i = j
-    exp_p = {(u"比", k) for k in BHR} | {(u"尼", k) for k in (u"波羅夷", u"僧殘", u"捨墮", u"單提")}
+    exp_p = {(u"比", k) for k in BHR} | {(u"尼", k) for k in NIR}
     if got != exp_p:
         bad.append(u"篇之有無不合：缺 %s／多 %s" % (sorted(exp_p - got), sorted(got - exp_p)))
-    want_tot = sum(BHR.values()) + sum(NIR[k] for k in (u"波羅夷", u"僧殘", u"捨墮", u"單提"))
+    want_tot = sum(BHR.values()) + sum(NIR.values())
     if tot != want_tot:
         bad.append(u"歷號總數 %d，兩部戒本應 %d" % (tot, want_tot))
     print(u"== 歷號共 %d 號（合列行已展開）｜書中已標案例 %d 條（書中案例位置共 %d 處可指）" % (tot, hit, len(live)))
