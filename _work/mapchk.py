@@ -5,7 +5,7 @@
 二、宣稱：①導言「十線共X行，點名Y案」須等於實數；②「第N章（M案）」須等於該章案例實數；
     ③標題與導引中以「N 場／N 樁」計該線行數者，須等於該線實有之表格行數。
 三、形制：線之 H2 序號連貫（一〜十一）；每一線須有導引段（題與表之間有文）與『現代維度』段。
-四、《附記》之『抽哪幾線』須覆蓋一〜十一，不得有線無所歸（語義之當否非尺所能判，只判有無所歸）。
+四、《附記》之『抽哪幾線』須與 FU_ANCHOR 對合（第 165 輪升）：主題在錨表・號實存・該線之題含其錨詞・覆蓋無缺；部派一行須指附錄專題而非線號。舊軸只判覆蓋，故整張錯號仍綠。
 口徑三則（豁免亦是宣稱，故記於此）：①散句中之『一樁／一場』多作冠詞（如『禁了一樁』），不計為行數宣稱；
 ②『點名Y案』唯計指到案例之行之去重者，指到小節者（『第N章第X節』）不算一案；
 ③跨典線（第十一線）之第二欄為《五分律》卷次而非四分律條號，故不校附錄倒排——此行之數當場印出，
@@ -21,6 +21,18 @@ import sys
 sys.path.insert(0, _hp_os.path.dirname(_hp_os.path.dirname(_hp_os.path.abspath(__file__))))
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 BOOK = HP.SRC
+# 附記表之「主題→線號→該線題之錨詞」（第 165 輪立）：號與題須同時對合，
+# 徒有覆蓋不足以證其不誤（163 改號後整張表錯號而覆蓋仍全，即其例）。
+FU_ANCHOR = {
+    u"個人修持與身心管理": {2: u"迦留陀夷", 3: u"空間", 7: u"語言"},
+    u"財務、消費與投機心態": {1: u"資本"},
+    u"身體、照護與制度之溫厚": {4: u"醫療"},
+    u"環境、器具與微觀慈悲": {5: u"微觀慈悲"},
+    u"組織治理與人才制度": {6: u"議事", 9: u"人資", 10: u"降級"},
+    u"公共形象與信任資產": {8: u"公信力"},
+}
+APXROW = u"部派對照與異文比較"
+APXKEY = u"部派律典對勘專題"
 S = u"零一二三四五六七八九"
 
 
@@ -251,15 +263,44 @@ def check():
     if not fu:
         bad.append((mhi, u"附記查無", u"末段《附記》不在"))
     else:
-        cov = set()
+        # 第 165 輪升級：舊軸只判「覆蓋」，故 163 改號後整張表停在舊號而仍綠——
+        # 越界之號（十一）被 `if 1<=v<=len(xian)` 靜默丟棄，號與題之錯配亦不判。
+        # 今判「對合」：主題須在錨表、號須實存、該線之題須含其錨詞；越界與缺行俱點名。
+        byk = {x["k"]: x for x in xian}
+        cov, seen = set(), set()
         for _l, a, b, _c in fu[0]["rows"]:
-            for t in re.findall(u"[一二三四五六七八九十]+", b):
-                v = cn2int(t)
-                if 1 <= v <= len(xian):
-                    cov.add(v)
+            seen.add(a)
+            if a == APXROW:
+                if re.search(u"[一二三四五六七八九十]+", b):
+                    bad.append((_l, u"附記・部派行仍指線號", b[:40]))
+                if APXKEY not in u"".join(L[apx:]):
+                    bad.append((_l, u"附記・部派行落點查無", APXKEY))
+                continue
+            if a not in FU_ANCHOR:
+                bad.append((_l, u"附記・主題不在錨表", a[:40]))
+                continue
+            want = FU_ANCHOR[a]
+            got = [cn2int(t) for t in re.findall(u"[一二三四五六七八九十]+", b)]
+            if sorted(got) != sorted(want):
+                bad.append((_l, u"附記・號與錨表不合",
+                            u"%s｜表列 %s｜應 %s" % (a[:20], got, sorted(want))))
+            for v in got:
+                if v not in byk:
+                    bad.append((_l, u"附記・線號越界", u"第%s線｜實有 %d 線" % (_cn(v), len(xian))))
+                    continue
+                cov.add(v)
+                ttl = byk[v]["title"]
+                if v in want and want[v] not in ttl:
+                    bad.append((_l, u"附記・號題錯配",
+                                u"第%s線題「%s」無錨詞『%s』" % (_cn(v), ttl[:24], want[v])))
+        missrow = [k for k in FU_ANCHOR if k not in seen]
+        if missrow:
+            bad.append((fu[0]["ln"], u"附記・主題缺行", u"、".join(missrow)))
         missx = [i for i in range(1, len(xian) + 1) if i not in cov]
         if missx:
             bad.append((fu[0]["ln"], u"附記未覆蓋", u"第 %s 線無所歸" % u"、".join(_cn(i) for i in missx)))
+        print(u"附記｜表列 %d 行（錨表 %d 主題＋部派 1）・實有線 %d・覆蓋 %d"
+              % (len(fu[0]["rows"]), len(FU_ANCHOR), len(xian), len(cov)))
     cross = [r for r in data if CROSSV.match(r[2])]
     print(u"管轄｜線 %d・資料行 %d（跨典 %d，不校四分條號）・散句指針 %d 處・點名 %d 案・涉章 %d・案例戶口 %d・附錄鍵 %d" % (
         len(xian), len(data), len(cross), prose, ncase,

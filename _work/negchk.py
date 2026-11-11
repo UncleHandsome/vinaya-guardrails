@@ -451,9 +451,14 @@ if VERBOSE:
 TRIG4 = u"六典"
 QFORM = re.compile(u"『([^』“”]{2,12})』")
 VOLIN = re.compile(u"卷([〇零一二三四五六七八九十百]+)有一見")
-LEDGER4 = [(u"唯根有卷三十一有一見", u"根有", u"邪定", u"獨見", u"遠離邪定")]
+# 第 165 輪：此帳之靶（二十章三學格言之自註）已奉作者明令刪引，帳遂無靶，今撤。
+# 獨見與卷次二式改由負測常駐：書中無此宣稱，不等於器可以不測。
+LEDGER4 = []
 if NEGTEST:
-    LEDGER4 = LEDGER4 + [(u"負測・植錯卷之帳｜唯根有卷三十二有一見", u"根有", u"邪定", u"結", u"遠離邪定")]
+    LEDGER4 = LEDGER4 + [
+        (u"負測・植錯卷之帳｜唯根有卷三十二有一見", u"根有", u"邪定", u"結", u"遠離邪定"),
+        (u"負測・獨見不合之帳｜唯四分有一見", u"四分", u"波羅夷", u"獨見", u"波羅夷"),
+    ]
 
 
 def six():
@@ -518,6 +523,7 @@ if NEGTEST:
     caught3 = any(b[1].startswith(u"丙・") and u"有見" in b[1] for b in bad)
     caught4 = any(b[1].startswith(u"丁・宣稱六典") for b in bad)
     caught6 = any(b[1].startswith(u"丁・帳內之卷次不合器查") for b in bad)
+    caught8 = any(b[1] == u"丁・獨見之宣稱不合" for b in bad)
     hit7 = [b[2] for b in bad if b[1] == u"丙・宣稱 0 見而語料有見" and u"白四羯磨" in b[2]]
     caught7 = bool(hit7)
     print(u"負測｜植『波羅夷』於四分帳，逮 %s（宜逮）" % (u"有" if caught else u"未逮"))
@@ -529,10 +535,12 @@ if NEGTEST:
         u"有" if caught4 else u"未逮"))
     print(u"負測・丁卷｜帳植『卷三十二』（器查實在三十一），逮 %s（宜逮）" % (
         u"有" if caught6 else u"未逮"))
+    print(u"負測・丁獨見｜帳植『波羅夷唯四分有一見』（四分實多見），逮 %s（宜逮）" % (
+        u"有" if caught8 else u"未逮"))
     print(u"負測・丙拓（156）｜植『白四羯磨』為 0 見之新帳（四分通部 126 見），逮 %s（宜逮）"
           u"｜真答案：%s" % (u"有" if caught7 else u"未逮",
                           hit7[0][:96] if hit7 else u"—（未逮則無答案可點名）"))
-    sys.exit(0 if (caught and caught2 and caught3 and caught4 and caught6 and caught7) else 1)
+    sys.exit(0 if (caught and caught2 and caught3 and caught4 and caught6 and caught7 and caught8) else 1)
 print(u"判：否定宣稱俱入帳、俱經反查（四分・他部・散文・六典四帳）" if not bad else u"判：%d 事病" % len(bad))
 for x in bad:
     print(u"  %s｜%s" % (x[1], x[2]))
