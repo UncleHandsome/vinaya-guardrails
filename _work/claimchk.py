@@ -71,7 +71,7 @@ print(u"== 宣稱 %d 條相符、%d 條不符｜無宣稱之章 %d" % (n_ok, n_b
 TOTAL = sum(1 for x in L if x.startswith(u"#### 案例"))
 CLAIM3 = re.compile(u"(全書|本書)([〇零一二三四五六七八九十百廿]{1,6})則")
 CLAIM4 = re.compile(u"重排([〇零一二三四五六七八九十百廿]{1,4})遍")
-MSTART = [i for i, s in enumerate(L) if s.startswith(u"# 十一線地圖")]
+MSTART = [i for i, s in enumerate(L) if s.startswith(u"# 三層檢索模組")]
 SECRUN = re.compile(u"^## [〇零一二三四五六七八九十]+、")
 n_map = 0
 if MSTART:

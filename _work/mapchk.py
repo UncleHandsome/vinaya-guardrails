@@ -97,7 +97,7 @@ def nums_of(tiao):
 
 def structure(L):
     apx = next(i for i, s in enumerate(L) if s.startswith(u"# 附錄"))
-    mlo = next(i for i, s in enumerate(L) if s.startswith(u"# 十一線地圖"))
+    mlo = next(i for i, s in enumerate(L) if s.startswith(u"# 三層檢索模組"))
     mhi = next(i for i in range(mlo + 1, len(L)) if L[i].startswith(u"# 【"))
     cases, secs, cur = {}, {}, None
     for i in range(mhi, apx):
@@ -130,6 +130,7 @@ def structure(L):
             inv[(curp[0], curp[1], n)] = vals
     h2 = [(i, L[i]) for i in range(mlo, mhi) if L[i].startswith(u"## ")]
     lines = []
+    kk = 0
     for k, (i, t) in enumerate(h2):
         j = h2[k + 1][0] if k + 1 < len(h2) else mhi
         body = L[i:j]
@@ -141,7 +142,11 @@ def structure(L):
                 continue
             rows.append((i + 1 + q, cells[0], cells[1], cells[2] if len(cells) > 2 else u"".join(cells[1:])))
         intro = [s for s in body[1:tab] if s.strip()] if tab is not None else [s for s in body[1:] if s.strip()]
-        lines.append({"ln": i + 1, "k": k + 1, "title": t[3:].strip(), "rows": rows,
+        title = t[3:].strip()
+        isline = re.match(u"^[一二三四五六七八九十]+、", title) is not None
+        if isline:
+            kk += 1
+        lines.append({"ln": i + 1, "k": kk, "title": title, "isline": isline, "rows": rows,
                       "intro": intro, "has_mod": any(u"現代維度" in s for s in body),
                       "end": j})
     return mlo, mhi, apx, lines, cases, secs, inv
@@ -150,7 +155,7 @@ def structure(L):
 def row_problems(L):
     """每一表格行：位置須實存，條號須與附錄倒排同一落點。刀與尺同取此函（單一法源）。"""
     mlo, mhi, apx, lines, cases, secs, inv = structure(L)
-    data = [r for x in lines if not x["title"].startswith(u"附記") for r in x["rows"]]
+    data = [r for x in lines if x.get("isline") for r in x["rows"]]
     bad = []
     for ln_, pos, tiao, _d in data:
         m = MPCASE.match(pos)
@@ -190,7 +195,7 @@ def row_problems(L):
 def check():
     L = load()
     mlo, mhi, apx, lines, cases, secs, inv = structure(L)
-    xian = [x for x in lines if not x["title"].startswith(u"附記")]
+    xian = [x for x in lines if x.get("isline")]
     data = [r for x in xian for r in x["rows"]]
     bad = []
     for x in xian:
