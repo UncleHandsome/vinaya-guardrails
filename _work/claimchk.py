@@ -93,4 +93,49 @@ for i, s in enumerate(L):
         if v != n_map:
             n_bad += 1
 print(u"== 跨章宣稱 %d 條｜全書案例 %d 則｜地圖小節 %d｜累計不符 %d" % (n3, TOTAL, n_map, n_bad))
+# 第五式（第 164 輪立）：章內「這N道護欄／這N條森嚴壁壘」之條數，對該章板塊矩陣之自算總數。
+# 緣起：五板塊重組後第八・九章已非各四十五條，而此二句不成既有宣稱句式，三十尺俱綠而病在冊。
+# 管轄：唯九十單提兩章（矩陣在冊者），句中之數須與矩陣合；管轄區數與命中數同印（M=0 之綠不是綠）。
+BLK_TOT, _cur, _in = {}, None, False
+for _s in L:
+    _m = re.match(u"^# 第([八九])章", _s)
+    if _m:
+        _cur = _m.group(1)
+        BLK_TOT.setdefault(_cur, [0, len(L)])
+    if re.match(u"^【九十單提法·板塊", _s):
+        _in = True
+        continue
+    if _in and _s.startswith(u"```"):
+        _in = False
+        continue
+    if _in and _cur:
+        _m2 = re.match(u"^[│├└]?\\s*([0-9][0-9 ]*)$", _s)
+        if _m2:
+            BLK_TOT[_cur][0] += len(_m2.group(1).split())
+for _k in BLK_TOT:
+    _a = next(i for i, x in enumerate(L) if x.startswith(u"# 第" + _k + u"章"))
+    _z = next((i for i in range(_a + 1, len(L)) if L[i].startswith(u"# ")), len(L))
+    BLK_TOT[_k][1] = (_a, _z)
+CLAIM5 = re.compile(u"這([〇零一二三四五六七八九十百]{1,6})(道護欄|條森嚴壁壘)")
+n5 = 0
+for _k, (_t, (_a, _z)) in sorted(BLK_TOT.items()):
+    for i in range(_a, _z):
+        for m in CLAIM5.finditer(L[i]):
+            v = cn2int(m.group(1))
+            n5 += 1
+            print(u"%s 第%s章條數｜宣稱 %s%s｜矩陣實算 %d｜L%d"
+                  % (u"✓" if v == _t else u"✗", _k, m.group(1), m.group(2), _t, i + 1))
+            if v != _t:
+                n_bad += 1
+print(u"== 第五式管轄：矩陣 %d 章（%s）｜宣稱 %d 句｜累計不符 %d"
+      % (len(BLK_TOT), u"・".join(u"%s:%d條" % (k, v[0]) for k, v in sorted(BLK_TOT.items())), n5, n_bad))
+assert len(BLK_TOT) == 2 and n5 >= 2, u"第五式管轄或命中為 0——尺啞非綠"
+if u"--negtest" in sys.argv:
+    _k = sorted(BLK_TOT)[0]
+    _t, (_a, _z) = BLK_TOT[_k]
+    _fake = u"他用這%s道護欄" % u"九十九"
+    _hit = any(CLAIM5.search(_fake) and cn2int(CLAIM5.search(_fake).group(1)) != _t for _ in (0,))
+    print(u"負測｜植『九十九道護欄』於第%s章（實 %d）：%s" % (_k, _t, u"逮" if _hit else u"放"))
+    assert _hit, u"負測未逮"
+
 
