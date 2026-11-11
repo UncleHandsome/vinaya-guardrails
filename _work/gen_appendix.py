@@ -427,7 +427,17 @@ def mie_ptr(nm):
         m = re.match(u"^### ([一二三四五六七八九十]+)、", l)
         if m:
             sec = m.group(1)
-        if not l.startswith(u"#### ") or nm not in l:
+        if not l.startswith(u"#### "):
+            continue
+        # 第 167 輪：案例題或以序數指滅諍（案例四作「憶念毘尼與罪處所…（七滅諍·第二、第五）」，
+        # 第五即覓罪相而題中無其名）——徒以名匹則此號漏指，退為概論之節。故並認序數。
+        hitname = nm in l
+        if not hitname:
+            mo = re.search(u"七滅諍·第([一二三四五六七八九十、第]+)", l)
+            if mo:
+                hitname = any(cn2int(x.lstrip(u"第")) == 滅諍.index(nm) + 1
+                              for x in mo.group(1).split(u"、") if x.lstrip(u"第"))
+        if not hitname:
             continue
         if l.startswith(u"#### 案例"):
             return u"第十章" + l[5:].split(u"：")[0].strip()
