@@ -1,0 +1,68 @@
+# -*- coding: utf-8 -*-
+"""第 172 輪・落地覆核（唯讀）：165〜171 諸刀之今態，逐條以「舊形須 0・新形須見」自證。"""
+import os as _hp_os, sys as _hp_sys; _hp_sys.path.insert(0, _hp_os.path.dirname(_hp_os.path.dirname(_hp_os.path.abspath(__file__)))); import hulan_path as HP  # hulan-path
+import io
+import re
+import sys
+
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+T = io.open(HP.SRC, encoding="utf-8-sig").read().replace(u"\r\n", u"\n")
+L = T.split(u"\n")
+ok = bad = 0
+
+
+def chk(tag, gone=(), want=()):
+    global ok, bad
+    g = [x for x in gone if x in T]
+    w = [x for x in want if x not in T]
+    if g or w:
+        bad += 1
+        print(u"✗ %s｜舊形仍在 %s｜新形未見 %s" % (tag, g, w))
+    else:
+        ok += 1
+        print(u"✓ %s" % tag)
+
+
+chk(u"165 偽引五處盡刪",
+    gone=[u"效古德語氣自為之文", u"效《城喻經》語氣自為之文", u"無戒之定，是邪定"])
+chk(u"165 附記表歸位",
+    gone=[u"| 部派對照與異文比較 | 十一 |", u"| 環境、器具與微觀慈悲 | 十 |"],
+    want=[u"| 環境、器具與微觀慈悲 | 五 |", u"| 組織治理與人才制度 | 六、九、十 |",
+          u"| 公共形象與信任資產 | 八 |", u"| 個人修持與身心管理 | 二、三、七 |"])
+chk(u"166 腳本路徑不上印面", gone=[u"_work/gen_appendix.py", u"_work/hlregister.py"])
+chk(u"166 附錄乙部三篇",
+    want=[u"## 乙、比丘尼戒本：八提舍尼", u"## 乙、比丘尼戒本：百眾學法",
+          u"## 乙、比丘尼戒本：七滅諍法", u"合 598 號"])
+chk(u"167 兩章矩陣補案例九",
+    want=[u"【板塊五：世俗遊觀與僧相界線】── 案例九", u"【防線五：依止授戒與程序信義】── 案例九",
+          u"新版五大防護板塊矩陣", u"新版五大核心防線矩陣"])
+chk(u"167 覓罪相指案例四", want=[u"5. 覓罪相　｜書中：第十章案例四"])
+chk(u"168 未覆核不掛號", gone=[u"T22n1431"])
+chk(u"168 題記補條次", want=[u"第四大妄語戒之初制，世尊呵責婆裘河邊安居比丘"])
+chk(u"168 性遮兼具", want=[u"性遮不是黑白二分，僧殘尤其不可一刀切"])
+chk(u"168 五部之名辨", want=[u"此「五部」乃欄目之名，非部數之限"])
+chk(u"169 鏡像索引 23 面", want=[u"盡列書中諸鏡，凡23面", u"此23題皆取五分與本律可對者而列"])
+chk(u"170 自序章號", gone=[u"本書第九章解剖過兩條相反而成的戒"],
+    want=[u"本書第八章與第九章解剖過兩條相反而成的戒"])
+chk(u"170 自序戒相部屬", gone=[u"在暗室中與異性單獨站立"],
+    want=[u"與異性在屏處、露地獨坐"])
+chk(u"170 八敬法之地", want=[u"釋翅瘦尼拘律園", u"為八敬法之第一條結成罰則"])
+chk(u"170 梵巴體例", want=[u"（原典語音之標註）"],
+    gone=[u"「提舍尼」在梵語中意為", u"迦羅比丘尼，梵語 Kālā"])
+chk(u"170 偷蘭遮補位", want=[u"偷蘭遮不在五重之數，非謂律無此罪"])
+chk(u"170 尼不別住", want=[u"又有一層須辨：尼不別住"])
+chk(u"170 雙系統之辨", want=[u"所自動化者唯身口之形式，不是覺知本身"])
+chk(u"170 百眾學塔事與範圍",
+    want=[u"塔事與行止穿衣（第1～25條）", u"說法與塔事餘制", u"眾學法第49、50、51條"],
+    gone=[u"第49～100條之威儀與開緣"])
+chk(u"170 尼捨墮27校註", want=[u"校註：第27條之歸屬須辨"])
+chk(u"171 現代著作登記",
+    want=[u"## 附·本書所稱現代著作之登記", u"| 理查·塞勒・卡斯·桑斯坦 | 助推 | Nudge |",
+          u"| 坦尼沙羅尊者 | 佛教僧伽法典 | The Buddhist Monastic Code |"])
+
+print(u"\n== 落地覆核：%d 合・%d 不合" % (ok, bad))
+A = next(i for i, s in enumerate(L) if s.startswith(u"# 附錄"))
+print(u"全書 %d 行｜附錄起 L%d｜案例 %d｜章 %d"
+      % (len(L), A + 1, sum(1 for s in L[:A] if s.startswith(u"#### 案例")),
+         sum(1 for s in L[:A] if re.match(u"^# 第[一二三四五六七八九十]+章", s))))
+sys.exit(1 if bad else 0)

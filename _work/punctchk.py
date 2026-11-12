@@ -50,16 +50,19 @@ for n, t in enumerate(L):
     for dd in DUPS:
         if dd in t:
             dup.append((n + 1, dd, t[:60]))
-    if n >= APX:                                   # 附錄唯產生器是法源，此尺不判
-        continue
+    # 第 172 輪：日式中黑之禁**及於附錄**——舊版把附錄整區豁免（「唯產生器是法源」），
+    # 然產生器自身即曾吐出 U+30FB（166b 之『－』帳分隔、171 之作者並列），
+    # 遂令印面七檢紅而跑批綠。內容之判可讓產生器，形制之禁不可讓。
     if MID in t:
         bad.append((n + 1, u"日式中黑", t[:60]))
+    if n >= APX:                                   # 附錄之散文斜線（組字碼）仍豁免
+        continue
     if SL in t and chr(0x5B) not in t:             # 組字碼行豁免
         bad.append((n + 1, u"散文半形斜線", t[:60]))
 
 print(u"標點之制（punctchk）｜全書計：・%d ／%d ·%d｜斜線 半%d（其中圍欄內 %d）・全%d"
       % (cnt[MID], cnt[FS], cnt[DOT], cnt[SL], inb[SL], cnt[FS]))
-print(u"判：圍欄外之『・』與半形『/』須為 0（附錄與組字碼豁免）｜今 %d 處" % len(bad))
+print(u"判：圍欄外之『・』須為 0（**含附錄**）・半形『/』須為 0（附錄與組字碼豁免）｜今 %d 處" % len(bad))
 for n, k, t in bad[:20]:
     print(u"  L%-5d %s ｜ %s" % (n, k, t))
 print(u"判：重引號『「「』『」』』須為 0（附錄亦判；『』之雙收屬引中之引，不在此列）｜今 %d 處" % len(dbl))

@@ -628,7 +628,7 @@ for _s in md:
             _seg[-1][3] = b
         else:
             _seg.append([_bu, nm, a, b])
-_dl = [u"%s・%s第%d%s號" % (bu, nm, a, (u"～%d" % b) if b > a else u"")
+_dl = [u"%s·%s第%d%s號" % (bu, nm, a, (u"～%d" % b) if b > a else u"")
        for bu, nm, a, b in _seg]
 md = [s.replace(u"@@DASHR@@", str(_dr)).replace(u"@@DASHN@@", str(_dn))
         .replace(u"@@DASHL@@", u"，".join(_dl)) for s in md]
@@ -643,7 +643,7 @@ import hlregister
 # 每條：(原文名, 人名之錨, 書名之鰨)。人名取「X·Y（Latin）」之定形，
 # 不取括號前之任意中文——泛式會把「美國心理學家」一類上下文吞入人名（第 171 輪首版之病）。
 MODERN = [
-    (u"Nudge", u"理查·塞勒（Richard Thaler）", u"《助推（Nudge）》", u"理查·塞勒・卡斯·桑斯坦"),
+    (u"Nudge", u"理查·塞勒（Richard Thaler）", u"《助推（Nudge）》", u"理查·塞勒、卡斯·桑斯坦"),
     (u"Fogg Behavior Model", u"BJ·福格（BJ Fogg）", u"福格行為模型（Fogg Behavior Model）", u"BJ·福格"),
     (u"Atomic Habits", None, None, u"詹姆斯·克利爾"),
     (u"Ego Depletion", u"羅伊·鮑邁斯特（Roy Baumeister）", u"「自我耗損理論（Ego Depletion）」", u"羅伊·鮑邁斯特"),
