@@ -33,7 +33,7 @@ CK = [
     (u"甲3 十五章名", lambda: [l for l in B if l.startswith(u"### 第十五章")], u"含『淨人作務』"),
     (u"甲3 十六章名", lambda: [l for l in B if l.startswith(u"### 第十六章")], u"純化為裁決之文"),
     (u"甲3 十五章之第四節", lambda: [l for l in B if l.startswith(u"### 第四節　出坡作務")], u"新立"),
-    (u"甲3 凡例第八律章次", lambda: [l for l in B if u"第十五章第四節立【制度案卷 104】" in l], u"章次歸實"),
+    (u"甲3 凡例第八律章次", lambda: [l for l in B if u"第十五章第四節立【制度案卷 103】" in l], u"章次歸實"),
     (u"丁3 副標之除", lambda: [l for i, l in enumerate(B[:6]) if l.startswith(u"### ——")], u"應為空"),
     (u"戊1 檢綱定名", lambda: [l for l in B if u"執事開庭十六項一票否決檢綱" in l], u"二十章第一節"),
     (u"戊1 宣告定名", lambda: [l for l in B if u"四署心證自律宣告式" in l], u"二十章第二節"),
@@ -41,9 +41,9 @@ CK = [
     (u"丁2 對照圖之雙卡",
      lambda: [l for l in A
               if re.search(u"發動鏈對照】" + chr(0x30FB) + u"[上下]卡", l)],
-     u"兩圖四卡"),
+     u"洗瘡一案兩卡（解牛已改分岔圖）"),
 ]
-WANT = {u"丁2 對照圖之雙卡": 4}      # 數之宣稱須點名實數（非空即綠則兩卡亦綠，其病為『少一張』）
+WANT = {u"丁2 對照圖之雙卡": 2}      # 數之宣稱須點名實數（非空即綠則兩卡亦綠，其病為『少一張』）
 for tag, f, note in CK:
     got = f()
     want_empty = tag.startswith(u"丁3")
