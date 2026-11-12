@@ -637,6 +637,75 @@ print(u"『－』自算：%d 行・%d 號（%s）" % (_dr, _dn, u"，".join(_dl)
 # 算在 `_work/hlregister.py`，只登書中已有自稱者（不另立新說）；此表即凡例『粗體＋引號專留四分律』之反面帳。
 sys.path.insert(0, os.path.join(ROOT, u"_work"))
 import hlregister
+# ── 附・本書所稱現代著作之登記（第 171 輪：前報指全書無參考書目）──────────
+# 錨取羅馬轉寫（穩定），中文稱與作者自該行取出；唯《原子習慣》只見於對照圖，
+# 故另認圖中之【作者：著作】式。版本年份出版社本地未覆核，不標（凡例：未查不掛）。
+# 每條：(原文名, 人名之錨, 書名之鰨)。人名取「X·Y（Latin）」之定形，
+# 不取括號前之任意中文——泛式會把「美國心理學家」一類上下文吞入人名（第 171 輪首版之病）。
+MODERN = [
+    (u"Nudge", u"理查·塞勒（Richard Thaler）", u"《助推（Nudge）》", u"理查·塞勒・卡斯·桑斯坦"),
+    (u"Fogg Behavior Model", u"BJ·福格（BJ Fogg）", u"福格行為模型（Fogg Behavior Model）", u"BJ·福格"),
+    (u"Atomic Habits", None, None, u"詹姆斯·克利爾"),
+    (u"Ego Depletion", u"羅伊·鮑邁斯特（Roy Baumeister）", u"「自我耗損理論（Ego Depletion）」", u"羅伊·鮑邁斯特"),
+    (u"The Buddhist Monastic Code", u"坦尼沙羅尊者（Thanissaro Bhikkhu）",
+     u"《佛教僧伽法典》（The Buddhist Monastic Code）", u"坦尼沙羅尊者"),
+]
+
+
+def modern_section():
+    ap = next(i for i, s in enumerate(BKL) if s.startswith(u"# 附錄"))
+    body = BKL[:ap]
+
+    def chap_of(i):
+        for k in range(i, -1, -1):
+            mm = re.match(u"^# 第([一二三四五六七八九十]+)章", body[k])
+            if mm:
+                return mm.group(1)
+        return u"？"
+
+    rows = []
+    for key, person, title, who in MODERN:
+        # 人名與書名之錨俱須於書中實見（不見即紅，不靜默略過）
+        if person is not None:
+            assert any(person in s for s in body), u"人名錨查無：%s" % person
+        if title is not None:
+            hit = [i for i, s in enumerate(body) if title in s]
+            assert hit, u"書名錨查無：%s" % title
+            # 書名之形有二：《X（Latin）》與《X》（Latin）——先取《》內，無則取括號前
+            m0 = re.search(u"《([^》（]{2,16})》", title) or re.search(u"[《「]?([^》」《「（]{2,16})（", title)
+            assert m0, u"書名無法抽取：%s" % title
+            what = m0.group(1)
+            loc = chap_of(hit[0])
+        else:
+            # 《原子習慣》唯見於對照圖之【作者：著作】式
+            hit = [i for i, s in enumerate(body) if key in s]
+            assert hit, u"原文名查無：%s" % key
+            # 圖之【作者：著作】與原文名分居兩行（三欄對照圖），故須全段掃，不可只掃命中行
+            what = None
+            for s2 in body:
+                for a, b in re.findall(u"【([^】：]{2,14})：([^】]{2,14})】", s2):
+                    if a == who:
+                        what = b
+                        break
+                if what:
+                    break
+            assert what, u"圖中查無【%s：…】" % who
+            loc = chap_of(hit[0])
+        rows.append((who, what, key, u"第%s章" % loc))
+    out = [u"## 附·本書所稱現代著作之登記", u"",
+           u"本節自正文實算：凡本書點名之現代學者與其著作、理論，登其作者、中文稱、原文名與見於何章，"
+           u"以備檢索。**凡例既約「不引研究、不報數據」，此表但識所出，非引其數據為證**；"
+           u"諸書之版本、年份與出版社未在本地覆核，故不標——不標者非漏，乃不以未查之目冒充已查。"
+           u"書中凡涉此諸說者，一律以假說待之，其可取與否在能否指出一樁罪的作案條件。", u"",
+           u"| 學者 | 中文稱 | 原文名 | 見於 |", u"| --- | --- | --- | --- |"]
+    out += [u"| %s | %s | %s | %s |" % r for r in rows]
+    out.append(u"")
+    print(u"現代著作登記｜自正文實算 %d 條" % len(rows))
+    assert len(rows) == len(MODERN), u"現代著作登記條數不符"
+    return out
+
+
+md += modern_section()
 md += hlregister.section(HP.SRC)
 # 終筆（第 89 輪・終審 A3）：末條之下居中一行小字，收束兩部歷條。其數取 _TOT（＝_ja＋_ni），
 # 與扉頁之「合 %d 號」同一法源；樣式在 `_print/build_hulan.py` 之 p.apx-end。
