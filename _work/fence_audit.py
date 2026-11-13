@@ -132,4 +132,56 @@ _mx_fake = {_cn2i(x) for x in re.findall(u"案例([一二三四五六七八九�
 print(u"  矩陣之負測｜章實九案而圖列三案，逮 %s（宜逮）"
       % (u"是" if _mx_fake != set(range(1, 10)) else u"否"))
 
-sys.exit(1 if (miss_bad or mx_bad or len(_gap) != 1) else 0)
+
+# 矩陣板塊數之稱（第 175 輪立）：167 輪改「四大」為「五大」，節題與目錄隨改，
+# 而卷首導讀之散文仍作「四大防護」——同一宣稱三處載體，改其二而遺其一，無尺守之。
+# 今判：①節題自稱之數 == 圖內【板塊N】／【防線N】之實數；
+#       ②全書凡「N大防護板塊／N大核心防線／各立N大防護」之稱，其 N 須等於諸章之實數。
+CN2 = u"零一二三四五六七八九"
+
+
+def _cn2i2(x):
+    if x == u"十":
+        return 10
+    if x.startswith(u"十"):
+        return 10 + CN2.index(x[1])
+    if u"十" in x:
+        a, b = x.split(u"十", 1)
+        return CN2.index(a) * 10 + (CN2.index(b) if b else 0)
+    return CN2.index(x)
+
+
+cnt_bad, cnt_n, real_counts = [], 0, set()
+for k, (_a, _b, body, _chp, _sec) in enumerate(blocks, 1):
+    if u"矩陣" not in _sec or not body:
+        continue
+    j2 = u"\n".join(body)
+    marks = re.findall(u"【(?:板塊|防線)([一二三四五六七八九十]+)", j2)
+    if not marks:
+        continue                      # 條號矩陣不列板塊標，非此軸管轄
+    cnt_n += 1
+    n_real = len(set(marks))
+    real_counts.add(n_real)
+    mc = re.search(u"([一二三四五六七八九十]+)大(?:防護|核心防線)", _sec)
+    if mc and _cn2i2(mc.group(1)) != n_real:
+        cnt_bad.append((k, u"節題稱%s而圖實%d" % (mc.group(1), n_real), _sec[:40]))
+# 散文與目錄之稱（不分章，故須與諸章實數之一相合；諸章實數若不一，則此式不判而印其數）
+CLAIMN = re.compile(u"([一二三四五六七八九十]+)大(?:防護板塊|核心防線|防護)")
+n_prose = 0
+for ln, t in enumerate(lines, 1):
+    for mm in CLAIMN.finditer(t):
+        n_prose += 1
+        v = _cn2i2(mm.group(1))
+        if real_counts and v not in real_counts:
+            cnt_bad.append((ln, u"稱%s大而諸章實%s" % (mm.group(1), sorted(real_counts)), t.strip()[:44]))
+print(u"矩陣板塊數｜管轄 圖 %d 段（實數 %s）・稱數之文 %d 處｜不合 %d"
+      % (cnt_n, sorted(real_counts), n_prose, len(cnt_bad)))
+for k, why, txt in cnt_bad:
+    print(u"  ✗ L%d｜%s｜%s" % (k, why, txt))
+assert cnt_n >= 2 and n_prose >= 3, u"板塊數軸管轄不足，尺啞非綠"
+_fake = u"兩章第二節各立四大防護之矩陣表"
+_fv = _cn2i2(CLAIMN.search(_fake).group(1))
+print(u"  負測｜植『四大防護』而諸章實五，逮 %s（宜逮）"
+      % (u"是" if _fv not in real_counts else u"否"))
+
+sys.exit(1 if (miss_bad or mx_bad or cnt_bad or len(_gap) != 1) else 0)
