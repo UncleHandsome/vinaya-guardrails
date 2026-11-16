@@ -8,6 +8,10 @@
       「第十二章『挫折慢心療法』」之錯植（其目實在第十五章第四節），舊尺因只核案例號而放行；
       名以正文之節題／案例題／小題為準，長名取前六字為鍵，遇「之落地」「那組」等虛詞尾巴先削。
    丁 「第X章案例Y」在散文中亦須有戶口（舊尺只看靶點與表列，散文之錯引無人管）。
+   戊 附錄之『第N章第X節』落點，該節之內須具列其號（圈序／第N條／（N）／連段覆蓋）——舊尺掃不到附錄自身，
+      38 處指針歷輪無帳（第 181 輪・外路第六批案8）。
+   己 兩條不同之戒，其案例題不得共享四字以上之組（「貿易衣已瞋恚奪」冠到「先與比丘衣」之條文上即此案）。
+      負測二則俱在檔尾：假號代入具列之判、舊題還原撞名之判。
 用法：python -X utf8 _work/refchk.py [--go 則有疑即以 exit≠0 報不合格]
 """
 import os as _hp_os, sys as _hp_sys; _hp_sys.path.insert(0, _hp_os.path.dirname(_hp_os.path.dirname(_hp_os.path.abspath(__file__)))); import hulan_path as HP  # hulan-path
@@ -172,7 +176,7 @@ for i, t in enumerate(L):
         if k2 in body:
             continue
         # 名不在所引之章時，再看其四字組是否落在「他章」正文內——落他章者才是錯植，
-        # 出書之 topical 別名（如「受食限量」「坐具與臥具過量」）全書無一處連写，故不報。
+        # 出書之 topical 別名（如「受食限量」「坐具與臥具過量」）全書無一處連寫，故不報。
         grams = set(k2[i:i + 4] for i in range(0, max(0, len(k2) - 3)))
         # 判準：此名雖不在所引之章，但其四字組見於「他章之標題」——那才是張冠李戴；
         # topical 別名（「受食限量」「坐具與臥具過量」）全書標題無一處有此四字組，故不報。
@@ -190,11 +194,117 @@ for i, t in enumerate(L):
             bad.append((u"丙", i + 1, u"第%s章引『%s』——該章無此名，而他章正文有之（疑錯植：%s）｜%s"
                         % (c, raw_nm, u"／".join(u"第%s章" % k for k in sorted(other))[:26],
                            t.strip()[:52])))
+# ══ 戊・附錄落點之具列（第 181 輪立・外路第六批案8）════════════════
+# 舊丁軸只掃 apx0 之前，附錄自身那 393 行指針無人管——報告遂於此起「虛假標記」之疑。
+# 今立約之尺：凡『N. 「戒文」　｜書中：第A章第B節』之行，該節之內須見其條之號
+# （「第N條」「（N）」「N～M」連段、或圈序①〜⑳）；不見者點名。解剖與否非此軸之事——
+# 導言已約「具列」為節級指針之任，解剖乃『案例M』之任，兩級各如其言。
+CIR = u"①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
+CHAP = {}
+for i, s in enumerate(L):
+    m = re.match(u"^# 第([〇零一二三四五六七八九十百]{1,3})章", s)
+    if m:
+        CHAP[num(m.group(1))] = i
+ks = sorted(CHAP)
+SECB = {}
+for a, k in enumerate(ks):
+    hi = CHAP[ks[a + 1]] if a + 1 < len(ks) else apx0
+    secs = [(num(mm.group(1)), i) for i in range(CHAP[k], hi)
+            for mm in [re.match(u"^### ([〇零一二三四五六七八九十]{1,3})、", L[i])] if mm]
+    SECB[k] = (hi, dict(secs))
+def listed_in(segb, n1, n2):
+    """該節之內是否具列此號：圈序・『第N條』・『（N）』・或覆蓋 n1～n2 之連段。"""
+    for n in range(n1, n2 + 1):
+        if (n <= 20 and CIR[n - 1] in segb) or re.search(u"第%d條" % n, segb) \
+                or re.search(u"[（(]%d[)）]" % n, segb):
+            return True
+        for a2, b2 in re.findall(u"(\\d+)～(\\d+)", segb):
+            if int(a2) <= n1 and n2 <= int(b2):
+                return True
+    return False
+
+
+npe = npe_bad = 0
+AROW = re.compile(u"^\\s*(\\d+)(?:～(\\d+))?\\. 「(.+?)」　｜書中：(.+?)\\s*$")
+for i in range(apx0, len(L)):
+    m = AROW.match(L[i])
+    if not m:
+        continue
+    for mm in re.finditer(u"第([〇零一二三四五六七八九十]{1,3})章第([〇零一二三四五六七八九十]{1,3})節", m.group(4)):
+        npe += 1
+        c, j = num(mm.group(1)), num(mm.group(2))
+        if c not in SECB or j not in SECB[c][1]:
+            bad.append((u"戊", i + 1, u"落點第%s章第%s節查無｜第%d條" % (mm.group(1), mm.group(2), int(m.group(1)))))
+            npe_bad += 1
+            continue
+        hi2, secs = SECB[c]
+        lo = secs[j]
+        hi = min([x for k2, x in secs.items() if x > lo] + [hi2])
+        segb = u"".join(L[lo:hi])
+        n1, n2 = int(m.group(1)), int(m.group(2) or m.group(1))
+        if not listed_in(segb, n1, n2):
+            bad.append((u"戊", i + 1, u"第%s章第%s節內未具列第%d條之號｜%s" % (
+                mm.group(1), mm.group(2), n1, m.group(3)[:26])))
+            npe_bad += 1
+
+
+# ══ 己・同名之戒題不得分冠兩條（第 181 輪立・外路第六批案6）════════
+# 病形：比丘第25條「先與比丘衣，後瞋恚自奪」（無償之贈而復奪）被題作「貿易衣已瞋恚自奪戒」，
+# 而「貿易衣已瞋恚奪」實是尼端第28條之事——書在第十四章案例三還自辨兩名之別，
+# 卻在第七章與詳細目錄先自混其題。兩名之別在此條系生死之別（有償無償），故立軸：
+# 凡案例題作「X戒（第N條）」者，若另有一案例題 Y戒（第M條），N≠M 而 X、Y 共享四字以上之組，報。
+TIT = re.compile(u"([^，、（）「」『』—：0-9a-zA-Z#*\\s]{2,26}?)戒[（(](?:尼?)第(\\d+)條")
+tips = []
+for i, s in enumerate(L):
+    if not s.startswith(u"#### 案例"):
+        continue
+    t = re.sub(u"^#### 案例[一二三四五六七八九十百]+[：:]", u"", s)
+    for m in TIT.finditer(t):
+        tt = m.group(1)
+        if len(tt) < 4:
+            continue
+        tips.append((i + 1, tt, int(m.group(2)),
+                     set(tt[k:k + 4] for k in range(0, len(tt) - 3))))
+nph = len(tips)
+coll = []
+for a in range(nph):
+    for b in range(a + 1, nph):
+        ln1, t1, n1, g1 = tips[a]
+        ln2, t2, n2, g2 = tips[b]
+        if n1 == n2:
+            continue
+        sh = g1 & g2
+        if len(sh) >= 2:
+            coll.append((ln1, ln2, n1, n2, sorted(sh)[:2]))
+for ln1, ln2, n1, n2, sh in coll:
+    bad.append((u"己", ln2, u"第%d條與第%d條之案例題共享四字組 %s——兩名必有一錯（參 L%d）" % (
+        n1, n2, u"／".join(sh), ln1)))
+# ── 負測（尺须自證能紅・第 181 輪）───────────────────────────────
+_c13 = SECB[13][1][3] if 13 in SECB and 3 in SECB[13][1] else None
+_s13 = u"".join(L[_c13:min([x for k3, x in SECB[13][1].items() if x > _c13] + [SECB[13][0]])]) if _c13 else u""
+print(u"  負測戊｜第十三章第三節具列第1條？%s｜代入假號第777條？%s（宜一真一假）" % (
+    u"見" if listed_in(_s13, 1, 1) else u"不見", u"見" if listed_in(_s13, 777, 777) else u"不見"))
+assert listed_in(_s13, 1, 1) and not listed_in(_s13, 777, 777), u"負測不逮：具列之判無效，戊軸之綠是虛綠"
+_fake = u"#### 案例十五：貿易衣已瞋恚自奪戒（第25條）——贈與不是控制他人的籌碼"
+fm = list(TIT.finditer(_fake))
+assert fm and int(fm[0].group(2)) == 25, u"負測之假題自己就配不上式——式先壞"
+_ft = fm[0].group(1)
+fg = set(_ft[_k:_k + 4] for _k in range(0, max(0, len(_ft) - 3)))
+n28 = [x for x in tips if x[2] == 28]
+sh = fg & (n28[0][3] if n28 else set())
+print(u"  負測己｜把已改正之舊題『%s』還原，與第28條之題『%s』撞四字組 %s，逮 %s（宜逮）" % (
+    _ft, n28[0][1] if n28 else u"—", u"／".join(sorted(sh))[:20], u"是" if sh else u"否"))
+assert n28 and sh, u"負測不逮：己軸抓不住舊病（第28條之題未入管轄，或相撞無效）"
+assert len(cases) >= 100 and npe >= 30, u"管轄已萎（案例 %d・節級指針 %d）——尺啞非綠" % (len(cases), npe)
+
 print(u"案例冊 %d 則｜片段 %d 處（含引針 %d）｜章節指 %d 處｜章名引 %d 處" % (len(cases), nunit, nref, npr, npc))
+print(u"管轄｜戊・附錄節級指針 %d 處（不合 %d）・己・同名案例題 %d 則，四字相撞 %d 對" % (
+    npe, npe_bad, nph, len(coll)))
 for k, ln, msg in bad:
     print(u"  ✗【%s】L%-5d｜%s" % (k, ln, msg))
-print(u"== 疑點 %d（甲 %d／乙 %d／丙 %d／丁 %d）" % (
+print(u"== 疑點 %d（甲 %d／乙 %d／丙 %d／丁 %d／戊 %d／己 %d）" % (
     len(bad), sum(1 for b in bad if b[0] == u"甲"), sum(1 for b in bad if b[0] == u"乙"),
-    sum(1 for b in bad if b[0] == u"丙"), sum(1 for b in bad if b[0] == u"丁")))
+    sum(1 for b in bad if b[0] == u"丙"), sum(1 for b in bad if b[0] == u"丁"),
+    sum(1 for b in bad if b[0] == u"戊"), sum(1 for b in bad if b[0] == u"己")))
 if GO and bad:
     raise SystemExit(u"指針有疑，未過")
