@@ -690,6 +690,8 @@ MODERN = [
     (u"Ego Depletion", u"羅伊·鮑邁斯特（Roy Baumeister）", u"「自我耗損理論（Ego Depletion）」", u"羅伊·鮑邁斯特"),
     (u"The Buddhist Monastic Code", u"坦尼沙羅尊者（Thanissaro Bhikkhu）",
      u"《佛教僧伽法典》（The Buddhist Monastic Code）", u"坦尼沙羅尊者"),
+    (u"Broken Windows Theory", u"詹姆斯·威爾遜（James Q. Wilson）",
+     u"「破窗效應」（Broken Windows Theory）", u"喬治·凱林、詹姆斯·威爾遜"),
 ]
 
 
@@ -712,8 +714,11 @@ def modern_section():
         if title is not None:
             hit = [i for i, s in enumerate(body) if title in s]
             assert hit, u"書名錨查無：%s" % title
-            # 書名之形有二：《X（Latin）》與《X》（Latin）——先取《》內，無則取括號前
-            m0 = re.search(u"《([^》（]{2,16})》", title) or re.search(u"[《「]?([^》」《「（]{2,16})（", title)
+            # 書名之形有三：《X（Latin）》・《X》（Latin）・「X」（Latin）（第 182 輪增末一式：
+            # 「破窗效應」在書中是「理論名」而非書名，故以引號出之，抽取式舊只認書名號）
+            m0 = (re.search(u"《([^》（]{2,16})》", title)
+                  or re.search(u"[《「]?([^》」《「（]{2,16})（", title)
+                  or re.search(u"「([^」]{2,16})」（", title))
             assert m0, u"書名無法抽取：%s" % title
             what = m0.group(1)
             loc = chap_of(hit[0])

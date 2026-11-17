@@ -60,6 +60,35 @@ for n, t in enumerate(L):
     if SL in t and chr(0x5B) not in t:             # 組字碼行豁免
         bad.append((n + 1, u"散文半形斜線", t[:60]))
 
+# ── 丙・粗體之疊（第 182 輪立）───────────────────────────────
+# 病形：外層「**……「**律句**」……**」——款①之式樣相疊，印面必亂（182 刀乙自建，覆讀乃見）。
+# 判法：逐行以「**」之奇偶定內外；凡外層之引起「「**」恰落在奇數位（＝已在粗體之中）者報。
+# 又：一行「**」之總數為奇，即未闔，同報（未闔者必亂版）。
+QB = chr(0x300C) + u"**"
+nest = []
+for n, t in enumerate(L):
+    if t.strip() == u"```":
+        continue
+    if t.count(u"**") % 2:
+        nest.append((n + 1, u"未闔", t[:60]))
+        continue
+    pos = -1
+    while True:
+        pos = t.find(QB, pos + 1)
+        if pos < 0:
+            break
+        if t[:pos].count(u"**") % 2:
+            nest.append((n + 1, u"相疊", t[:60]))
+            break
+# 負測（尺须自證能紅）：植一式疊之句與一未闔之句，俱須逮
+_f1 = u'前言「**律句**」後語「**外層「**內層**」猶在**」尾'
+_f2 = u'只開不闔「**律句**」又開「**再無闔者'
+for _t, _lab in ((_f1, u"相疊"), (_f2, u"未闔")):
+    _hit = _t.count(u"**") % 2 or any(_t[:q].count(u"**") % 2
+                                      for q in [i for i in range(len(_t)) if _t.startswith(QB, i)])
+    print(u"  負測丙｜植『%s』之樣，逮 %s（宜逮）" % (_lab, u"是" if _hit else u"否"))
+    assert _hit, u"負測不逮：粗體之疊抓不住（丙軸之綠是虛綠）"
+
 print(u"標點之制（punctchk）｜全書計：・%d ／%d ·%d｜斜線 半%d（其中圍欄內 %d）・全%d"
       % (cnt[MID], cnt[FS], cnt[DOT], cnt[SL], inb[SL], cnt[FS]))
 print(u"判：圍欄外之『・』須為 0（**含附錄**）・半形『/』須為 0（附錄與組字碼豁免）｜今 %d 處" % len(bad))
@@ -71,4 +100,7 @@ for n, q, t in dbl[:12]:
 print(u"判：疊標點%s須為 0（圍欄內豁免，附錄亦判）｜今 %d 處" % (u"".join(DUPS), len(dup)))
 for n, dd, t in dup[:12]:
     print(u"  L%-5d %s ｜ %s" % (n, dd, t))
-sys.exit(1 if (bad or dbl or dup) else 0)
+print(u"判：粗體之疊與未闔須為 0（『「**』落點在奇數位＝外層已開；一行『**』單數＝未闔）｜今 %d 處" % len(nest))
+for n, k, t in nest[:12]:
+    print(u"  L%-5d %s ｜ %s" % (n, k, t))
+sys.exit(1 if (bad or dbl or dup or nest) else 0)
