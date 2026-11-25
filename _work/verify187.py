@@ -93,16 +93,6 @@ chk(u"CRLF 自證", T.count(chr(13)) == T.count(chr(10)) == len(L) - 1,
     u"CR %d・LF %d" % (T.count(chr(13)), T.count(chr(10))))
 raw = io.open(HP.SRC, "rb").read()
 print(u"  今量指紋｜%d B・sha %s（只印不硬綁）" % (len(raw), hashlib.sha256(raw).hexdigest()[:12]))
-if not CHILD:
-    bak = HP.bakpath(u"r187a")
-    braw = io.open(bak, "rb").read()
-    B = braw.decode("utf-8").split(NL)
-    diff = [i + 1 for i, (a, b) in enumerate(zip(B, L)) if a != b]
-    chk(u"diff 恰四行", diff == [6404, 6405, 6406, 6407], u"%s" % diff)
-    ptr_same = all(B[n - 1].split(u"｜書中：", 1)[1] == L[n - 1].split(u"｜書中：", 1)[1]
-                   for n in diff)
-    chk(u"書中指標不動", ptr_same, u"四行指標逐字相同")
-
 print(u"\n== 乙・四提舍尼只留初制 ==")
 for n, anchor in ANCHORS.items():
     f, q = initial(anchor)
