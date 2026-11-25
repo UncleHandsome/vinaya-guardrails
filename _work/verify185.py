@@ -14,6 +14,7 @@ _R = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
 _sys.path.insert(0, _R)
 _sys.path.insert(1, _os.path.join(_R, "_work"))
 import hulan_path as HP
+import hulan_shape as HS
 from corpslice import Q, slice_raw, FILES
 import hlpara
 import _tk
@@ -134,7 +135,7 @@ chk(u"⑥象力削語回補",
     u"白文全句回補（＋12 字）・舊削語形 0 見")
 
 print(u"\n== 乙・形制與全域不變量 ==")
-chk(u"行數", len(L) == 6848, u"%d 行" % len(L))
+chk(u"行數", len(L) == HS.EXPECTED_LINES, u"%d 行" % len(L))
 chk(u"案例數", sum(1 for x in L if x.startswith(u"#### 案例")) == 129)
 chk(u"章數", sum(1 for x in L if re.match(u"^# 第[一二三四五六七八九十]+章", x)) == 21)
 apx = hlpara.apx_of(L)

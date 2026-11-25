@@ -20,6 +20,7 @@ for _p in (_R, os.path.join(_R, "_work")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 import hulan_path as HP
+import hulan_shape as HS
 import hlpara
 import corpslice as CS
 import _tk
@@ -81,7 +82,7 @@ def run_probe():
 
 
 print(u"== 甲・形制與全域不變量 ==")
-chk(u"行數", len(L) == 6848, u"%d 行" % len(L))
+chk(u"行數", len(L) == HS.EXPECTED_LINES, u"%d 行" % len(L))
 chk(u"案例數", sum(1 for x in L if x.startswith(u"#### 案例")) == 129, u"129 案")
 chk(u"章數", sum(1 for x in L if re.match(u"^# 第[一二三四五六七八九十]+章", x)) == 21, u"21 章")
 apx = hlpara.apx_of(L)

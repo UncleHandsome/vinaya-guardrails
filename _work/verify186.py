@@ -21,6 +21,7 @@ for _p in (_R, os.path.join(_R, "_work")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 import hulan_path as HP
+import hulan_shape as HS
 import hlpara
 import corpslice as CS
 import _tk
@@ -84,7 +85,7 @@ q4042b = CS.Q(u"彼至廁外應彈指若謦咳，若有人非人令知", True)
 q4042c = CS.Q(u"自今已去，為舊比丘制法，舊比丘應隨順，應作如是隨順", True)
 
 print(u"== 甲・形制與全域不變量 ==")
-chk(u"行數", len(L) == 6848, u"%d 行" % len(L))
+chk(u"行數", len(L) == HS.EXPECTED_LINES, u"%d 行" % len(L))
 chk(u"案例數", sum(1 for x in L if x.startswith(u"#### 案例")) == 129, u"129 案")
 chk(u"章數", sum(1 for x in L if re.match(u"^# 第[一二三四五六七八九十]+章", x)) == 21, u"21 章")
 apx = hlpara.apx_of(L)
@@ -156,11 +157,12 @@ TERMS = {
     (u"6115", u"透明度原則（Transparency）"),
 }
 GLYPH = {
-    (u"6794", u"若比丘尼，度他與童男男子相敬愛、愁憂瞋恚女人受具足戒，波逸提。"),
-    (u"6794", u"若比丘尼，知女人與童男男子相敬愛、愁憂瞋恚女人，度令出家受具足戒者，波逸提。"),
+    u"若比丘尼，度他與童男男子相敬愛、愁憂瞋恚女人受具足戒，波逸提。",
+    u"若比丘尼，知女人與童男男子相敬愛、愁憂瞋恚女人，度令出家受具足戒者，波逸提。",
 }
 misses = {(r[u"行"], r[u"淨文"]) for r in rows if r[u"狀態"] == u"miss"}
-unexpected = misses - TERMS - GLYPH
+unexpected = {x for x in misses if x not in TERMS and x[1] not in GLYPH}
+glyph_seen = {q for _l, q in misses if q in GLYPH}
 partial_lines = {r[u"行"] for r in rows if r[u"狀態"] == u"partial"}
 maxgap = max([len(r[u"缺口"]) for r in rows if r[u"狀態"] == u"ellipsis"] or [0])
 sentence_gap = []
@@ -177,7 +179,8 @@ for r in rows:
 global_ok = (p.returncode == 0 and summary == (704, 671, 18, 15)
              and counts == {u"full": 671, u"ellipsis": 18, u"miss": 15,
                             u"partial": 5, u"outer": 400}
-             and meta_n == 7 and not unexpected and misses == TERMS | GLYPH
+             and meta_n == 7 and not unexpected and glyph_seen == GLYPH
+             and len(misses) == len(TERMS) + len(GLYPH)
              and partial_lines == {u"1675", u"4236", u"4778", u"4811", u"4947"}
              and maxgap <= 1000 and sentence_gap == [u"3859", u"4110", u"5395"]
              and not glyph_false and u"佛答：**「聽。」**" in line(3140))

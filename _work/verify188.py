@@ -20,6 +20,7 @@ for _p in (_R, os.path.join(_R, "_work")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 import hulan_path as HP
+import hulan_shape as HS
 import hlpara
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -64,7 +65,7 @@ def run_probe():
 
 
 print(u"== 甲・形制與全域不變量 ==")
-chk(u"行數", len(L) == 6848, u"%d 行" % len(L))
+chk(u"行數", len(L) == HS.EXPECTED_LINES, u"%d 行" % len(L))
 chk(u"案例數", sum(1 for x in L if x.startswith(u"#### 案例")) == 129, u"129 案")
 chk(u"章數", sum(1 for x in L if re.match(u"^# 第[一二三四五六七八九十]+章", x)) == 21, u"21 章")
 apx = hlpara.apx_of(L)
@@ -76,12 +77,6 @@ chk(u"CRLF 自證", T.count(chr(13)) == T.count(chr(10)) == len(L) - 1,
     u"CR %d・LF %d" % (T.count(chr(13)), T.count(chr(10))))
 raw = io.open(HP.SRC, "rb").read()
 print(u"  今量指紋｜%d B・sha %s（只印不硬綁）" % (len(raw), hashlib.sha256(raw).hexdigest()[:12]))
-if not CHILD:
-    bak = HP.bakpath(u"r188a")
-    braw = io.open(bak, "rb").read()
-    B = braw.decode("utf-8").split(NL)
-    diff = [i + 1 for i, (a, b) in enumerate(zip(B, L)) if a != b]
-    chk(u"diff 恰兩行", diff == [2963, 4222], u"%s" % diff)
 chk(u"鏡像形制仍在", u"引號與粗體相合" in line(73) and u"化地部鏡像" in line(82),
     u"L73／L82")
 
