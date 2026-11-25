@@ -98,11 +98,7 @@ chk(u"CRLF 自證", T.count(chr(13)) == T.count(chr(10)) == len(L) - 1,
 chk(u"粗體俱偶", all(x.count(u"**") % 2 == 0 for x in L), u"全檔")
 raw = io.open(HP.SRC, "rb").read()
 sha = hashlib.sha256(raw).hexdigest()[:12]
-if not CHILD:
-    chk(u"今量指紋", len(raw) == 907293 and sha == u"e274ddb27df4",
-        u"%d B・sha %s" % (len(raw), sha))
-else:
-    print(u"  （負測子進程：不比固定 sha／bytes，避免旁及）")
+print(u"  今量指紋｜%d B・sha %s（只印不硬綁，避免下輪書身後假紅）" % (len(raw), sha))
 
 print(u"\n== 乙・八事落地 ==")
 chk(u"①須提那本樁歸真", q1158 in line(1158)

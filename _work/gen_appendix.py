@@ -112,6 +112,14 @@ def pick(chunk, cat):
     舊上限 240 遂使此條淪為『合見前條』——非律文未別宣，是尺太短（用戶所引外審即指此）。
     """
     term = dict(ENDS)[cat]
+    if cat == u"提舍尼":
+        # 初制以「是法名悔過法」收；generic 罪級只在犯相末出現，直取會把故事與重制一併吞入。
+        flat = chunk.replace(u"\n", u"").replace(u"\u3000", u"")
+        lead = re.search(u"欲說戒者當如是說[：:]", flat)
+        tail = flat[lead.end():] if lead else flat
+        m = re.search(u"若比丘.*?是法名悔過法。", tail)
+        if m and 8 <= len(m.group(0)) <= 420:
+            return m.group(0)
     bare = term.rstrip(u"。")
     terms = [term, bare] + ([u"突吉羅。", u"突吉羅"] if cat == u"學法" else [])
     m = list(re.finditer(u"集十句義[^：]{0,40}[：:]", chunk))
