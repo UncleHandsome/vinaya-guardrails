@@ -701,6 +701,14 @@ MODERN = [
     (u"Broken Windows Theory", u"詹姆斯·威爾遜（James Q. Wilson）",
      u"「破窗效應」（Broken Windows Theory）", u"喬治·凱林、詹姆斯·威爾遜"),
 ]
+AUTHOR_ANCHORS = {
+    u"Nudge": (u"理查·塞勒（Richard Thaler）", u"卡斯·桑斯坦（Cass Sunstein"),
+    u"Fogg Behavior Model": (u"BJ·福格（BJ Fogg）",),
+    u"Atomic Habits": (u"詹姆斯·克利爾",),
+    u"Ego Depletion": (u"羅伊·鮑邁斯特（Roy Baumeister）",),
+    u"The Buddhist Monastic Code": (u"坦尼沙羅尊者（Thanissaro Bhikkhu）",),
+    u"Broken Windows Theory": (u"喬治·凱林（George L. Kelling）", u"詹姆斯·威爾遜（James Q. Wilson）"),
+}
 
 
 def modern_section():
@@ -716,7 +724,9 @@ def modern_section():
 
     rows = []
     for key, person, title, who in MODERN:
-        # 人名與書名之錨俱須於書中實見（不見即紅，不靜默略過）
+        # 人名與書名之錨俱須於書中實見（不見即紅，不靜默略過）；合著者亦逐枚驗。
+        for anchor in AUTHOR_ANCHORS[key]:
+            assert any(anchor in s for s in body), u"作者錨查無：%s｜%s" % (key, anchor)
         if person is not None:
             assert any(person in s for s in body), u"人名錨查無：%s" % person
         if title is not None:
