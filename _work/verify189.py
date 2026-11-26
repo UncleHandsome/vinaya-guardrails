@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """第 189 輪・署名引文落地覆核（量產物，非量刀）。
 
-管轄：L3026／L5624 兩行＋hlregister 10 條自撰＋42 枚署名候選。
+管轄：L3026／L5624／L5676 三行＋hlregister 10 條自撰＋43 枚署名候選。
 負測：三植各一子進程，一點名零旁及；HULAN_SRC 指副本，HL189_NEG_CHILD 防遞歸。
 用法：python -X utf8 _work/verify189.py
 """
@@ -26,6 +26,7 @@ import hlregister
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 NL = chr(13) + chr(10)
 CHILD = bool(os.environ.get("HL189_NEG_CHILD"))
+NEG_TAG = os.environ.get("HL189_NEG_TAG", u"")
 T = HP.text()
 L = T.split(NL)
 OK, BAD = [], []
@@ -73,14 +74,16 @@ if not CHILD:
     bak = HP.bakpath(u"r189a")
     B = io.open(bak, "rb").read().decode("utf-8").split(NL)
     diff = [i + 1 for i, (a, b) in enumerate(zip(B[:apx], L[:apx])) if a != b]
-    chk(u"正文 diff 恰兩行", diff == [3026, 5624], u"%s" % diff)
+    chk(u"正文 diff 恰三行", diff == [3026, 5624, 5676], u"%s" % diff)
 chk(u"凡例規則仍在", u"署名題詞凡標" in line(75) and u"祖師之說" in line(94), u"L75／L94")
 
-print(u"\n== 乙・兩行歸真 ==")
+print(u"\n== 乙・三行歸真 ==")
 chk(u"①非逐字概括去粗體", u"此據其義，非《鈔》文逐字：威儀者，心之表也。" in line(3026)
     and u"**威儀者，心之表也。**" not in T, u"L3026")
 chk(u"②虛假宣告改本書概括", u"本書據南山「四分通大乘」之判" in line(5624)
     and u"道宣律師向全體漢傳佛教徒宣告" not in T, u"L5624")
+chk(u"③弘一擬句標本書概括", u"本書將其開示概括為" in line(5676)
+    and u"本書概括，非逐字" in line(5676), u"L5676")
 
 print(u"\n== 丙・登記器與普查 ==")
 tj, zy = hlregister.scan(HP.SRC)
@@ -96,12 +99,17 @@ bad = [r for r in rows if r[u"類"] in (u"unregistered_self", u"direct_risk")]
 reg996 = any(r[u"行"] == u"996" and r[u"已登記"] == u"True" for r in rows)
 reg3026 = any(k == u"此據其義，非" and u"威儀者，心之表也" in x for x, k in zy)
 mention5624 = any(r[u"行"] == u"5624" and r[u"類"] == u"mention" for r in rows)
-chk(u"42 候選零病", (rc == 0 if not CHILD else True) and len(rows) == 42
-    and counts == {u"mention": 35, u"title": 4, u"source": 1, u"self": 2} and not bad,
-    u"%d 枚｜%s｜病 %d" % (len(rows), counts, len(bad)))
+mention5676 = any(r[u"行"] == u"5676" and r[u"類"] == u"mention" for r in rows)
+if not CHILD or NEG_TAG == u"43 候選零病":
+    chk(u"43 候選零病", (rc == 0 if not CHILD else True) and len(rows) == 43
+        and counts == {u"mention": 36, u"title": 4, u"source": 1, u"self": 2} and not bad,
+        u"%d 枚｜%s｜病 %d" % (len(rows), counts, len(bad)))
+else:
+    print(u"  （負測子進程：只啟用目標軸，候選總帳不旁及）")
 if not CHILD:
     chk(u"L996／3026 已登記", reg996 and reg3026, u"兩枚新自撰入帳")
 chk(u"L5624 屬本書概括", mention5624, u"不再直接歸屬")
+chk(u"L5676 屬本書概括", mention5676, u"擬句不再直接歸屬")
 
 print(u"\n== 丁・附錄同齡 ==")
 if not CHILD:
@@ -120,11 +128,9 @@ if CHILD:
     print(u"  （子進程：跳過負測，防遞歸）")
 else:
     NEG = [
-        (u"①非逐字概括去粗體", 3026,
-         u"道宣律師在《行事鈔》中立威儀為心之表——此據其義，非《鈔》文逐字：威儀者，心之表也。",
-         u"道宣律師在《行事鈔》中立威儀為心之表——此據其義：威儀者，心之表也。"),
-        (u"42 候選零病", 996, u"本書撮舉之喻，非彼經論之現成句", u"本書比喻，非彼經論之現成句"),
-        (u"42 候選零病", 5622, u"此乃後世律家據其義之斷語，非道宣自著之文",
+        (u"①非逐字概括去粗體", 3026, u"威儀者，心之表也。", u"**威儀者，心之表也。**"),
+        (u"43 候選零病", 996, u"本書撮舉之喻，非彼經論之現成句", u"本書比喻，非彼經論之現成句"),
+        (u"43 候選零病", 5622, u"此乃後世律家據其義之斷語，非道宣自著之文",
          u"道宣律師宣告：**此乃後世律家據其義之斷語，非道宣自著之文**"),
     ]
     results = []
@@ -133,7 +139,7 @@ else:
         td = tempfile.mkdtemp(prefix=u"hl189neg_")
         cp = os.path.join(td, os.path.basename(HP.SRC))
         io.open(cp, "wb").write(T.replace(old, new, 1).encode("utf-8"))
-        e = dict(os.environ, HULAN_SRC=cp, HL189_NEG_CHILD=u"1")
+        e = dict(os.environ, HULAN_SRC=cp, HL189_NEG_CHILD=u"1", HL189_NEG_TAG=tag)
         p = subprocess.run([sys.executable, u"-X", u"utf8", os.path.abspath(__file__)],
                            env=e, capture_output=True, cwd=_R)
         o = p.stdout.decode("utf-8", "replace")
