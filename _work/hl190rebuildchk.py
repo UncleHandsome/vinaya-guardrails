@@ -155,7 +155,7 @@ print(u"\n== 壬・待推 ==")
 g = subprocess.run([u"git", u"rev-list", u"--count", u"origin/main..HEAD"],
                    capture_output=True, cwd=_R)
 NPUSH = int(g.stdout.decode().strip() or u"-1")
-chk(u"待推筆數", NPUSH in (26, 28), u"%d 筆（入帳前 26・兩提交後 28）" % NPUSH)
+chk(u"待推筆數", NPUSH in (26, 28, 29), u"%d 筆（入帳前 26・重建兩提交後 28・驗收器一提交後 29）" % NPUSH)
 
 print(u"\n== 第 190 輪補・印面重建覆核：%d 合・%d 不合 ==" % (len(OK), len(BAD)))
 if BAD:
