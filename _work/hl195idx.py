@@ -36,7 +36,7 @@ REPL = [
     (u"・32 尺（紅唯 `srccchk`〔九項俱在雙子星 `pair*.py`，依前裁不碰〕＋`hlgrid`〔積輪 1〕）",
      u"・33 尺（紅唯 `srccchk`〔九項俱在雙子星 `pair*.py`，依前裁不碰〕＋`hlgrid`〔積輪 1〕；`metachk` 綠）"),
     (u"③**積輪 1**（194 輪已改書，俟「重建」之令）", u"③**積輪 1**（195 輪已改書，俟「重建」之令）"),
-    (u"**待推三十五筆**（193 止之三十三筆＋194 書・尺帳兩筆）", u"**待推三十七筆**（194 止之三十五筆＋195 書・尺帳兩筆）"),
+    (u"**待推三十五筆**（193 止之三十三筆＋194 書・尺帳兩筆）", u"**待推三十八筆**（194 止之三十五筆＋195 書・尺帳兩筆＋索引判式補提交一筆）"),
 ]
 ANCHOR = u"；**194 外路報告"
 ADD = (u"；**195 元語言：廣義候選 35・真殘留 1＋閱讀層 4・"
@@ -52,7 +52,7 @@ for a, b in REPL:
 assert s.count(ANCHOR) == 1
 s = s.replace(ANCHOR, ADD + ANCHOR, 1)
 assert s.count(u"第 195 輪止（2026-11-28・元語言硬尺）") == 1
-assert s.count(u"**待推三十七筆**") == 1 and s.count(ADD) == 1
+assert s.count(u"**待推三十八筆**") == 1 and s.count(ADD) == 1
 assert u"待推三十五筆" not in s
 M = set(_simpmap.MAP) | set(_simpdict.MAP)
 bad = [(c, M[c]) for c in u"".join(b for _a, b in REPL) + ADD if c in M]

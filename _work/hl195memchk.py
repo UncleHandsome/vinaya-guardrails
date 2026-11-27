@@ -135,12 +135,12 @@ if FINAL:
     chk(u"索引今態", mem.count(u"第 195 輪止（2026-11-28・元語言硬尺）") == 1
         and mem.count(u"**積輪 1**（195 輪已改書、PDF 未重建") == 1,
         u"今態與積輪各一")
-    chk(u"索引硬尺", mem.count(u"195 元語言：") == 1 and mem.count(u"33 尺") == 1,
+    chk(u"索引硬尺", mem.count(u"195 元語言：") == 1 and u"33 尺（紅唯" in mem,
         u"硬尺標記各一")
-    chk(u"待推 37 索引", mem.count(u"**待推三十七筆**") == 1, u"索引一指")
+    chk(u"待推 38 索引", mem.count(u"**待推三十八筆**") == 1, u"索引一指")
     g = subprocess.run([u"git", u"rev-list", u"--count", u"origin/main..HEAD"], capture_output=True, cwd=_R)
     npush = int(g.stdout.decode().strip() or u"-1")
-    chk(u"待推 37", npush == 37, u"%d 筆" % npush)
+    chk(u"待推 38", npush == 38, u"%d 筆" % npush)
     for f in (u"佛陀的護欄 四分律比丘與比丘尼戒的行為心理學解析.txt",
               u"_work/metachk.py", u"_work/hlbattery.py", u"_work/gen_appendix.py",
               u"_work/verify186.py", u"_work/mem195.py", u"_work/hl195memchk.py", u"_work/hl195idx.py"):
