@@ -3,7 +3,7 @@
 
 管轄：正本全檔；八受改行 L1158／1463／2239／3827／3919／3922／4042／3140。
 全書尺：依 probe186a 之同一解析器（子進程＋暫存 TSV）自印 724 枚逐字宣稱；
-    691 full＋18 ellipsis＋15 豁免 miss（13 術語＋2 組字），部分重疊 5、外層強調 400、凡例非例 7。
+    691 full＋18 ellipsis＋15 豁免 miss（13 術語＋2 組字），部分重疊 5、外層強調 399、凡例非例 7。
 負測：三植各跑一次子進程，須恰報一點名、零旁及；HULAN_SRC 指副本，HL186_NEG_CHILD 防遞歸。
 用法：python -X utf8 _work/verify186.py
 """
@@ -194,7 +194,7 @@ SENT_KEYS = [u"有四種淨地", u"教授者八不可違法", u"若佛先所不�
 sentence_ok = len(sentence_texts) == 3 and all(any(k in x for x in sentence_texts) for k in SENT_KEYS)
 global_ok = (p.returncode == 0 and summary == (724, 691, 18, 15)
              and counts == {u"full": 691, u"ellipsis": 18, u"miss": 15,
-                            u"partial": 5, u"outer": 400}
+                            u"partial": 5, u"outer": 399}
              and meta_n == 7 and not unexpected and glyph_seen == GLYPH
              and len(misses) == len(TERMS) + len(GLYPH)
              and partial_ok and maxgap <= 1000 and sentence_ok
@@ -218,7 +218,7 @@ if CHILD:
 else:
     NEG = [
         (u"全書逐字普查", row(u"皆以同一句開場"), u"**「多種有漏處，最初犯戒。」**", u"**「必不是一句真話之詞」**"),
-        (u"④瞻病兩引拆冠", POS[u"瞻"], u"（雜犍度）……", u"……"),
+        (u"④瞻病兩引拆冠", POS[u"瞻"], u"**（雜犍度）……**", u"**（受戒犍度）……**"),
         (u"全書逐字普查", POS[u"聽"], u"佛答：**「聽。」**", u"佛答：**「聽。**」"),
     ]
     results = []
