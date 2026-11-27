@@ -64,8 +64,9 @@ tj, zy = hlregister.scan(HP.SRC)
 reg_t = {x for x, _w in tj}
 reg_z = {re.sub(u"[>*#\\s]+", u"", x) for x, _k in zy}
 rows = []
+apx = next((i for i, s in enumerate(L, 1) if s.startswith(u"# 附錄")), len(L) + 1)
 for n, line in enumerate(L, 1):
-    if n < 200 or n >= 6234:
+    if n < 200 or n >= apx:
         continue
     if not any(x in line for x in NAMES):
         continue
@@ -109,9 +110,9 @@ for r in rows:
         print(u"L%s｜%s｜%s｜%s" % (r[0], r[2], r[3], r[7][:120]))
 
 assert not any(r[2] in (u"unregistered_self", u"direct_risk") for r in rows), u"仍有未登記或直接歸屬"
-assert any(r[0] == 996 and r[6] for r in rows), u"L996 未入登記"
-assert any(k == u"此據其義，非" and u"威儀者，心之表也" in x for x, k in zy), u"L3026 未入登記"
-assert any(r[0] == 5624 and r[2] == u"mention" for r in rows), u"L5624 仍屬直接歸屬"
-assert any(r[0] == 971 and r[6] for r in rows), u"L971 已登記自撰未入"
-assert any(r[0] == 5574 and r[2] == u"title" and r[6] for r in rows), u"L5574 題詞未入"
-print(u"\n落地自證｜未登記／直接歸屬 0・L996／3026 已登記・L5624 本書概括・L971／5574 已登記")
+assert any(r[6] and u"本書撮舉之喻" in r[7] for r in rows), u"撮喻未入登記"
+assert any(k == u"此據其義，非" and u"威儀者，心之表也" in x for x, k in zy), u"威儀條未入登記"
+assert any(r[2] == u"mention" and u"本書據南山" in r[7] for r in rows), u"南山條仍屬直接歸屬"
+assert any(r[6] and u"防非止惡" in r[7] for r in rows), u"防非止惡已登記自撰未入"
+assert any(r[2] == u"title" and r[6] and u"弘一大師語" in r[7] for r in rows), u"弘一題詞未入"
+print(u"\n落地自證｜未登記／直接歸屬 0・撮喻／威儀已登記・南山本書概括・防非止惡／弘一題詞已登記")

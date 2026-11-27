@@ -81,12 +81,22 @@ CORP = u"".join(re.sub(r"\s*", u"", io.open(f, encoding="utf-8-sig", errors="rep
                 for f in sorted(glob.glob(os.path.join(_ROOT, u"原文", u"*.txt"))))
 
 
+def norm_inner_quotes(t):
+    """印面表格為容外層引號，將內層引號統一作『』；與原文對切時兩形俱試。"""
+    return t.replace(u"「", u"『").replace(u"」", u"』")
+
+
 def in_corpus(t):
-    """回（有據否, 以何形中）：先以印面之正字形，再以組字碼形（口徑①）。"""
+    """回（有據否, 以何形中）：正字、組字碼、內層引號歸一形。"""
     if t and t in CORP:
         return True, u"正字"
     if refold(t) in CORP:
         return True, u"組字碼"
+    if norm_inner_quotes(t) and norm_inner_quotes(t) in CORP:
+        return True, u"引號歸一"
+    alt = t.replace(u"『", u"「").replace(u"』", u"」")
+    if alt and alt in CORP:
+        return True, u"引號歸一"
     return False, u"查無"
 
 
@@ -117,11 +127,12 @@ mis = []
 if len(printed) == len(rows):
     for k, (ln, c) in enumerate(rows):
         # 印面已把組字碼折為正字（產生器之 disp），故器之實形須經同一折方堪相比
-        want = [disp(printed[k][3]), disp(printed[k][4])]
-        if [cut(c[3]), cut(c[4])] != want:
+        want = [norm_inner_quotes(disp(printed[k][3])), norm_inner_quotes(disp(printed[k][4]))]
+        got = [norm_inner_quotes(cut(c[3])), norm_inner_quotes(cut(c[4]))]
+        if got != want:
             mis.append(ln)
             bad.append((u"甲・欄文與器不合", u"L%d 第%d列｜表%s／器%s" % (
-                ln, k + 1, cut(c[3])[:30], want[0][:30])))
+                ln, k + 1, got[0][:30], want[0][:30])))
 print(u"甲・器表同齡｜器 %d 列・表 %d 列・欄文不合 %d 列（器文俱先經 disp 同折）" % (
     len(printed), len(rows), len(mis)))
 assert len(rows) >= 40, u"表列 <40——管轄已斷，尺啞非綠"

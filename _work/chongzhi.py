@@ -5,7 +5,7 @@
       因緣既出（老病、命難、不知、囑授……）佛陀再下重制（『自今已去當如是說戒：<B>。』
       或『自今已去當如是結戒：<B>。』）。重制所增之『除時因緣』『無病』『不囑』『知』
       即主觀要件與開緣，是護欄之出口。本書附錄與案例卡向取初制之文（附錄導言已立此口徑），
-      於是凡有重制之條，讀者只见其嚴而不见其開——是为『扭曲法意』之根。
+      於是凡有重制之條，讀者只見其嚴而不見其開——是為『扭曲法意』之根。
 
 治：本器以語料實形就近配對，全量算出（部、篇聚、初制、重制、檔名），
     附錄對照表・凡例宣稱・尺之管轄俱取於此，不另立第二法源。
@@ -102,6 +102,54 @@ def locate(apx, A):
     return None if not best else best[1:]
 
 
+SUPPLEMENT = [
+    (u"若比丘犯不淨行行婬欲法", u"若比丘共比丘同戒，若不捨戒"),
+    (u"若比丘犯不淨行行婬欲法", u"若比丘共比丘同戒，若不還戒"),
+    (u"若比丘實無所知，自稱言", u"我已入聖智勝法，我知是、我見是"),
+    (u"若比丘，故弄陰失精", u"若比丘故弄陰失精，除夢中"),
+    (u"若比丘畜長衣者", u"若比丘衣已竟，迦絺那衣已出，畜長衣經十日"),
+    (u"若比丘，居士、居士婦欲為比丘辦衣價", u"是比丘先不受自恣請，到居士家作如是說"),
+    (u"若比丘畜長鉢，尼薩耆波逸提", u"若比丘畜長鉢，不淨施得齊十日"),
+    (u"若比丘斷僧物而自入己者", u"若比丘知是僧物，自求入己者"),
+    (u"若比丘尼，比丘食時供給水、以扇扇者", u"若比丘尼，比丘無病，食時供給水、以扇扇者"),
+    (u"若比丘尼問比丘義者", u"若比丘尼欲問比丘義，先不求而問者"),
+]
+
+
+def formula_at(needle):
+    """以唯一 needle 回原文完整戒句；不重打律文。"""
+    for vn, txt in _vol_texts():
+        pos = txt.find(needle)
+        if pos < 0:
+            continue
+        if not txt.startswith((u"若比丘", u"若比丘尼"), pos):
+            pos = txt.rfind(u"若比丘", max(0, pos - 240), pos + 1)
+            if pos < 0:
+                continue
+        depth = 0
+        for i in range(pos, min(len(txt), pos + 600)):
+            ch = txt[i]
+            if ch in u"『「":
+                depth += 1
+            elif ch in u"」』":
+                depth = max(0, depth - 1)
+            elif ch == u"。" and depth == 0:
+                return txt[pos:i + 1], vn, pinjue(txt, pos)
+    raise ValueError(u"補配 needle 查無：%s" % needle)
+
+
+def supplement_pairs():
+    out = []
+    for na, nb in SUPPLEMENT:
+        a, va, pa = formula_at(na)
+        b, vb, pb = formula_at(nb)
+        if bu(a) != bu(b):
+            raise ValueError(u"補配跨部：%s／%s" % (na, nb))
+        n, frag = lcs(a, b)
+        out.append({"file": va, "pin": pa, "chu": a, "chong": b, "lcs": n, "frag": frag})
+    return out
+
+
 def pairs(lcs_min=LCS):
     """回 [{'file','pin','chu','chong','lcs','frag'}]，全量、去重、依檔序。"""
     res, seen = [], set()
@@ -127,7 +175,7 @@ def pairs(lcs_min=LCS):
             seen.add(key)
             res.append({"file": vn, "pin": pinjue(txt, s), "chu": a,
                         "chong": b, "lcs": n, "frag": frag})
-    return res
+    return supplement_pairs() + res
 
 
 def bu(x):

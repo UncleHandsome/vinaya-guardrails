@@ -30,12 +30,15 @@ T = HP.text()
 L = T.split(NL)
 OK, BAD = [], []
 EXEMPT = {
-    (1397, u"波羅夷羯磨"), (1397, u"波羅夷戒"), (1397, u"不復成比丘"),
-    (1464, u"人"), (1464, u"似人"), (1498, u"最上大賊"), (1498, u"最大賊"),
-    (1711, u"調達"), (2540, u"數數食"), (2963, u"迴與餘人"),
-    (3770, u"得施"), (3924, u"重罪"), (4927, u"生草"), (4927, u"看牆外"),
-    (5538, u"跋闍子"), (5538, u"跋耆"), (5538, u"行十事"), (5538, u"十非法"),
-    (5561, u"此形在此律 0 見"),
+    (u"波羅夷羯磨", u"波羅夷羯磨"), (u"波羅夷羯磨", u"波羅夷戒"),
+    (u"波羅夷羯磨", u"不復成比丘"), (u"似人與人", u"人"), (u"似人與人", u"似人"),
+    (u"五賊之最", u"最上大賊"), (u"五賊之最", u"最大賊"), (u"反教調象", u"調達"),
+    (u"忽起長者", u"數數食"), (u"單提補遺二條", u"迴與餘人"),
+    (u"九種得施", u"得施"), (u"孝養父母", u"重罪"),
+    (u"廁坑一肘", u"生草"), (u"廁坑一肘", u"看牆外"),
+    (u"七百集法", u"跋闍子"), (u"七百集法", u"跋耆"),
+    (u"七百集法", u"行十事"), (u"七百集法", u"十非法"),
+    (u"隨方毘尼", u"此形在此律 0 見"),
 }
 
 
@@ -46,6 +49,10 @@ def chk(tag, cond, detail=u""):
 
 def line(n):
     return L[n - 1]
+
+
+def row(sub):
+    return next(i + 1 for i, x in enumerate(L) if sub in x)
 
 
 def run_probe():
@@ -69,10 +76,10 @@ chk(u"行數", len(L) == HS.EXPECTED_LINES, u"%d 行" % len(L))
 chk(u"案例數", sum(1 for x in L if x.startswith(u"#### 案例")) == 129, u"129 案")
 chk(u"章數", sum(1 for x in L if re.match(u"^# 第[一二三四五六七八九十]+章", x)) == 21, u"21 章")
 apx = hlpara.apx_of(L)
-chk(u"附錄起", apx + 1 == 6234, u"L%d" % (apx + 1))
+chk(u"附錄起", apx + 1 == HS.EXPECTED_APX, u"L%d" % (apx + 1))
 cen = hlpara.census(L, apx)
 ov = [(c, n) for c, n in cen if c > 320 and u"十一條如次" not in L[n - 1]]
-chk(u"印面段落", len(cen) == 2644 and not ov, u"%d 段・逾320 %s" % (len(cen), ov))
+chk(u"印面段落", len(cen) == HS.EXPECTED_PARAS and not ov, u"%d 段・逾320 %s" % (len(cen), ov))
 chk(u"CRLF 自證", T.count(chr(13)) == T.count(chr(10)) == len(L) - 1,
     u"CR %d・LF %d" % (T.count(chr(13)), T.count(chr(10))))
 raw = io.open(HP.SRC, "rb").read()
@@ -81,15 +88,15 @@ chk(u"鏡像形制仍在", u"引號與粗體相合" in line(73) and u"化地部�
     u"L73／L82")
 
 print(u"\n== 乙・三引號歸位 ==")
-chk(u"①斷僧物改四分引號", u"《四分律》以捨墮第三十『斷僧物而自入己』" in line(2963)
+chk(u"①斷僧物改四分引號", u"《四分律》以捨墮第三十『斷僧物而自入己』" in line(row(u"《四分律》以捨墮第三十『斷僧物而自入己』"))
     and u"《四分律》以捨墮第三十「斷僧物而自入己」" not in T,
-    u"L2963")
-chk(u"②摩觸界改四分引號", u"本律作『腋已下、膝已上』" in line(4222)
+    u"斷僧物鏡")
+chk(u"②摩觸界改四分引號", u"本律作『腋已下、膝已上』" in line(row(u"【化地部鏡像·摩觸之界與滿八】"))
     and u"本律作「腋已下、膝已上」" not in T,
-    u"L4222")
-chk(u"③八事改四分引號", u"本律云『犯此八事故』" in line(4222)
+    u"摩觸界鏡")
+chk(u"③八事改四分引號", u"本律云『犯此八事故』" in line(row(u"本律云『犯此八事故』"))
     and u"本律云「犯此八事故」" not in T,
-    u"L4222")
+    u"八事鏡")
 
 print(u"\n== 丙・嚴格普查 ==")
 rc, out, rows = run_probe()
@@ -100,7 +107,7 @@ for r in rows:
     kind_counts[r[u"類"]][r[u"狀態"]] += 1
     canon_counts.setdefault(r[u"部"], {}).setdefault(r[u"狀態"], 0)
     canon_counts[r[u"部"]][r[u"狀態"]] += 1
-exempt_rows = {(int(r[u"行"]), r[u"引文"]) for r in rows if r[u"狀態"] == u"exempt"}
+exempt_rows = {(r[u"題"], r[u"引文"]) for r in rows if r[u"狀態"] == u"exempt"}
 bad = [r for r in rows if r[u"狀態"] in (u"miss", u"unrouted", u"empty")]
 global_ok = (rc == 0 and len(rows) == 106
              and kind_counts == {u"mirror": {u"full": 48, u"exempt": 22},
@@ -130,9 +137,9 @@ if CHILD:
     print(u"  （子進程：跳過負測，防遞歸）")
 else:
     NEG = [
-        (u"全鏡像普查", 1434, u"若舉時重，不應取", u"必不是一句真話之詞"),
-        (u"②摩觸界改四分引號", 4222, u"本律作『腋已下、膝已上』", u"作『腋已下、膝已上』"),
-        (u"全鏡像普查", 1397, u"「不復成比丘」", u"『不復成比丘也』"),
+        (u"全鏡像普查", row(u"【化地部鏡像·舉重不取】"), u"若舉時重，不應取", u"必不是一句真話之詞"),
+        (u"②摩觸界改四分引號", row(u"【化地部鏡像·摩觸之界與滿八】"), u"本律作『腋已下、膝已上』", u"作『腋已下、膝已上』"),
+        (u"全鏡像普查", row(u"【化地部鏡像·波羅夷羯磨】"), u"「不復成比丘」", u"『不復成比丘也』"),
     ]
     results = []
     for tag, n, old, new in NEG:

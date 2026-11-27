@@ -65,10 +65,10 @@ if not CASE:
     chk(u"案例數", sum(1 for x in L if x.startswith(u"#### 案例")) == 129, u"129 案")
     chk(u"章數", sum(1 for x in L if re.match(u"^# 第[一二三四五六七八九十]+章", x)) == 21, u"21 章")
     apx = hlpara.apx_of(L)
-    chk(u"附錄起", apx + 1 == 6234, u"L%d" % (apx + 1))
+    chk(u"附錄起", apx + 1 == HS.EXPECTED_APX, u"L%d" % (apx + 1))
     cen = hlpara.census(L, apx)
     ov = [(c, n) for c, n in cen if c > 320 and u"十一條如次" not in L[n - 1]]
-    chk(u"印面段落", len(cen) == 2644 and not ov, u"%d 段・逾320 %s" % (len(cen), ov))
+    chk(u"印面段落", len(cen) == HS.EXPECTED_PARAS and not ov, u"%d 段・逾320 %s" % (len(cen), ov))
     chk(u"CRLF 自證", T.count(chr(13)) == T.count(chr(10)) == len(L) - 1,
         u"CR %d・LF %d" % (T.count(chr(13)), T.count(chr(10))))
     raw = io.open(HP.SRC, "rb").read()

@@ -360,19 +360,23 @@ sc, _ = coords_of(syn)
 sr = strong_refs(syn, sc)
 chk(u"幽靈款點名", len(sr) == 2 and sum(not r[4] for r in sr) == 1, u"%s" % sr)
 bad = list(L)
-bad[459] = bad[459].replace(u"七十一案", u"七十二案")
-chk(u"錯總數紅", any(r[0] == 460 and r[6] == u"不合" for r in numeric_rows(bad)), u"L460 71→72")
+i = next(i for i, x in enumerate(bad) if u"四章合計七十一案" in x)
+bad[i] = bad[i].replace(u"七十一案", u"七十二案")
+chk(u"錯總數紅", any(r[0] == i + 1 and r[6] == u"不合" for r in numeric_rows(bad)), u"L%d 71→72" % (i + 1))
 bad = list(L)
-del bad[3472]
-chk(u"少一列表項紅", any(r[1] == u"分為三種" and r[6] == u"不合" for r in numeric_rows(bad)), u"L3473 刪第三項")
+i = next(i for i, x in enumerate(bad) if u"三、就耳語行籌" in x)
+del bad[i]
+chk(u"少一列表項紅", any(r[1] == u"分為三種" and r[6] == u"不合" for r in numeric_rows(bad)), u"L%d 刪第三項" % (i + 1))
 bad = list(L)
-bad[5757] = bad[5757].replace(u"**227**", u"**228**")
-chk(u"表合計紅", any(r[0] == 5758 and r[2] == 228 and r[6] == u"不合" for r in numeric_rows(bad)), u"227→228")
+i = next(i for i, x in enumerate(bad) if u"| **合計** | **227**" in x)
+bad[i] = bad[i].replace(u"**227**", u"**228**")
+chk(u"表合計紅", any(r[0] == i + 1 and r[2] == 228 and r[6] == u"不合" for r in numeric_rows(bad)), u"L%d 227→228" % (i + 1))
 old = u"然而，弘一大師對現代修道者最偉大、最振聾發聵的歷史貢獻，是他提出了一個貫穿本書全篇的至高法理原則："
 bad = list(L)
-bad[5675] = old
-chk(u"無標歸屬紅", any(r[0] == 5676 and r[3] == u"待查" for r in attribution_rows(bad)), u"還原舊句")
-bad[5675] = old[:-1] + u"（本書概括，非逐字）："
+i = next(i for i, x in enumerate(bad) if u"本書將其開示概括為" in x)
+bad[i] = old
+chk(u"無標歸屬紅", any(r[0] == i + 1 and r[3] == u"待查" for r in attribution_rows(bad)), u"還原舊句")
+bad[i] = old[:-1] + u"（本書概括，非逐字）："
 chk(u"加概括標記轉綠", not any(r[0] == 5676 and r[3] == u"待查" for r in attribution_rows(bad)), u"同一舊句加標記")
 chk(u"單人名不紅", not attribution_rows([u"道宣"]), u"無歸屬動詞")
 

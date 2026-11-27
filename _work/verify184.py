@@ -40,48 +40,63 @@ def line(n):
     return L[n - 1]
 
 
+def row(sub):
+    return next(i + 1 for i, x in enumerate(L) if sub in x)
+
+
+POS = {
+    u"藥": row(u"七日藥與長者譏嫌"),
+    u"烏": row(u"殘食之緣"),
+    u"雜": row(u"乳酪、魚和肉"),
+    u"龍": row(u"編髮梵志住處"),
+    u"酒": row(u"兼與黑酒極令飽滿"),
+    u"殺": row(u"構成第三波羅夷殺罪"),
+    u"王": row(u"不信樂大臣"),
+}
+
+
 print(u"== 甲・七事之歸真（逐事點名）==")
 chk(u"①里→裡", u"客房里" not in T and u"客房裡" in T,
     u"客房里 %d・客房裡 %d" % (T.count(u"客房里"), T.count(u"客房裡")))
-chk(u"②a 子題歸實", u"七日藥與長者譏嫌（第26條）" in line(2202)
+chk(u"②a 子題歸實", u"七日藥與長者譏嫌（第26條）" in line(POS[u"藥"])
     and u"七日藥與烏鳥鳴喚" not in T)
-chk(u"②b 制戒之鏈", Q(u"云何儲積眾藥，乃至處處懸舉溢出流漫", True) in line(2202)
-    and Q(u"云何多儲積眾藥，乃至溢出流漫，如王瓶沙庫藏無異", True) in line(2202))
-chk(u"②c 烏非制由", u"眾烏何故鳴喚" not in line(2202)
-    and u"立法定限" in line(2202))
-chk(u"②d 烏之歸屬", u"殘食之緣" in line(2208)
-    and Q(u"眾烏何故鳴喚", True) in line(2208)
-    and u"相鄰而非同樁" in line(2208))
-chk(u"③a 雜食歸真", Q(u"我今欲得雜食", True) in line(2530)
+chk(u"②b 制戒之鏈", Q(u"云何儲積眾藥，乃至處處懸舉溢出流漫", True) in line(POS[u"藥"])
+    and Q(u"云何多儲積眾藥，乃至溢出流漫，如王瓶沙庫藏無異", True) in line(POS[u"藥"]))
+chk(u"②c 烏非制由", u"眾烏何故鳴喚" not in line(POS[u"藥"])
+    and u"立法定限" in line(POS[u"藥"]))
+chk(u"②d 烏之歸屬", u"殘食之緣" in line(POS[u"烏"])
+    and Q(u"眾烏何故鳴喚", True) in line(POS[u"烏"])
+    and u"相鄰而非同樁" in line(POS[u"烏"]))
+chk(u"③a 雜食歸真", Q(u"我今欲得雜食", True) in line(POS[u"雜"])
     and u"我今天要吃雜味美食" not in T)
-chk(u"③b 賈客歸真", Q(u"我曹賈客常買賣生活，猶尚不能得雜食，況乃出家人", True) in line(2530)
+chk(u"③b 賈客歸真", Q(u"我曹賈客常買賣生活，猶尚不能得雜食，況乃出家人", True) in line(POS[u"雜"])
     and u"流血流汗" not in T and u"每日操持買賣" not in T)
-chk(u"③c 削酥油", u"酥油" not in line(2530) and u"乳酪、魚和肉" in line(2530))
-chk(u"④a 地名從律", u"菴婆羅村" not in T and u"支陀國" in line(2784))
-chk(u"④b 非龍穴", u"龍穴" not in line(2784) and u"編髮梵志住處" in line(2784)
-    and u"第一房" in line(2784))
-chk(u"④c 非皈依三寶", u"皈依三寶" not in line(2784) and u"轟動全城" not in line(2784)
-    and Q(u"所言毒龍者，我已降之置在鉢中，故以相示", True) in line(2784))
-chk(u"④d 滅龍火之念", Q(u"我今寧可滅此龍火令不傷龍身耶", True) in line(2784))
-chk(u"⑤a 一請非全城", u"全城信眾" not in line(2786) and u"家家戶戶" not in line(2786)
-    and u"多處受請" not in line(2786))
-chk(u"⑤b 黑酒之教", Q(u"欲須黑酒", True) in line(2786)
-    and Q(u"欲須者明日可來取，隨意多少", True) in line(2786))
-chk(u"⑤c 中路非城門", u"走出城門" not in line(2786)
-    and u"兼與黑酒極令飽滿" in line(2786)
-    and Q(u"未曾有！世尊弟子有如是大神力，何況如來", True) in line(2786))
-chk(u"⑥殺心歸真", u"起殺心斷其命" not in T and u"答言「**殺心**」" in line(3922))
-chk(u"⑦洴沙從底本", Q(u"不信樂大臣，清旦乘車欲問訊洴沙王") in line(4916)
-    and u"問訊瓶沙王" not in line(4916),
+chk(u"③c 削酥油", u"酥油" not in line(POS[u"雜"]) and u"乳酪、魚和肉" in line(POS[u"雜"]))
+chk(u"④a 地名從律", u"菴婆羅村" not in T and u"支陀國" in line(POS[u"龍"]))
+chk(u"④b 非龍穴", u"龍穴" not in line(POS[u"龍"]) and u"編髮梵志住處" in line(POS[u"龍"])
+    and u"第一房" in line(POS[u"龍"]))
+chk(u"④c 非皈依三寶", u"皈依三寶" not in line(POS[u"龍"]) and u"轟動全城" not in line(POS[u"龍"])
+    and Q(u"所言毒龍者，我已降之置在鉢中，故以相示", True) in line(POS[u"龍"]))
+chk(u"④d 滅龍火之念", Q(u"我今寧可滅此龍火令不傷龍身耶", True) in line(POS[u"龍"]))
+chk(u"⑤a 一請非全城", u"全城信眾" not in line(POS[u"酒"]) and u"家家戶戶" not in line(POS[u"酒"])
+    and u"多處受請" not in line(POS[u"酒"]))
+chk(u"⑤b 黑酒之教", Q(u"欲須黑酒", True) in line(POS[u"酒"])
+    and Q(u"欲須者明日可來取，隨意多少", True) in line(POS[u"酒"]))
+chk(u"⑤c 中路非城門", u"走出城門" not in line(POS[u"酒"])
+    and u"兼與黑酒極令飽滿" in line(POS[u"酒"])
+    and Q(u"未曾有！世尊弟子有如是大神力，何況如來", True) in line(POS[u"酒"]))
+chk(u"⑥殺心歸真", u"起殺心斷其命" not in T and u"答言「**殺心**」" in line(POS[u"殺"]))
+chk(u"⑦洴沙從底本", Q(u"不信樂大臣，清旦乘車欲問訊洴沙王") in line(POS[u"王"])
+    and u"問訊瓶沙王" not in line(POS[u"王"]),
     u"全書洴沙王 %d・瓶沙王 %d" % (T.count(u"洴沙王"), T.count(u"瓶沙王")))
 
 print(u"\n== 乙・形制與全域不變量 ==")
-CHG = [903, 2202, 2208, 2530, 2784, 2786, 3922, 4916]
+CHG = [POS[k] for k in (u"藥", u"烏", u"雜", u"龍", u"酒", u"殺", u"王")] + [row(u"客房裡")]
 chk(u"行數", len(L) == HS.EXPECTED_LINES, u"%d 行" % len(L))
 chk(u"案例數", sum(1 for x in L if x.startswith(u"#### 案例")) == 129)
 chk(u"章數", sum(1 for x in L if re.match(u"^# 第[一二三四五六七八九十]+章", x)) == 21)
 apx = hlpara.apx_of(L)
-chk(u"附錄起", apx + 1 == 6234, u"L%d" % (apx + 1))
+chk(u"附錄起", apx + 1 == HS.EXPECTED_APX, u"L%d" % (apx + 1))
 chk(u"粗體俱偶", all(line(n).count(u"**") % 2 == 0 for n in CHG))
 chk(u"引號無疊", all(u"「「" not in line(n) and u"」」" not in line(n)
                      and u"『『" not in line(n) for n in CHG))
@@ -100,7 +115,7 @@ chk(u"盯形 WATCH", not badw,
     u"管轄 %d 字（一簡多繁歸目驗）｜命中 %d｜未過目驗 %s" % (len(W), len(wh), badw[:4]))
 cen = hlpara.census(L, apx)
 ov = [(c, n) for c, n in cen if c > 320 and u"十一條如次" not in L[n - 1]]
-chk(u"印面段落", len(cen) == 2644, u"%d 段" % len(cen))
+chk(u"印面段落", len(cen) == HS.EXPECTED_PARAS, u"%d 段" % len(cen))
 chk(u"逾320者0", not ov, u"%s" % ov[:3])
 chk(u"CRLF 自證", T.count(u"\r") == T.count(u"\n") == len(L) - 1)
 chk(u"正本同層無bak", not [f for f in _os.listdir(HP.ROOT)
@@ -116,11 +131,11 @@ print(u"\n== 丁・負測（以舊稿四偽形＋盯形一枚植入副本，重�
 if _os.environ.get(u"HL184_NEG_CHILD"):
     print(u"  （子進程：跳過負測，防遞歸）")
 else:
-    NEG = [(u"起殺心斷其命", 3922, u"答言「**殺心**」", u"⑥殺心歸真"),
-           (u"我今天要吃雜味美食", 2530, Q(u"我今欲得雜食", True), u"③a 雜食歸真"),
-           (u"支陀國菴婆羅村", 2784, u"佛在支陀國", u"④a 地名從律"),
-           (u"問訊瓶沙王", 4916, u"問訊洴沙王", u"⑦洴沙從底本"),
-           (u"商賈當面（" + chr(0x540E) + u"）回敬", 2530, u"商賈當面回敬",
+    NEG = [(u"起殺心斷其命", POS[u"殺"], u"答言「**殺心**」", u"⑥殺心歸真"),
+           (u"我今天要吃雜味美食", POS[u"雜"], Q(u"我今欲得雜食", True), u"③a 雜食歸真"),
+           (u"佛在菴婆羅村", POS[u"龍"], u"佛在支陀國", u"④a 地名從律"),
+           (u"問訊瓶沙王", POS[u"王"], u"問訊洴沙王", u"⑦洴沙從底本"),
+           (u"商賈當面（" + chr(0x540E) + u"）回敬", POS[u"雜"], u"商賈當面回敬",
             u"盯形 WATCH")]
     import subprocess
     import tempfile

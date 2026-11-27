@@ -2,8 +2,8 @@
 """第 186 輪・全書逐字引文落地覆核（量產物，非量刀）。
 
 管轄：正本全檔；八受改行 L1158／1463／2239／3827／3919／3922／4042／3140。
-全書尺：依 probe186a 之同一解析器（子進程＋暫存 TSV）自印 704 枚逐字宣稱；
-    671 full＋18 ellipsis＋15 豁免 miss（13 術語＋2 組字），部分重疊 5、外層強調 400、凡例非例 7。
+全書尺：依 probe186a 之同一解析器（子進程＋暫存 TSV）自印 724 枚逐字宣稱；
+    691 full＋18 ellipsis＋15 豁免 miss（13 術語＋2 組字），部分重疊 5、外層強調 400、凡例非例 7。
 負測：三植各跑一次子進程，須恰報一點名、零旁及；HULAN_SRC 指副本，HL186_NEG_CHILD 防遞歸。
 用法：python -X utf8 _work/verify186.py
 """
@@ -32,7 +32,6 @@ CHILD = bool(os.environ.get("HL186_NEG_CHILD"))
 T = HP.text()
 L = T.split(NL)
 OK, BAD = [], []
-CHG = [1158, 1463, 2239, 3827, 3919, 3922, 4042, 3140]
 
 
 def chk(tag, cond, detail=u""):
@@ -42,6 +41,19 @@ def chk(tag, cond, detail=u""):
 
 def line(n):
     return L[n - 1]
+
+
+def row(sub):
+    return next(i + 1 for i, x in enumerate(L) if sub in x)
+
+
+POS = {
+    u"須": row(u"須提那癡人"), u"斷": row(u"若比丘斷僧物而自入己者"),
+    u"屣": row(u"聽為護身、護衣、護臥具故"), u"瞻": row(u"若有欲供養我者"),
+    u"敘": row(u"暗中即與非藥令命過"), u"廁": row(u"客僧／舊比丘法"),
+    u"聽": row(u"彼疑，不敢為病人說法"), u"外": row(u"瞻病者厭患，即與非藥令命過"),
+}
+CHG = list(POS.values())
 
 
 def span_between(start, end, near=None):
@@ -89,10 +101,10 @@ chk(u"行數", len(L) == HS.EXPECTED_LINES, u"%d 行" % len(L))
 chk(u"案例數", sum(1 for x in L if x.startswith(u"#### 案例")) == 129, u"129 案")
 chk(u"章數", sum(1 for x in L if re.match(u"^# 第[一二三四五六七八九十]+章", x)) == 21, u"21 章")
 apx = hlpara.apx_of(L)
-chk(u"附錄起", apx + 1 == 6234, u"L%d" % (apx + 1))
+chk(u"附錄起", apx + 1 == HS.EXPECTED_APX, u"L%d" % (apx + 1))
 cen = hlpara.census(L, apx)
 ov = [(c, n) for c, n in cen if c > 320 and u"十一條如次" not in L[n - 1]]
-chk(u"印面段落", len(cen) == 2644, u"%d 段" % len(cen))
+chk(u"印面段落", len(cen) == HS.EXPECTED_PARAS, u"%d 段" % len(cen))
 chk(u"逾320者0", not ov, u"%s" % ov[:3])
 chk(u"CRLF 自證", T.count(chr(13)) == T.count(chr(10)) == len(L) - 1,
     u"CR %d・LF %d" % (T.count(chr(13)), T.count(chr(10))))
@@ -102,29 +114,29 @@ sha = hashlib.sha256(raw).hexdigest()[:12]
 print(u"  今量指紋｜%d B・sha %s（只印不硬綁，避免下輪書身後假紅）" % (len(raw), sha))
 
 print(u"\n== 乙・八事落地 ==")
-chk(u"①須提那本樁歸真", q1158 in line(1158)
-    and u"世尊爾時以此因緣集比丘僧" not in line(1158)
-    and u"爾時世尊無數方便呵責已，告諸比丘：『須提那癡人" in line(1158),
+chk(u"①須提那本樁歸真", q1158 in line(POS[u"須"])
+    and u"世尊爾時以此因緣集比丘僧" not in line(POS[u"須"])
+    and u"爾時世尊無數方便呵責已，告諸比丘：『須提那癡人" in line(POS[u"須"]),
     u"假通式開頭除・本樁前句回切")
-chk(u"②斷僧物巨缺口除", q2239 in line(2239)
-    and u"此癡人多種有漏處" not in line(2239),
+chk(u"②斷僧物巨缺口除", q2239 in line(POS[u"斷"])
+    and u"此癡人多種有漏處" not in line(POS[u"斷"]),
     u"87771 字假相連除・只留本條戒文")
-chk(u"③革屣漏聽與跨樁除", q3827 in line(3827)
-    and u"是我所遮" not in line(3827)
+chk(u"③革屣漏聽與跨樁除", q3827 in line(POS[u"屣"])
+    and u"是我所遮" not in line(POS[u"屣"])
     and u"僧伽藍內，著一重革屣" not in T,
     u"『聽著』回切・另一樁禁革屣語除")
-chk(u"④瞻病兩引拆冠", q3919a in line(3919) and q3919b in line(3919)
-    and u"（雜犍度）" in line(3919) and u"（受戒犍度）" in line(3919)
+chk(u"④瞻病兩引拆冠", q3919a in line(POS[u"瞻"]) and q3919b in line(POS[u"瞻"])
+    and u"（雜犍度）" in line(POS[u"瞻"]) and u"（受戒犍度）" in line(POS[u"瞻"])
     and u"瞻病者厭患，與非所應食令斷命" not in T,
     u"跨卷兩引各冠其題・厭患樁回真")
-chk(u"④b 厭患敘事歸真", u"暗中即與非藥令命過" in line(3922)
+chk(u"④b 厭患敘事歸真", u"暗中即與非藥令命過" in line(POS[u"敘"])
     and u"暗中給予病僧不宜食用的有害飲食" not in T,
     u"敘事不再混入貪利樁之非所應食")
-chk(u"⑤便廁兩引拆冠", q4042a in line(4042) and q4042b in line(4042)
-    and q4042c in line(4042) and u"（便廁法）" in line(4042)
-    and u"（客僧／舊比丘法）" in line(4042),
+chk(u"⑤便廁兩引拆冠", q4042a in line(POS[u"廁"]) and q4042b in line(POS[u"廁"])
+    and q4042c in line(POS[u"廁"]) and u"（便廁法）" in line(POS[u"廁"])
+    and u"（客僧／舊比丘法）" in line(POS[u"廁"]),
     u"原檔倒序拆開・末句補足")
-chk(u"⑦瞻病混拼全檔除", CS.Q(u"瞻病者厭患，即與非藥令命過") in line(1463)
+chk(u"⑦瞻病混拼全檔除", CS.Q(u"瞻病者厭患，即與非藥令命過") in line(POS[u"外"])
     and u"瞻病者厭患，與非所應食令斷命" not in T,
     u"L1463 外層評語同型混拼歸真・舊形全檔 0")
 
@@ -148,24 +160,25 @@ meta_n = int(meta.group(1)) if meta else -1
 claimed = counts[u"full"] + counts[u"ellipsis"] + counts[u"miss"]
 
 TERMS = {
-    (u"707", u"開、遮、持、犯"), (u"762", u"制戒因緣（Nidāna）"),
-    (u"848", u"遮止、阻攔、預防"), (u"893", u"飲酒戒"),
-    (u"1034", u"極惡、斷頭、不可悔"), (u"1060", u"動態雷達"),
-    (u"1151", u"結戒十句義"), (u"1256", u"終極無崩潰系統"),
-    (u"5901", u"成癮性演算法"), (u"5942", u"自我耗損理論（Ego Depletion）"),
-    (u"5993", u"靈性逃避（Spiritual Bypassing）"), (u"6054", u"系統工程問題"),
-    (u"6115", u"透明度原則（Transparency）"),
+    u"開、遮、持、犯", u"制戒因緣（Nidāna）", u"遮止、阻攔、預防", u"飲酒戒",
+    u"極惡、斷頭、不可悔", u"動態雷達", u"結戒十句義", u"終極無崩潰系統",
+    u"成癮性演算法", u"自我耗損理論（Ego Depletion）", u"靈性逃避（Spiritual Bypassing）",
+    u"系統工程問題", u"透明度原則（Transparency）",
 }
 GLYPH = {
     u"若比丘尼，度他與童男男子相敬愛、愁憂瞋恚女人受具足戒，波逸提。",
     u"若比丘尼，知女人與童男男子相敬愛、愁憂瞋恚女人，度令出家受具足戒者，波逸提。",
 }
-misses = {(r[u"行"], r[u"淨文"]) for r in rows if r[u"狀態"] == u"miss"}
-unexpected = {x for x in misses if x not in TERMS and x[1] not in GLYPH}
-glyph_seen = {q for _l, q in misses if q in GLYPH}
-partial_lines = {r[u"行"] for r in rows if r[u"狀態"] == u"partial"}
+misses = {r[u"淨文"] for r in rows if r[u"狀態"] == u"miss"}
+unexpected = {q for q in misses if q not in TERMS and q not in GLYPH}
+glyph_seen = {q for q in misses if q in GLYPH}
+partial_rows = [r for r in rows if r[u"狀態"] == u"partial"]
+PARTIAL_KEYS = [u"那隻公羊就是沓婆摩羅子", u"闡陀為僧所舉", u"我等在宮中不得男子時",
+                u"若用**毳**", u"汝**取**衣鉢"]
+partial_ok = all(any(k in r[u"淨文"] for r in partial_rows) for k in PARTIAL_KEYS)
 maxgap = max([len(r[u"缺口"]) for r in rows if r[u"狀態"] == u"ellipsis"] or [0])
 sentence_gap = []
+sentence_texts = []
 glyph_false = []
 for r in rows:
     if r[u"狀態"] == u"full":
@@ -173,24 +186,26 @@ for r in rows:
         rr = sum(r[u"原檔跨度"].count(c) for c in u"。！？")
         if rr > rq:
             sentence_gap.append(r[u"行"])
+            sentence_texts.append(r[u"淨文"])
         if u"[" in r[u"原檔跨度"] and u"[" not in r[u"淨文"]:
             glyph_false.append(r[u"行"])
 
-global_ok = (p.returncode == 0 and summary == (704, 671, 18, 15)
-             and counts == {u"full": 671, u"ellipsis": 18, u"miss": 15,
+SENT_KEYS = [u"有四種淨地", u"教授者八不可違法", u"若佛先所不制"]
+sentence_ok = len(sentence_texts) == 3 and all(any(k in x for x in sentence_texts) for k in SENT_KEYS)
+global_ok = (p.returncode == 0 and summary == (724, 691, 18, 15)
+             and counts == {u"full": 691, u"ellipsis": 18, u"miss": 15,
                             u"partial": 5, u"outer": 400}
              and meta_n == 7 and not unexpected and glyph_seen == GLYPH
              and len(misses) == len(TERMS) + len(GLYPH)
-             and partial_lines == {u"1675", u"4236", u"4778", u"4811", u"4947"}
-             and maxgap <= 1000 and sentence_gap == [u"3859", u"4110", u"5395"]
-             and not glyph_false and u"佛答：**「聽。」**" in line(3140))
+             and partial_ok and maxgap <= 1000 and sentence_ok
+             and not glyph_false and u"佛答：**「聽。」**" in line(POS[u"聽"]))
 chk(u"全書逐字普查", global_ok,
     u"%d 枚＝%d＋%d＋%d｜部分 %d・外層 %d・非例 %d｜意外 miss %s｜巨缺口 %d"
     % (claimed, counts[u"full"], counts[u"ellipsis"], counts[u"miss"],
        counts[u"partial"], counts[u"outer"], meta_n, sorted(unexpected), maxgap))
 print(u"  豁免點名｜術語 %d・組字 %d｜組字依 L6242 與 _tk 全句同口徑"
       % (len(TERMS), len(GLYPH)))
-chk(u"跨句疑點僅三且已目驗", sentence_gap == [u"3859", u"4110", u"5395"],
+chk(u"跨句疑點僅三且已目驗", sentence_ok,
     u"%s（純標點之異）" % sentence_gap)
 for f in (tsv,):
     if os.path.exists(f):
@@ -202,9 +217,9 @@ if CHILD:
     print(u"  （子進程：跳過負測，防遞歸）")
 else:
     NEG = [
-        (u"全書逐字普查", 2452, line(2452), u"  2. **「必不是一句真話之詞」**"),
-        (u"④瞻病兩引拆冠", 3919, u"（雜犍度）……", u"……"),
-        (u"全書逐字普查", 3140, u"佛答：**「聽。」**", u"佛答：**「聽。**」"),
+        (u"全書逐字普查", row(u"皆以同一句開場"), u"**「多種有漏處，最初犯戒。」**", u"**「必不是一句真話之詞」**"),
+        (u"④瞻病兩引拆冠", POS[u"瞻"], u"（雜犍度）……", u"……"),
+        (u"全書逐字普查", POS[u"聽"], u"佛答：**「聽。」**", u"佛答：**「聽。**」"),
     ]
     results = []
     for tag, n, old, new in NEG:

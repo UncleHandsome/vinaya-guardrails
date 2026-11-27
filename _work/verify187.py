@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """第 187 輪・附錄歷條總表落地覆核（量產物，非量刀）。
 
-管轄：L6234–6706 總表戒文 366 枚＋L6404–6407 四提舍尼初制收束。
+管轄：附錄歷條總表 366 枚＋四提舍尼初制收束（錨自現行文取）。
 全表尺：357 full＋9 glyph＋0 ellipsis＋0 miss；356 有號＋10 未繫號＝366。
 負測：三植各一子進程，一點名零旁及；HULAN_SRC 指副本，HL187_NEG_CHILD 防遞歸。
 用法：python -X utf8 _work/verify187.py
@@ -32,12 +32,16 @@ T = HP.text()
 L = T.split(NL)
 OK, BAD = [], []
 ANCHORS = {
-    6404: u"若比丘，入村中自受比丘尼食食者",
-    6405: u"若比丘至白衣家內食",
-    6406: u"若比丘知是學家",
-    6407: u"若比丘在阿蘭若",
+    u"一": u"若比丘，入村中自受比丘尼食食者",
+    u"二": u"若比丘至白衣家內食",
+    u"三": u"若比丘知是學家",
+    u"四": u"若比丘在阿蘭若",
 }
-GLYPH_LINES = {u"6302", u"6513", u"6514", u"6527", u"6528", u"6546", u"6559", u"6590", u"6631"}
+GLYPH_KEYS = [u"若比丘先與比丘衣，後瞋恚", u"若比丘尼瞋恚不喜，以無根",
+              u"若比丘尼瞋恚不喜，於異分事中取片", u"若比丘尼趣以一小事瞋恚",
+              u"若比丘尼，憙鬪諍不善憶持諍事", u"若比丘尼，與比丘尼衣已",
+              u"若比丘尼，與比丘尼貿易衣", u"若比丘尼安居初聽餘比丘尼",
+              u"若比丘尼，度他與童男男子相敬愛"]
 
 
 def chk(tag, cond, detail=u""):
@@ -47,6 +51,13 @@ def chk(tag, cond, detail=u""):
 
 def line(n):
     return L[n - 1]
+
+
+def row(sub):
+    return next(i + 1 for i, x in enumerate(L) if sub in x)
+
+
+POS = {k: row(v) for k, v in ANCHORS.items()}
 
 
 def initial(anchor):
@@ -86,29 +97,31 @@ chk(u"行數", len(L) == HS.EXPECTED_LINES, u"%d 行" % len(L))
 chk(u"案例數", sum(1 for x in L if x.startswith(u"#### 案例")) == 129, u"129 案")
 chk(u"章數", sum(1 for x in L if re.match(u"^# 第[一二三四五六七八九十]+章", x)) == 21, u"21 章")
 apx = hlpara.apx_of(L)
-chk(u"附錄起", apx + 1 == 6234, u"L%d" % (apx + 1))
+chk(u"附錄起", apx + 1 == HS.EXPECTED_APX, u"L%d" % (apx + 1))
 cen = hlpara.census(L, apx)
 ov = [(c, n) for c, n in cen if c > 320 and u"十一條如次" not in L[n - 1]]
-chk(u"印面段落", len(cen) == 2644 and not ov, u"%d 段・逾320 %s" % (len(cen), ov))
+chk(u"印面段落", len(cen) == HS.EXPECTED_PARAS and not ov, u"%d 段・逾320 %s" % (len(cen), ov))
 chk(u"CRLF 自證", T.count(chr(13)) == T.count(chr(10)) == len(L) - 1,
     u"CR %d・LF %d" % (T.count(chr(13)), T.count(chr(10))))
 raw = io.open(HP.SRC, "rb").read()
 print(u"  今量指紋｜%d B・sha %s（只印不硬綁）" % (len(raw), hashlib.sha256(raw).hexdigest()[:12]))
 print(u"\n== 乙・四提舍尼只留初制 ==")
-for n, anchor in ANCHORS.items():
+for k, anchor in ANCHORS.items():
     f, q = initial(anchor)
-    s = line(n)
+    s = line(POS[k])
     ok = q in s and all(x not in s for x in (u"如是世尊與", u"比丘義如上", u"咽咽波羅提提舍尼"))
-    chk(u"L%d 初制" % n, ok, u"%s｜%d 字" % (f, len(q)))
-chk(u"表約仍在", u"欲說戒者當如是說" in line(6242) and u"初制原句" in line(6242),
-    u"L6242")
+    chk(u"L%d 初制" % POS[k], ok, u"%s｜%d 字" % (f, len(q)))
+chk(u"表約仍在", any(u"欲說戒者當如是說" in x and u"初制原句" in x for x in L),
+    u"附錄導言")
 
 print(u"\n== 丙・全表戒文普查 ==")
 rc, out, rows = run_probe()
 counts = {k: sum(1 for r in rows if r[u"狀態"] == k) for k in (u"full", u"ellipsis", u"glyph", u"miss")}
 numbered = sum(1 for r in rows if r[u"號"] != u"未繫號")
 unnumbered = sum(1 for r in rows if r[u"號"] == u"未繫號")
-glyph_lines = {r[u"行"] for r in rows if r[u"狀態"] == u"glyph"}
+glyph_rows = [r for r in rows if r[u"狀態"] == u"glyph"]
+glyph_lines = {r[u"行"] for r in glyph_rows}
+glyph_ok = len(glyph_rows) == 9 and all(any(k in r[u"淨文"] for r in glyph_rows) for k in GLYPH_KEYS)
 narrative = [r[u"行"] for r in rows if any(x in r[u"淨文"] for x in
              (u"如是世尊與", u"比丘義如上", u"咽咽波羅提提舍尼"))]
 m = re.search(u"總表戒文引文 (\\d+) 枚＝full (\\d+)＋ellipsis (\\d+)＋glyph (\\d+)＋miss (\\d+)", out)
@@ -118,7 +131,7 @@ unq = tuple(int(x) for x in mu.groups()) if mu else (-1, -1)
 global_ok = (rc == 0 and summary == (366, 357, 0, 9, 0)
              and counts == {u"full": 357, u"ellipsis": 0, u"glyph": 9, u"miss": 0}
              and numbered == 356 and unnumbered == 10 and unq == (37, 5)
-             and glyph_lines == GLYPH_LINES)
+             and glyph_ok)
 chk(u"全表戒文普查", global_ok,
     u"%d 枚＝%d＋%d＋%d＋%d｜有號 %d・未繫號 %d｜名稱 %d・說明 %d｜敘事混入 %s"
     % (len(rows), counts[u"full"], counts[u"ellipsis"], counts[u"glyph"], counts[u"miss"],
@@ -132,18 +145,21 @@ if CHILD:
     print(u"  （子進程：跳過負測，防遞歸）")
 else:
     # ① 假引文；② 把故事接回初制（仍為真連續段，故只咬初制尺）；③ 組字改字。
-    l6250 = line(6250)
+    n6250 = row(u"｜書中：第五章案例一")
+    n6404 = POS[u"一"]
+    n6302 = row(u"25. 「若比丘先與比丘衣")
+    l6250 = line(n6250)
     op = l6250.find(u"「")
     cl = l6250.rfind(u"」", op, l6250.find(u"｜書中："))
-    fake6250 = l6250[:op + 1] + u"必不是一句真話之詞" + l6250[cl:]
-    q6404 = initial(ANCHORS[6404])[1]
-    op4 = line(6404).find(u"「")
-    cl4 = line(6404).rfind(u"」", op4, line(6404).find(u"｜書中："))
-    story6404 = line(6404)[:cl4] + u"如是世尊與比丘結戒。" + line(6404)[cl4:]
+    fake6250 = l6250[:op + 1] + u"必不是一句真話之詞。" + l6250[cl:]
+    q6404 = initial(ANCHORS[u"一"])[1]
+    op4 = line(n6404).find(u"「")
+    cl4 = line(n6404).rfind(u"」", op4, line(n6404).find(u"｜書中："))
+    story6404 = line(n6404)[:cl4] + u"如是世尊與比丘結戒。" + line(n6404)[cl4:]
     NEG = [
-        (u"全表戒文普查", 6250, l6250, fake6250),
-        (u"L6404 初制", 6404, line(6404), story6404),
-        (u"全表戒文普查", 6302, u"25. 「若比丘先與比丘衣，後瞋恚", u"25. 「若比丘先與比丘衣，後嗔恚"),
+        (u"全表戒文普查", n6250, l6250, fake6250),
+        (u"L%d 初制" % n6404, n6404, line(n6404), story6404),
+        (u"全表戒文普查", n6302, u"25. 「若比丘先與比丘衣，後瞋恚", u"25. 「若比丘先與比丘衣，後嗔恚"),
     ]
     results = []
     for tag, n, old, new in NEG:

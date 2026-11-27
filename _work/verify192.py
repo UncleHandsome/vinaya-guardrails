@@ -335,7 +335,7 @@ def matrix_rows(lines):
 print(u"== 甲・全書源表 ==")
 tables = table_blocks(L)
 tissues = table_issues(L)
-chk(u"形制", len(L) == HS.EXPECTED_LINES and len(tables) == 20 and sum(len(x[2]) for x in tables) == 207,
+chk(u"形制", len(L) == HS.EXPECTED_LINES and len(tables) == 20 and sum(len(x[2]) for x in tables) == 217,
     u"%d 行・%d 表・%d 資料列" % (len(L), len(tables), sum(len(x[2]) for x in tables)))
 chk(u"結構與算術零病", not tissues, u"%s" % tissues[:8])
 chk(u"正當同源重列", sum(1 for s in L if u"《四分律》卷第五十四·五百集法毘尼" in s and not s.startswith(u"|")) == 2,
@@ -360,8 +360,9 @@ ln, cells = rows[0]
 bad[ln] = bad[ln] + u" | 多"
 chk(u"多一欄紅", any(x[1] == u"欄數不齊" for x in table_issues(bad)), u"首表資料列加一欄")
 bad = list(L)
-bad[5757] = bad[5757].replace(u"**227**", u"**228**")
-chk(u"合計錯紅", any(x[0] == 5758 and x[1] == u"合計不符" for x in table_issues(bad)), u"227→228")
+i = next(i for i, x in enumerate(bad) if u"| **合計** | **227**" in x)
+bad[i] = bad[i].replace(u"**227**", u"**228**")
+chk(u"合計錯紅", any(x[0] == i + 1 and x[1] == u"合計不符" for x in table_issues(bad)), u"L%d 227→228" % (i + 1))
 bad = list(L)
 start, header, rows = table_blocks(bad)[0]
 ln, cells = rows[0]
@@ -371,10 +372,12 @@ syn = [u"| 甲 | 乙 |", u"| --- | --- |", u"| A\\|B | C |"]
 chk(u"逸管放行", not table_issues(syn), u"A\\|B 不拆欄")
 
 bad = list(L)
-bad[84] = bad[84].replace(u"T22n1421", u"TMP1").replace(u"T22n1425", u"T22n1421").replace(u"TMP1", u"T22n1425")
+i = next(i for i, x in enumerate(bad) if u"T22n1421" in x and u"T22n1425" in x)
+bad[i] = bad[i].replace(u"T22n1421", u"TMP1").replace(u"T22n1425", u"T22n1421").replace(u"TMP1", u"T22n1425")
 chk(u"T 號互換紅", any(x[1] in (u"冊名不符", u"一號多名") for x in sigla_issues(bad)[1]), u"1421／1425 互換")
 bad = list(L)
-bad[84] = bad[84].replace(u"三十卷", u"三十一卷")
+i = next(i for i, x in enumerate(bad) if u"T22n1421" in x and u"三十卷" in x)
+bad[i] = bad[i].replace(u"三十卷", u"三十一卷")
 chk(u"總卷錯紅", any(x[1] == u"總卷數不符" for x in sigla_issues(bad)[1]), u"五分 30→31")
 bad = list(L) + [u"《幽靈經》（T99n9999，一卷）"]
 chk(u"幽靈 T 號紅", any(x[1] == u"未知冊號" for x in sigla_issues(bad)[1]), u"T99n9999")

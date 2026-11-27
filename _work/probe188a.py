@@ -37,12 +37,15 @@ NAME_RE = re.compile(u"|".join(CANONS))
 QUOTE_RE = re.compile(r"「([^」]*)」|『([^』]*)』")
 ELL_RE = re.compile(r"(?:…+|\.{2,})")
 EXEMPT = {
-    (1397, u"波羅夷羯磨"), (1397, u"波羅夷戒"), (1397, u"不復成比丘"),
-    (1464, u"人"), (1464, u"似人"), (1498, u"最上大賊"), (1498, u"最大賊"),
-    (1711, u"調達"), (2540, u"數數食"), (2963, u"迴與餘人"),
-    (3770, u"得施"), (3924, u"重罪"), (4927, u"生草"), (4927, u"看牆外"),
-    (5538, u"跋闍子"), (5538, u"跋耆"), (5538, u"行十事"), (5538, u"十非法"),
-    (5561, u"此形在此律 0 見"),
+    (u"波羅夷羯磨", u"波羅夷羯磨"), (u"波羅夷羯磨", u"波羅夷戒"),
+    (u"波羅夷羯磨", u"不復成比丘"), (u"似人與人", u"人"), (u"似人與人", u"似人"),
+    (u"五賊之最", u"最上大賊"), (u"五賊之最", u"最大賊"), (u"反教調象", u"調達"),
+    (u"忽起長者", u"數數食"), (u"單提補遺二條", u"迴與餘人"),
+    (u"九種得施", u"得施"), (u"孝養父母", u"重罪"),
+    (u"廁坑一肘", u"生草"), (u"廁坑一肘", u"看牆外"),
+    (u"七百集法", u"跋闍子"), (u"七百集法", u"跋耆"),
+    (u"七百集法", u"行十事"), (u"七百集法", u"十非法"),
+    (u"隨方毘尼", u"此形在此律 0 見"),
 }
 
 
@@ -139,7 +142,7 @@ for kind, mark in ((u"mirror", u"【化地部鏡像"), (u"prism", u"【五部多
                 prev = [m for m in names if m.end() <= a]
                 canon = prev[-1].group(0) if prev else u"未路由"
             line_no = ln + txt.count(u"\n", 0, a)
-            if (line_no, q) in EXEMPT:
+            if (title_of(txt), q) in EXEMPT:
                 st, f, ctx, gaps = u"exempt", u"—", u"", []
             elif canon == u"未路由":
                 st, f, ctx, gaps = u"unrouted", u"—", u"", []
@@ -189,7 +192,7 @@ for r in rows:
 
 # 落地自證：鏡像真形、稜鏡兩部路由真形、塊數。
 assert len(blocks(u"【化地部鏡像")) == 23 and len(blocks(u"【五部多棱鏡")) == 4
-assert any(r[0] == 1464 and r[3] == u"五分" and r[5] == u"full" for r in rows)
-assert any(r[0] == 1436 and r[3] == u"五分" and r[6] == u"五錢已上便與死罪" and r[5] == u"full" for r in rows)
-assert any(r[0] == 1436 and r[3] == u"十誦" and r[6] == u"盜至五錢若五錢直便與大罪" and r[5] == u"full" for r in rows)
-print(u"\n落地自證｜23 鏡・4 面・L1464 五分・L1436 五分／十誦路由真形")
+assert any(r[2] == u"似人與人" and r[3] == u"五分" and r[5] == u"exempt" for r in rows)
+assert any(r[2] == u"五錢" and r[3] == u"五分" and r[6] == u"五錢已上便與死罪" and r[5] == u"full" for r in rows)
+assert any(r[2] == u"五錢" and r[3] == u"十誦" and r[6] == u"盜至五錢若五錢直便與大罪" and r[5] == u"full" for r in rows)
+print(u"\n落地自證｜23 鏡・4 面・似人與人・五賊之最五分／十誦路由真形")
