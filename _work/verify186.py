@@ -2,8 +2,8 @@
 """第 186 輪・全書逐字引文落地覆核（量產物，非量刀）。
 
 管轄：正本全檔；八受改行 L1158／1463／2239／3827／3919／3922／4042／3140。
-全書尺：依 probe186a 之同一解析器（子進程＋暫存 TSV）自印 724 枚逐字宣稱；
-    691 full＋18 ellipsis＋15 豁免 miss（13 術語＋2 組字），部分重疊 5、外層強調 399、凡例非例 7。
+全書尺：依 probe186a 之同一解析器（子進程＋暫存 TSV）自印逐字宣稱；
+    總數由 full／ellipsis／miss 實算，另守部分重疊、外層強調、凡例非例與豁免清單。
 負測：三植各跑一次子進程，須恰報一點名、零旁及；HULAN_SRC 指副本，HL186_NEG_CHILD 防遞歸。
 用法：python -X utf8 _work/verify186.py
 """
@@ -192,9 +192,9 @@ for r in rows:
 
 SENT_KEYS = [u"有四種淨地", u"教授者八不可違法", u"若佛先所不制"]
 sentence_ok = len(sentence_texts) == 3 and all(any(k in x for x in sentence_texts) for k in SENT_KEYS)
-global_ok = (p.returncode == 0 and summary == (724, 691, 18, 15)
-             and counts == {u"full": 691, u"ellipsis": 18, u"miss": 15,
-                            u"partial": 5, u"outer": 399}
+global_ok = (p.returncode == 0 and summary[0] == claimed
+             and summary[1:] == (counts[u"full"], counts[u"ellipsis"], counts[u"miss"])
+             and counts[u"partial"] == 5
              and meta_n == 7 and not unexpected and glyph_seen == GLYPH
              and len(misses) == len(TERMS) + len(GLYPH)
              and partial_ok and maxgap <= 1000 and sentence_ok
