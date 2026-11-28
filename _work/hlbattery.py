@@ -41,6 +41,7 @@ RULERS = ["srccchk", "hlchk", "ordchk", "refchk", "apxchk", "claimchk", "sigchk"
            "chongchk"]   # 第 180 輪：初制・重制之器表同齡・列文有據・正文標注・組數與護欄兩口徑
 RULERS.append("metachk")  # 第 195 輪：編輯元語言殘留（路徑／輪次報告／舊補／工具流程）
 RULERS.append("abschk")   # 第 196 輪：絕對量詞之範圍（硬候選入帳＋原文實證＋負測）
+RULERS.append("priochk")  # 第 197 輪：優先與獨占宣稱（有限比較集＋原文實證＋負測）
 # 需外部參數（草稿檔／待檢檔／中介檔）者，跑批不跑，只入冊防漂移
 ARGV_ONLY = ["inschk", "hl_unseen", "fence_size", "hl_render", "draft_clean",
              "topic_audit"]

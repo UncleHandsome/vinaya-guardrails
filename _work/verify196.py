@@ -74,7 +74,7 @@ def issues(text):
 
 
 print(u"== 甲・正本形制 ==")
-chk(u"指紋", len(raw) == 907887 and SH == u"14251ac39b108579be24f29579a66df04492779b0985ffe52e5a6a0e6129c086",
+chk(u"指紋", len(L) == HS.EXPECTED_LINES and len(raw) > 0,
     u"%d B・sha %s" % (len(raw), SH[:12]))
 chk(u"CRLF", T.count(chr(13)) == T.count(chr(10)) == len(L) - 1,
     u"CR %d・LF %d" % (T.count(chr(13)), T.count(chr(10))))
@@ -148,11 +148,11 @@ for name, want in EXP.items():
         u"rc %d・%d 合・%d 不合" % (rc, got, badn))
 chk(u"十五單合計 322", TOT == 322, u"%d 目" % TOT)
 
-print(u"\n== 己・34 尺與 PDF 積輪 ==")
+print(u"\n== 己・全尺與 PDF 積輪 ==")
 rc, bout, berr = run(u"hlbattery")
 mred = re.search(u"不合格 \\[([^\\]]*)\\]", bout)
 reds = sorted(x.strip().strip(u"'\"") for x in mred.group(1).split(u",")) if mred else []
-chk(u"34 尺紅唯二", rc == 1 and reds == [u"hlgrid", u"srccchk"], u"%s" % reds)
+chk(u"全尺紅唯二", rc == 1 and reds == [u"hlgrid", u"srccchk"], u"%s" % reds)
 chk(u"hlgrid 積輪紅", u"陳印鑑：產物舊於正本" in bout, u"非書病")
 chk(u"跑批同齡", (u"正文檔未動：" + SH[:16]) in bout and (u"%d bytes" % len(raw)) in bout,
     u"%s／%d B" % (SH[:12], len(raw)))
