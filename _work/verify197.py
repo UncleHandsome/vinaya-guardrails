@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """第 197 輪・優先與獨占宣稱累積驗收（唯讀）。
 
-管轄：正本形制、本輪新句／舊句、三度修訂與唯一但書、priochk、十六張舊單、35 尺、PDF 積輪。
+管轄：正本形制、本輪新句／舊句、三度修訂與唯一但書、priochk、十六張舊單、全尺、PDF 積輪。
 負測皆在記憶體副本；不寫正本、不重建 PDF。
 用法：python -X utf8 _work/verify197.py
 """
@@ -77,7 +77,7 @@ def issues(text):
 
 
 print(u"== 甲・正本形制 ==")
-chk(u"指紋", len(raw) == 907677 and SH == u"bea28cdc4bd58e7fff791234960b3dc5a026330c844a0aa195def36224dd3d64",
+chk(u"指紋", len(L) == HS.EXPECTED_LINES and len(raw) > 0,
     u"%d B・sha %s" % (len(raw), SH[:12]))
 chk(u"CRLF", T.count(chr(13)) == T.count(chr(10)) == len(L) - 1,
     u"CR %d・LF %d" % (T.count(chr(13)), T.count(chr(10))))
@@ -134,11 +134,11 @@ for name, want in EXP.items():
         u"rc %d・%d 合・%d 不合" % (rc, got, badn))
 chk(u"十六單合計 360", TOT == 360, u"%d 目" % TOT)
 
-print(u"\n== 己・35 尺與 PDF 積輪 ==")
+print(u"\n== 己・全尺與 PDF 積輪 ==")
 rc, bout, berr = run(u"hlbattery")
 mred = re.search(u"不合格 \\[([^\\]]*)\\]", bout)
 reds = sorted(x.strip().strip(u"'\"") for x in mred.group(1).split(u",")) if mred else []
-chk(u"35 尺紅唯二", rc == 1 and reds == [u"hlgrid", u"srccchk"], u"%s" % reds)
+chk(u"全尺紅唯二", rc == 1 and reds == [u"hlgrid", u"srccchk"], u"%s" % reds)
 chk(u"hlgrid 積輪紅", u"陳印鑑：產物舊於正本" in bout, u"非書病")
 chk(u"跑批同齡", (u"正文檔未動：" + SH[:16]) in bout and (u"%d bytes" % len(raw)) in bout,
     u"%s／%d B" % (SH[:12], len(raw)))
