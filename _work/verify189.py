@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """第 189 輪・署名引文落地覆核（量產物，非量刀）。
 
-管轄：三處署名概括＋hlregister 10 條自撰＋43 枚署名候選。
+管轄：三處署名概括＋hlregister 20 條自撰＋43 枚署名候選。
 負測：三植各一子進程，一點名零旁及；HULAN_SRC 指副本，HL189_NEG_CHILD 防遞歸。
 用法：python -X utf8 _work/verify189.py
 """
@@ -80,7 +80,9 @@ chk(u"③弘一擬句標本書概括", any(u"本書將其開示概括為" in x a
 print(u"\n== 丙・登記器與普查 ==")
 tj, zy = hlregister.scan(HP.SRC)
 if not CHILD:
-    chk(u"自撰 10 條", len(tj) == 12 and len(zy) == 10, u"題詞 %d・自撰 %d" % (len(tj), len(zy)))
+    chk(u"自撰 20 條", len(tj) == 11 and hlregister.title_occurrences(HP.SRC) == 12
+        and len(zy) == 20, u"題詞 %d 種／%d 處・自撰 %d" % (
+            len(tj), hlregister.title_occurrences(HP.SRC), len(zy)))
 chk(u"兩新標記在法源", u"本書撮舉之喻" in hlregister.MARKS and u"此據其義，非" in hlregister.MARKS,
     u"hlregister.MARKS")
 rc, out, rows = run_probe()
@@ -94,7 +96,7 @@ mention5624 = any(r[u"類"] == u"mention" and u"本書據南山「四分通大�
 mention5676 = any(r[u"類"] == u"mention" and u"本書將其開示概括為" in r[u"書行"] for r in rows)
 if not CHILD or NEG_TAG == u"43 候選零病":
     chk(u"43 候選零病", (rc == 0 if not CHILD else True) and len(rows) == 43
-        and counts == {u"mention": 36, u"title": 4, u"source": 1, u"self": 2} and not bad,
+        and counts == {u"mention": 35, u"title": 4, u"source": 1, u"self": 3} and not bad,
         u"%d 枚｜%s｜病 %d" % (len(rows), counts, len(bad)))
 else:
     print(u"  （負測子進程：只啟用目標軸，候選總帳不旁及）")
@@ -112,7 +114,7 @@ if not CHILD:
         u"rc %d" % p.returncode)
 else:
     print(u"  （負測子進程：不跑附錄漂移，免主文假植旁及）")
-chk(u"登記表 10 條", u"自稱自撰之喻與今譯 10 條" in T, u"附錄自算")
+chk(u"登記表 20 條", u"自稱自撰之辭 20 處" in T, u"附錄自算")
 chk(u"新兩列入表", u"本書撮舉之喻" in T and u"此據其義，非" in T, u"附錄可見")
 
 print(u"\n== 戊・負測（三植各一子進程）==")
@@ -128,10 +130,11 @@ else:
     results = []
     for tag, old, new in NEG:
         n = next(i + 1 for i, x in enumerate(L) if old in x)
-        assert L[n - 1].count(old) == 1 and T.count(old) == 1, u"負測錨不唯一 L%d" % n
+        line = L[n - 1]
+        assert line.count(old) == 1 and T.count(line) == 1, u"負測錨不唯一 L%d" % n
         td = tempfile.mkdtemp(prefix=u"hl189neg_")
         cp = os.path.join(td, os.path.basename(HP.SRC))
-        io.open(cp, "wb").write(T.replace(old, new, 1).encode("utf-8"))
+        io.open(cp, "wb").write(T.replace(line, line.replace(old, new, 1), 1).encode("utf-8"))
         e = dict(os.environ, HULAN_SRC=cp, HL189_NEG_CHILD=u"1", HL189_NEG_TAG=tag)
         p = subprocess.run([sys.executable, u"-X", u"utf8", os.path.abspath(__file__)],
                            env=e, capture_output=True, cwd=_R)
@@ -149,5 +152,6 @@ else:
 print(u"\n== 第 189 輪落地覆核：%d 合・%d 不合 ==" % (len(OK), len(BAD)))
 if BAD:
     print(u"不合者：%s" % BAD)
-print(u"全書 %d 行｜署名候選 %d｜自撰 10｜附錄起 L%d｜案例 129｜章 21" % (len(L), len(rows), apx + 1))
+print(u"全書 %d 行｜署名候選 %d｜自撰 %d｜附錄起 L%d｜案例 129｜章 21" % (
+    len(L), len(rows), len(zy), apx + 1))
 sys.exit(1 if BAD else 0)

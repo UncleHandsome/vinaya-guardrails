@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """第 187 輪・附錄歷條總表落地覆核（量產物，非量刀）。
 
-管轄：附錄歷條總表 366 枚＋四提舍尼初制收束（錨自現行文取）。
-全表尺：357 full＋9 glyph＋0 ellipsis＋0 miss；356 有號＋10 未繫號＝366。
+管轄：附錄歷條總表 408 枚＋四提舍尼初制收束（錨自現行文取）。
+全表尺：399 full＋9 glyph＋0 ellipsis＋0 miss；408 有號＋0 未繫號＝408。
 負測：三植各一子進程，一點名零旁及；HULAN_SRC 指副本，HL187_NEG_CHILD 防遞歸。
 用法：python -X utf8 _work/verify187.py
 """
@@ -128,17 +128,17 @@ m = re.search(u"總表戒文引文 (\\d+) 枚＝full (\\d+)＋ellipsis (\\d+)＋
 summary = tuple(int(x) for x in m.groups()) if m else (-1, -1, -1, -1, -1)
 mu = re.search(u"無引文名稱／範圍行 (\\d+)｜節外說明引文 (\\d+)", out)
 unq = tuple(int(x) for x in mu.groups()) if mu else (-1, -1)
-global_ok = (rc == 0 and summary == (366, 357, 0, 9, 0)
-             and counts == {u"full": 357, u"ellipsis": 0, u"glyph": 9, u"miss": 0}
-             and numbered == 356 and unnumbered == 10 and unq == (37, 5)
+global_ok = (rc == 0 and summary == (408, 399, 0, 9, 0)
+             and counts == {u"full": 399, u"ellipsis": 0, u"glyph": 9, u"miss": 0}
+             and numbered == 408 and unnumbered == 0 and unq == (23, 5)
              and glyph_ok)
 chk(u"全表戒文普查", global_ok,
     u"%d 枚＝%d＋%d＋%d＋%d｜有號 %d・未繫號 %d｜名稱 %d・說明 %d｜敘事混入 %s"
     % (len(rows), counts[u"full"], counts[u"ellipsis"], counts[u"glyph"], counts[u"miss"],
        numbered, unnumbered, unq[0], unq[1], narrative))
 print(u"  九格組字點名｜%s" % sorted(glyph_lines))
-chk(u"356＋10 分解", numbered == 356 and unnumbered == 10,
-    u"各節別宣 356＋甲百眾學未繫號 10")
+chk(u"408＋0 分解", numbered == 408 and unnumbered == 0,
+    u"各節別宣 408＋甲百眾學未繫號 0")
 
 print(u"\n== 丁・負測（三植各一子進程）==")
 if CHILD:

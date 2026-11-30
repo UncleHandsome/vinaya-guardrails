@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """附錄入書：把 _work/appendix_jieben.md 接於全書之末（尾聲之後）。
-   紙本目錄不列附錄之目次：目錄清單多一行，build38 之大綱定位器即以目錄頁誤中同名條。
+   目錄列附錄 H1 與四個專題 H2；定位器由印面字級辨識，不把目錄條當作正文標題。
    --refresh：先於記憶體削舊附錄（自「# 附錄」H1 至檔尾）再接新稿，一次寫檔——
               分兩步（先 --undo 再 --go）時若中途失手，書中便無附錄，故立此一鍵換版。
    斷言：非 refresh 時附錄標題原不存於書中（免重覆插入）、行數增量相符、CRLF 不變。
@@ -17,6 +17,12 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOOK = HP.SRC
 APX = os.path.join(ROOT, u"_work", u"appendix_jieben.md")
+APX_SUBS = [
+    u"  * **附·本書所稱現代著作之登記**",
+    u"  * **附·本書題記與自撰之登記**",
+    u"  * **附·廣律初制重制對照（本地語料自算）**",
+    u"  * **部派律典對勘專題　四分與五分之鏡**",
+]
 GO = u"--go" in sys.argv
 UNDO = u"--undo" in sys.argv
 REFRESH = u"--refresh" in sys.argv
@@ -51,6 +57,8 @@ if UNDO or REFRESH:
     # 換版（--refresh）只換附錄之文，不削其目錄條；唯全撤（--undo）方連條一併削去，
     # 否則目錄懸一虛指之條（大綱定位器另有字級門，不以目錄頁誤中，見 build_hulan.locate_headings）。
     drop = set(toc) if UNDO else set()
+    if UNDO:
+        drop.update(i for i, l in enumerate(L[:a]) if l in APX_SUBS)
     out = [l for i, l in enumerate(L[:a]) if i not in drop]
     while out and not out[-1].strip():
         out.pop()
@@ -78,9 +86,13 @@ while apx and not apx[-1].strip():
     apx.pop()
 n_rule = sum(1 for x in apx if re.match(u"\\d+(?:～\\d+)?\\.\\s", x))
 print(u"附錄歷號行 %d 行（自附錄行數實算，非手打；『1～69.』之合列行作一行計）" % n_rule)
+toc = [i for i, l in enumerate(L) if l.lstrip().startswith(u"* **附錄　全戒本歷條總表")]
+assert len(toc) <= 1, u"目錄之附錄項存 %d 處" % len(toc)
+L = [l for l in L if l not in APX_SUBS]
+if toc:
+    ti = next(i for i, l in enumerate(L) if l.lstrip().startswith(u"* **附錄　全戒本歷條總表"))
+    L[ti + 1:ti + 1] = APX_SUBS
 out = list(L)
-# 紙本目錄不列附錄：目錄清單一多一行，大綱定位器即以目錄頁誤中同名條（第一章副題落到 p4 之病）。
-# 附錄之書籤仍由書檔 H1 取得；如必欲列於目錄，須先修 build38 使定位器跳過目錄之頁。
 out += [u""] + apx                                      # 空行隔開，免 pandoc 把『# 附錄』吸入前段
 tail = u"\r\n" if raw.endswith(u"\r\n") else u""        # 檔尾之空行須一仍其舊（原檔以 CRLF 收）
 new = u"\r\n".join(out) + tail

@@ -30,7 +30,16 @@ T = HP.text()
 L = T.split(NL)
 OK = []
 BAD = []
-CHG = [2988, 3144, 3171, 3172, 3174, 3215]
+P1 = next(i + 1 for i, s in enumerate(L) if u"只需走到另一位清淨比丘面前" in s)
+P2 = next(i + 1 for i, s in enumerate(L) if u"為執杖不恭敬者說法" in s)
+P3 = next(i + 1 for i, s in enumerate(L) if u"受食溢鉢，似如飢餓之人貪多" in s)
+P4 = next(i + 1 for i, s in enumerate(L) if u"云何汝等大摶飯食" in s)
+_p4b = [i + 1 for i, s in enumerate(L) if u"口不容受" in s]
+P4B = _p4b[1] if len(_p4b) > 1 else _p4b[0]
+P4C = next(i + 1 for i, s in enumerate(L) if u"口不受" in s)
+P5 = next(i + 1 for i, s in enumerate(L) if u"嚼乾餅及燋飯" in s)
+P6 = next(i + 1 for i, s in enumerate(L) if u"汝象力！" in s)
+CHG = [P1, P2, P3, P4, P5, P6]
 
 
 def chk(tag, cond, detail=u""):
@@ -55,23 +64,23 @@ def prevwin(needle, before=340):
 
 print(u"== 甲・六事之歸真（逐事點名）==")
 chk(u"①悔過語歸真",
-    Q(u"大德！我犯可呵法，所不應為，我今向大德悔過") in line(2988)
+    Q(u"大德！我犯可呵法，所不應為，我今向大德悔過") in line(P1)
     and u"可呵責法" not in T and u"長老，我犯了" not in T
-    and u"發露悔過" not in line(2988),
+    and u"發露悔過" not in line(P1),
     u"律稱大德・罪稱可呵法・句式『我今向大德悔過』")
 chk(u"①b 偽形語料查無", slice_raw(u"發露悔過")[0] is None
     and slice_raw(u"我犯可呵責法")[0] is None,
     u"發露悔過・我犯可呵責法 於四分律俱 0 見（此即舊引文之假之真答案）")
 
 chk(u"②佛呵責歸真",
-    Q(u"為執杖不恭敬者說法") in line(3144)
-    and Q(u"與不恭敬反抄衣人說法") in line(3144)
-    and Q(u"汝所為非，非威儀、非沙門法、非淨行、非隨順行，所不應為", True) in line(3144)
-    and Q(u"呵責如上") in line(3144),
+    Q(u"為執杖不恭敬者說法") in line(P2)
+    and Q(u"與不恭敬反抄衣人說法") in line(P2)
+    and Q(u"汝所為非，非威儀、非沙門法、非淨行、非隨順行，所不應為", True) in line(P2)
+    and Q(u"呵責如上") in line(P2),
     u"因緣二實・呵責通式一實・『如上』之實況自記")
 chk(u"②b 偽形俱除",
     all(k not in T for k in (u"無上甘露", u"輕慢心", u"云何愚癡人", u"來為我說法", u"泥地"))
-    and u"高床" not in line(3144),
+    and u"高床" not in line(P2),
     u"五形全檔 0・高床仍在 L240/2731（第84條案題，非此緣）")
 chk(u"②c 偽形語料查無",
     all(slice_raw(k)[0] is None for k in (u"無上甘露", u"輕慢心", u"云何愚癡人", u"甘露法")),
@@ -85,37 +94,37 @@ f37, w37 = prevwin(u"如似猪狗、駱駝、牛驢、烏鳥")
 chk(u"③居士語拆緣",
     Q(u"此沙門釋子無有慚愧、受取無厭。外自稱言：『我知正法。』如是何有正法？"
       u"受食溢鉢，似如飢餓之人貪多", True).replace(
-          u"外自稱言：『我知正法。』如是何有正法？", u"……", 1) in line(3171)
-    and Q(u"沙門釋子不知慚愧、受取無厭，如似猪狗、駱駝、驢牛、烏鳥食", True) in line(3171)
-    and u"（溢鉢受食緣）" in line(3171)
+          u"外自稱言：『我知正法。』如是何有正法？", u"……", 1) in line(P3)
+    and Q(u"沙門釋子不知慚愧、受取無厭，如似猪狗、駱駝、驢牛、烏鳥食", True) in line(P3)
+    and u"（溢鉢受食緣）" in line(P3)
     and u"貪多。……如似猪狗" not in T,
     u"兩引各冠其緣・舊拼接形 0 見")
 chk(u"③b 字序仍舊（驢牛非病）",
-    u"驢牛" in line(3171) and u"牛驢" not in line(3171)
+    u"驢牛" in line(P3) and u"牛驢" not in line(P3)
     and u"大摶飯" in w36 and u"大張口" in w37,
     u"驢牛之首見緣前文有『大摶飯』（%s）・牛驢之首見緣前文有『大張口』（%s）"
     % (f36, f37))
 
 chk(u"④a 世尊呵責歸真",
-    Q(u"云何汝等大摶飯食", True) in line(3172)
-    and u"溢鉢捐棄" not in T and u"嚼飯作聲、" not in line(3172)
-    and u"或各有呵責，或但記" in line(3172),
+    Q(u"云何汝等大摶飯食", True) in line(P4)
+    and u"溢鉢捐棄" not in T and u"嚼飯作聲、" not in line(P4)
+    and u"或各有呵責，或但記" in line(P4),
     u"佛呵責唯取三十六緣之實辭・餘戒『或各有呵責，或但記如上』")
 chk(u"④a-2 嚼飯作聲乃比丘嫌責",
     Q(u"云何嚼飯作聲食") is not None
     and u"嫌責六群比丘言" in prevwin(u"云何嚼飯作聲食", 120)[1],
     u"其前文為『嫌責六群比丘言』，非世尊呵責（故舊拼接歸屬誤）")
 chk(u"④b 定義歸真",
-    Q(u"口不容受") in line(3172) and Q(u"口不容受") in line(3181)
-    and T.count(u"口不受") == 1 and u"口不受" in line(3167),
+    Q(u"口不容受") in line(P4) and Q(u"口不容受") in line(P4B)
+    and T.count(u"口不受") == 1 and u"口不受" in line(P4C),
     u"口不容受 2 見（L3172 定義・L3181 剖析）｜口不受 1 見（L3167 因緣語，如實）")
 
 f26, w26 = prevwin(u"或鉢小故食時棄飯，或還墮案上", 420)
 f38, w38 = prevwin(u"或時噎而索水", 420)
 f42, w42 = prevwin(u"嚼乾餅及燋飯", 420)
 chk(u"⑤開緣歸真",
-    Q(u"不犯者，或時有如是病，嚼乾餅及燋飯") in line(3174)
-    and Q(u"菴婆羅果、閻蔔果、蒲萄、胡桃、椑桃、梨、風梨") in line(3174)
+    Q(u"不犯者，或時有如是病，嚼乾餅及燋飯") in line(P5)
+    and Q(u"菴婆羅果、閻蔔果、蒲萄、胡桃、椑桃、梨、風梨") in line(P5)
     and all(k not in T for k in (u"若鉢小", u"還墮案上", u"噎而索水")),
     u"四十二戒之開緣歸位・三偽形全檔 0 見")
 chk(u"⑤b 開緣歸屬（真答案點名）",
@@ -123,15 +132,15 @@ chk(u"⑤b 開緣歸屬（真答案點名）",
     u"鉢小・墮案屬『用意受食』（%s）｜噎而索水屬『含飯語』（%s）｜嚼乾餅屬『嚼飯作聲』（%s）"
     % (f26, f38, f42))
 chk(u"⑤c 難字以省略號略去",
-    u"嚼乾餅及燋飯……無犯。" in line(3174)
+    u"嚼乾餅及燋飯……無犯。" in line(P5)
     and slice_raw(u"風梨，無犯")[0] is not None
-    and not [c for c in line(3174) if ord(c) > 0x20000],
+    and not [c for c in line(P5) if ord(c) > 0x20000],
     u"底本難字 U+27039 一段以『……』略去，另引常見果名；本行無 Ext-B 字")
 
 chk(u"⑥象力削語回補",
     Q(u"汝象力！無利不善得。汝得切問時，前後言語相違；設眾僧中問時亦復如是，"
-      u"在眾中故作妄語", True) in line(3215)
-    and u"設眾僧中問時亦復如是" in line(3215),
+      u"在眾中故作妄語", True) in line(P6)
+    and u"設眾僧中問時亦復如是" in line(P6),
     u"白文全句回補（＋12 字）・舊削語形 0 見")
 
 print(u"\n== 乙・形制與全域不變量 ==")
@@ -146,7 +155,7 @@ chk(u"引號俱闔", all(line(n).count(u"「") == line(n).count(u"」")
                      and line(n).count(u"（") == line(n).count(u"）") for n in CHG))
 chk(u"引號無疊", all(u"「「" not in line(n) and u"」」" not in line(n)
                      and u"『『" not in line(n) for n in CHG))
-chk(u"行尾雙空格", all(line(n).endswith(u"  ") for n in (3171, 3172)))
+chk(u"行尾雙空格", all(line(n).endswith(u"  ") for n in (P3, P4)))
 M = set(_simpmap.MAP) | set(_simpdict.MAP)
 import pairsimp
 W = (set(getattr(_simpmap, u"WATCH", ())) | set(getattr(_simpdict, u"WATCH", ()))

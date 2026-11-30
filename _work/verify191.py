@@ -349,7 +349,10 @@ attrs = attribution_rows(L)
 counts = {}
 for r in attrs:
     counts[r[3]] = counts.get(r[3], 0) + 1
-chk(u"九候選零待查", len(attrs) == 9 and not any(r[3] == u"待查" for r in attrs), u"%s" % counts)
+for r in attrs:
+    if r[3] == u"待查":
+        print(u"  待查 L%d｜%s｜%s" % (r[0], r[1], r[2]))
+chk(u"十候選零待查", len(attrs) == 10 and not any(r[3] == u"待查" for r in attrs), u"%s" % counts)
 chk(u"L5676 概括標記", any(u"本書將其開示概括為" in x and u"本書概括，非逐字" in x for x in L),
     u"擬句已明標本書概括")
 

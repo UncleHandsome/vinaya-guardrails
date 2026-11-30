@@ -31,8 +31,10 @@ SEP = chr(10)
 LCS = 6
 FILES = sorted(glob.glob(os.path.join(ROOT, u"原文", u"*.txt")))
 
-P_CHU = re.compile(u"欲說戒者當如是說：(若比[丘尼][^。『』「」]{4,120}。)")
-P_CHONG = re.compile(u"自今已去當如是[說結]戒：(若比[丘尼][^。『』「」]{4,120}。)")
+P_CHU = re.compile(u"欲說戒者當如是說：(若比[丘尼])")
+P_CHONG = re.compile(u"自今已去(?:應|當)?如是[說結]戒：(若比[丘尼])")
+PENALTIES = (u"波羅提提舍尼", u"尼薩耆波逸提", u"僧伽婆尸沙", u"波逸提",
+             u"不共住", u"不定法", u"是法名悔過法", u"是名悔過法")
 # 篇聚之標：『(N竟)三十捨墮法之二』『一百七十八單提法之七』『九十單提法之三』
 P_PIN = re.compile(u"[（(]?[一二三四五六七八九十百\\d]*竟?[）)]?"
                    u"(四波羅夷法|八波羅夷法|十三僧殘法|十七僧殘法|二不定法|三十捨墮法|"
@@ -116,6 +118,27 @@ SUPPLEMENT = [
 ]
 
 
+def formula_from(txt, pos):
+    """從戒文起點回切至罪級罰則之主句；句內引號不截斷，亦不吞下一條。"""
+    depth, hits = 0, []
+    for i in range(pos, min(len(txt), pos + 900)):
+        ch = txt[i]
+        if ch in u"『「":
+            depth += 1
+        elif ch in u"」』":
+            depth = max(0, depth - 1)
+        if depth == 0 and (txt.startswith(u"欲說戒者", i) or txt.startswith(u"自今已去", i)):
+            break
+        if depth == 0 and ch == u"。":
+            for term in PENALTIES:
+                k = txt.rfind(term, pos, i)
+                if k >= 0:
+                    hits.append((k, term))
+            if hits:
+                return txt[pos:i + 1]
+    raise ValueError(u"戒文罰則句查無：%s" % txt[pos:pos + 80])
+
+
 def formula_at(needle):
     """以唯一 needle 回原文完整戒句；不重打律文。"""
     for vn, txt in _vol_texts():
@@ -126,15 +149,7 @@ def formula_at(needle):
             pos = txt.rfind(u"若比丘", max(0, pos - 240), pos + 1)
             if pos < 0:
                 continue
-        depth = 0
-        for i in range(pos, min(len(txt), pos + 600)):
-            ch = txt[i]
-            if ch in u"『「":
-                depth += 1
-            elif ch in u"」』":
-                depth = max(0, depth - 1)
-            elif ch == u"。" and depth == 0:
-                return txt[pos:i + 1], vn, pinjue(txt, pos)
+        return formula_from(txt, pos), vn, pinjue(txt, pos)
     raise ValueError(u"補配 needle 查無：%s" % needle)
 
 
@@ -155,18 +170,20 @@ def pairs(lcs_min=LCS):
     res, seen = [], set()
     for vn, txt in _vol_texts():
         chus = [(m.start(), m.end(), m.group(1)) for m in P_CHU.finditer(txt)]
-        idx = [c[0] for c in chus]
-        for k, (s, e, a) in enumerate(chus):
+        for k, (s, e, _lead) in enumerate(chus):
             hi = chus[k + 1][0] if k + 1 < len(chus) else min(len(txt), e + 2600)
-            m2 = P_CHONG.search(txt[e:hi])
-            if not m2:
+            a = formula_from(txt, s + len(u"欲說戒者當如是說："))
+            best_b, best_n, best_frag = None, -1, u""
+            for m2 in P_CHONG.finditer(txt[e:hi]):
+                b = formula_from(txt, e + m2.start(1))
+                if a == b or bu(a) != bu(b):
+                    continue
+                n2, frag2 = lcs(a, b)
+                if n2 > best_n:
+                    best_b, best_n, best_frag = b, n2, frag2
+            if best_b is None:
                 continue
-            b = m2.group(1)
-            if a == b:
-                continue
-            if a[:4] != b[:4]:
-                continue
-            n, frag = lcs(a, b)
+            b, n, frag = best_b, best_n, best_frag
             if n < lcs_min:
                 continue
             key = (a, b)
@@ -175,7 +192,14 @@ def pairs(lcs_min=LCS):
             seen.add(key)
             res.append({"file": vn, "pin": pinjue(txt, s), "chu": a,
                         "chong": b, "lcs": n, "frag": frag})
-    return supplement_pairs() + res
+    out, seen = [], set()
+    for p in supplement_pairs() + res:
+        key = (p["chu"], p["chong"])
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(p)
+    return out
 
 
 def bu(x):

@@ -167,8 +167,8 @@ for r in rows:
     if r[3] == u"ellipsis":
         print(u"L%s｜%s｜%d 段｜缺口 %s" % (r[0], r[2], r[8], r[9]))
 
-# 落地自證：編號真形、bullet 真形入冊；無別宣名稱行不當入冊。
+# 落地自證：編號真形、百眾學獨立宣說真形入冊；無別宣名稱行不當入冊。
 assert any(r[3] == u"full" and u"若比丘犯不淨行行婬欲法" in r[5] for r in rows), u"初制真形未入"
-assert any(r[3] == u"full" and u"若比丘故為塔四邊涕唾者" in r[5] for r in rows), u"bullet 真形未入"
+assert any(r[3] == u"full" and u"不得塔四邊涕唾" in r[5] for r in rows), u"百眾學真形未入"
 assert not any(any(k in r[11] for k in (u"與前部共戒", u"律文合見前條", u"律云與大僧戒無異")) for r in rows), u"無別宣名稱行誤入"
-print(u"\n落地自證｜初制／bullet 真形入冊・無別宣名稱行不入")
+print(u"\n落地自證｜初制／百眾學真形入冊・無別宣名稱行不入")

@@ -15,7 +15,9 @@ import re
 import sys
 
 MARKS = (u"本書設喻", u"今譯其意", u"括其大意，非逐字", u"撮譯大旨", u"據喻意作今語",
-         u"取其旨而擬之曰", u"本書撮舉之喻", u"此據其義，非")
+         u"取其旨而擬之曰", u"本書撮舉之喻", u"此據其義，非", u"本書自為之語",
+         u"本書敷演其境", u"今譯如次", u"譯為漢言，非逐字", u"本書之解",
+         u"今說，非古德之文", u"本書概括，非逐字")
 TSIG = re.compile(u"T\\d{2}n?\\d{4}")
 
 
@@ -31,18 +33,42 @@ def _layer(t):
     return u"未標"
 
 
+def _snippet(st, mark):
+    """摘標記所在之句，而非從行首硬截；句內另有律文引錄時不改其歸屬。"""
+    s = re.sub(u"[>*#\\s]+", u"", st)
+    p = s.find(mark)
+    left = max(s.rfind(ch, 0, p) for ch in u"。！？；") + 1
+    right = min([q for q in (s.find(ch, p + len(mark)) for ch in u"。！？") if q >= 0] or [len(s)]) + 1
+    while right < len(s) and s[right] in u"」』）)」』":
+        right += 1
+    return s[left:right]
+
+
 def scan(src):
     L = io.open(src, encoding="utf-8-sig", newline=u"").read().split(u"\r\n")
     c = next((i for i, s in enumerate(L) if s.startswith(u"# 第一章")), 0)
     a = next((i for i, s in enumerate(L) if s.startswith(u"# 附錄")), len(L))
-    tj, zy = [], []
+    tj, zy, seen = [], [], set()
     for i in range(c, a):
         st = L[i].strip()
         if st.startswith(u"> ——"):
-            tj.append((re.sub(u"\\s+", u"", st[4:]), _layer(st)))
-        elif any(k in st for k in MARKS):
-            zy.append((re.sub(u"[>*#\\s]+", u"", st), next(k for k in MARKS if k in st)))
+            t = re.sub(u"\\s+", u"", st[4:])
+            if t not in seen:
+                seen.add(t)
+                tj.append((t, _layer(st)))
+        else:
+            marks = [k for k in MARKS if k in st]
+            if marks:
+                mark = marks[0]
+                zy.append((_snippet(st, mark), mark))
     return tj, zy
+
+
+def title_occurrences(src):
+    L = io.open(src, encoding="utf-8-sig", newline=u"").read().split(u"\r\n")
+    c = next((i for i, s in enumerate(L) if s.startswith(u"# 第一章")), 0)
+    a = next((i for i, s in enumerate(L) if s.startswith(u"# 附錄")), len(L))
+    return sum(1 for s in L[c:a] if s.strip().startswith(u"> ——"))
 
 
 def _cell(s, lim):
@@ -57,14 +83,14 @@ def _cell(s, lim):
 def section(src):
     tj, zy = scan(src)
     md = [u"## 附·本書題記與自撰之登記", u"",
-          u"本節自正文實算："
-          u"署名題詞 %d 條、自稱自撰之喻與今譯 %d 條——只登書中已有自稱者，不另立新說。"
-          u"凡例約『粗體與引號相合之形專留漢譯《四分律》』，此表即其反面之帳：下表所列，皆**不是**《四分律》之文。"
-          % (len(tj), len(zy)), u"",
+          u"本節自正文實算：署名題詞 %d 種（正文 %d 處，重複者只登一次）、自稱自撰之辭 %d 處。"
+          u"題詞欄登記來源與核證之層，不自謂皆非《四分律》；自撰欄只摘書中明標本書設喻、今譯、概括或解釋之句，"
+          u"句內若另有律文引錄，仍依粗體與引號辨識，不把整行改判為非律文。"
+          % (len(tj), title_occurrences(src), len(zy)), u"",
           u"| 所署 | 核證之層 |", u"| --- | --- |"]
     md += [u"| %s | %s |" % (_cell(t, 46), w) for t, w in tj]
-    md += [u"", u"| 自撰之辭（其句之頭） | 其自稱 |", u"| --- | --- |"]
-    md += [u"| %s | %s |" % (_cell(s, 40), k) for s, k in zy]
+    md += [u"", u"| 自撰之辭（標記所在之句） | 其自稱 |", u"| --- | --- |"]
+    md += [u"| %s | %s |" % (_cell(s, 56), k) for s, k in zy]
     md.append(u"")
     return md
 

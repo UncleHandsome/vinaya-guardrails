@@ -6,8 +6,8 @@
     中間層與附論（###/#### 【…】）；H4 之散文子項（如『1. 什麼是性戒』）由目錄撮述或不列，不作要求，
     但其數須當場印出。『第N部』以 ### **【…】** 之形入目錄，另目校之。
     另二目（第 76 輪添・79 輪改護作者之制）：書中有『# 附錄』H1 則目錄須有其條；
-    三層檢索模組之**條目**須列於目錄之末（尾聲之後）且自注『前置於第一部之前』，
-    其**正文區塊**須仍在第一部之前——目錄列末・正文排先乃作者兩地之制，非倒置。
+    三層檢索模組之**條目**須列於第一部之前，且自注『前置於第一部之前』，
+    其**正文區塊**亦在第一部之前——兩地同序，避免目錄頁碼倒置。
 用法：python -X utf8 _work/toccensus.py [-v]
 """
 import os as _hp_os, sys as _hp_sys; _hp_sys.path.insert(0, _hp_os.path.dirname(_hp_os.path.dirname(_hp_os.path.abspath(__file__)))); import hulan_path as HP  # hulan-path
@@ -95,16 +95,14 @@ def run():
     i_x = next((i for i, s in enumerate(reg) if s.startswith(u"* **") and u"三層檢索模組" in s), None)
     i_1 = next((i for i, s in enumerate(reg) if u"【第一部" in s), None)
     i_z = next((i for i, s in enumerate(reg) if u"尾聲" in s), None)
-    # 作者之制（第 79 輪正 76 輪依外路之誤移）：十線地圖之**條目**列於目錄之末（末章尾聲之後），
-    # 其**正文區塊**則前置於第一部之前——『列末而排在先』之兩地全仗條目括注交代，
-    # 故括注『前置於第一部之前』即此制之法源：缺括注而列末，才是真『倒置』（讀者求不得）。
+    # 第 199 輪依外路頁碼順序之報：十線地圖之條目與正文區塊俱置於第一部之前。
     if i_x is not None:
-        if i_z is not None and i_x < i_z:
-            bad.append((dlo + 1 + i_x, u"目錄序位", u"三層檢索模組條目列於尾聲之前（第 %d 行，尾聲在第 %d 行）"
-                                u"——作者之制為列於目錄之末" % (i_x + 1, i_z + 1)))
+        if i_1 is not None and i_x > i_1:
+            bad.append((dlo + 1 + i_x, u"目錄序位", u"三層檢索模組條目列於第一部之後（第 %d 行，第一部在第 %d 行）"
+                                u"——今制為兩地俱列於第一部之前" % (i_x + 1, i_1 + 1)))
         if u"前置於第一部之前" not in reg[i_x]:
             bad.append((dlo + 1 + i_x, u"目錄序位無交代",
-                        u"條目列末而不注其正文之實位，讀者求不得：%s" % reg[i_x][:40]))
+                        u"條目前置而不注其正文之實位，讀者求不得：%s" % reg[i_x][:40]))
     b_x = next((i for i, s in enumerate(L) if s.startswith(u"# ") and u"三層檢索模組" in s), None)
     b_1 = next((i for i, s in enumerate(L) if s.startswith(u"# 【第一部")), None)
     if b_x is not None and b_1 is not None and b_x > b_1:

@@ -2,7 +2,7 @@
 """第 194 輪・外路報告落地驗收（唯讀，可脫 scratch 復跑）。
 
 管轄：急施衣、根本靶點、尼172、一歲／別住註、蒜戒框架、第八章圖、索引同步、
-      初制重制53組、meta-note、錯字與表格篇名。
+      初制重制全定位、meta-note、錯字與表格篇名。
 負測皆在記憶體副本；產生器負測只暫減 SUPPLEMENT，隨即還原。
 用法：python -X utf8 _work/verify193.py
 """
@@ -40,8 +40,8 @@ def issues(text):
         u"距離前次授戒、依止、授學戒或度沙彌尼未滿十二月", u"同詞異義",
         u"案例一：身軀去性化與欲望邊界", u"第70條是無厭與知足的對照",
         u"【佛陀的微環境三重構工程】", u"微細生命與器具慈悲", u"少年半夜哭著要食",
-        u"律中此次因緣始於跋難陀", u"覆瘡衣的體恤與尺寸", u"凡五案九條",
-        u"右列53條", u"本表由語料就地配對並補配算出", u"| 單提（波逸提） | 92 | 90 |",
+        u"律中此次因緣始於跋難陀", u"覆瘡衣的體恤與尺寸", u"正文則於分析用到該條開緣處標【重制戒文】",
+        u"本表由語料就地配對並補配算出", u"| 單提（波逸提） | 92 | 90 |",
     ]
     for q in required:
         if q not in text:
@@ -66,8 +66,8 @@ chk(u"報告硬傷閉合", not probs, u"%s" % probs)
 
 print(u"\n== 乙・初制重制補漏 ==")
 rows, acct = CZ.table()
-chk(u"53 組全定位", len(rows) == 53 and acct[u"總配對"] == 53 and acct[u"附錄定位中"] == 53,
-    u"%s" % acct)
+chk(u"重制全定位", len(rows) >= 70 and acct[u"總配對"] == len(rows)
+    and acct[u"附錄定位中"] == len(rows), u"%s" % acct)
 keys = [u"若比丘犯不淨行行婬欲法", u"若比丘實無所知", u"若比丘，故弄陰失精",
         u"若比丘畜長衣者", u"若比丘，居士、居士婦欲為比丘辦衣價", u"若比丘畜長鉢",
         u"若比丘斷僧物而自入己者", u"若比丘尼，比丘食時供給水", u"若比丘尼問比丘義者"]
@@ -76,9 +76,10 @@ chk(u"報告點名九類俱入表", not miss, u"缺 %s" % miss)
 sec = next(i for i, s in enumerate(L) if s.startswith(u"## 附·廣律初制重制對照"))
 end = next((i for i in range(sec + 1, len(L)) if L[i].startswith(u"## ")), len(L))
 printed = [s for s in L[sec:end] if re.match(u"^\\| (?:比|尼) \\|", s)]
-chk(u"印面表 53 列", len(printed) == 53, u"%d 列" % len(printed))
+chk(u"印面表與器同列", len(printed) == len(rows) and (u"右列%d條" % len(rows)) in T,
+    u"%d 列" % len(printed))
 i21 = next(i for i, s in enumerate(L) if u"【第21條 條文】：** **若比丘畜長鉢，尼薩耆波逸提。" in s)
-chk(u"第21條初制＋重制", u"【重制戒文】" in L[i21 + 1] and u"不淨施得齊十日" in L[i21 + 1],
+chk(u"第21條初制＋重制", u"【第21條 重制戒文】" in L[i21 + 1] and u"不淨施得齊十日" in L[i21 + 1],
     u"L%d／L%d" % (i21 + 1, i21 + 2))
 
 print(u"\n== 丙・附錄同齡 ==")
@@ -103,8 +104,9 @@ try:
     fewer, _acct = CZ.table()
 finally:
     CZ.SUPPLEMENT = saved
-chk(u"補配漏一組紅", len(fewer) == 52 and not any(u"若比丘尼問比丘義者" in r[3] for r in fewer),
-    u"53→52，尼172消失")
+chk(u"補配漏一組紅", len(fewer) == len(rows) - 1
+    and not any(u"若比丘尼問比丘義者" in r[3] for r in fewer),
+    u"%d→%d，尼172消失" % (len(rows), len(fewer)))
 
 print(u"\n== 第 194 輪外路報告落地：%d 合・%d 不合 ==" % (len(OK), len(BAD)))
 if BAD:

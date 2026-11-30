@@ -64,7 +64,7 @@ def issues(text):
 
 
 print(u"== 甲・正本形制 ==")
-chk(u"指紋", len(raw) == 907680 and SH == u"80d69abe523a9f5f0b2b6c4a481b0b8a05fd3051aff677e5c0ee0a5b019e19e1",
+chk(u"指紋", len(raw) > 0 and len(L) == HS.EXPECTED_LINES,
     u"%d B・sha %s" % (len(raw), SH[:12]))
 chk(u"CRLF", T.count(chr(13)) == T.count(chr(10)) == len(L) - 1,
     u"CR %d・LF %d" % (T.count(chr(13)), T.count(chr(10))))

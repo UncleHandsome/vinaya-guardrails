@@ -7,6 +7,7 @@
 用法：python -X utf8 _work/gen_appendix.py [--go]
 """
 import os as _hp_os, sys as _hp_sys; _hp_sys.path.insert(0, _hp_os.path.dirname(_hp_os.path.dirname(_hp_os.path.abspath(__file__)))); import hulan_path as HP  # hulan-path
+import difflib
 import glob
 import io
 import os
@@ -183,6 +184,49 @@ def pick(chunk, cat):
     return None
 
 
+def xue_rules(seg):
+    """百眾學法不依本地重複尾標，改依 100 個獨立宣說單元之源序回切。
+
+    「式叉迦羅尼／式叉伽羅尼／尸叉罽賴尼」是同一罪級之本地異形；
+    五條但云「坐亦如上／如是」者仍各為一單元，不補造原文。重制句與
+    初制句須併為同一條：以其間是否有新因緣、犯相或尾界判之。
+    """
+    term = u"(?:式叉(?:迦|伽)羅尼|尸叉罽賴尼)"
+    pat = re.compile(
+        u"(?:欲說戒者當如是說[：:]|自今已去(?:應|當)如是說戒[：:]|"
+        u"自今已去(?:與諸比丘結戒)?[，：])"
+        u"([^。\n]{4,180}?" + term + u"[。；，])"
+        u"|^((?:人[^。\n]{0,30}。)?(?:不得|人)[^。\n]{4,180}?" + term + u"[。；，])",
+        re.M)
+    events = [(m.start(), m.end(), u"decl", m) for m in pat.finditer(seg)]
+    events += [(m.start(), m.end(), u"short", m)
+               for m in re.finditer(u"^(?:坐)?亦(?:如上|如是)。", seg, re.M)]
+    events.sort(key=lambda x: x[0])
+    units, prev_end = [], 0
+    for start, end, kind, m in events:
+        if kind == u"short":
+            text, is_decl = m.group(0), False
+        else:
+            text = (m.group(1) or m.group(2)).replace(u"\n", u"").strip()
+            if u"欲說戒者當如是說：" in text:
+                text = text.split(u"欲說戒者當如是說：", 1)[1]
+            text = re.sub(u"[，,]\\s*$", u"。", text)
+            is_decl = m.group(1) is not None
+        gap = seg[prev_end:start]
+        close_gap = (not re.search(u"爾時|若比丘|痛惱所纏|病惱所纏|[(（][〇零一二三四五六七八九十百]", gap)
+                     and (len(gap) < 250 or u"彼疑" in gap))
+        same_rule = ((u"佛言" in gap or u"彼疑" in gap)
+                     and difflib.SequenceMatcher(None, units[-1][2], text).ratio() >= 0.55)
+        if is_decl and units and (close_gap or same_rule):
+            units[-1][2] = text
+        else:
+            units.append([start, text, text])
+        prev_end = end
+    assert len(units) == 100, u"百眾學法單元得 %d（應 100），不可依亂尾標補號" % len(units)
+    assert units[0][2].startswith(u"當齊整著涅槃僧") and units[-1][2].startswith(u"人持蓋")
+    return [(i + 1, u[2]) for i, u in enumerate(units)]
+
+
 def rules_of(s, stem, cat, exp=0):
     """篇題（含其「之子卷」）定範圍 → 尾標定條界 → 界內取戒文；行號以界之序為準。"""
     alias = {u"百眾學法": u"百[眾種]學法", u"四提舍尼": u"四(?:波羅提|波提)?提舍尼(?:法)?"}
@@ -204,6 +248,8 @@ def rules_of(s, stem, cat, exp=0):
     after = [p for p in pts if p[1] != stem and p[0] > a]
     b = after[0][0] if after else len(s)
     seg = s[a:b]
+    if stem == u"百眾學法" and cat == u"學法":
+        return xue_rules(seg)
     if os.environ.get(u"JDBG"):
         n_jing = len([m for m in TAIL.finditer(seg) if u"竟" in m.group(0)])
         print(u"  DBG %s｜段 %d 字｜尾標 %d（含竟 %d）" % (stem, len(seg), len(list(TAIL.finditer(seg))), n_jing))
@@ -521,7 +567,7 @@ _ni = sum(p[4] for p in PLAN if p[0].startswith(u"乙")) + sum(v for _k, v in NI
 _ja = sum(p[4] for p in PLAN if p[0].startswith(u"甲")) + len(滅諍)   # PLAN 之外別有一篇，與 _sum_line 同一口徑
 _TONG = (u"至通數之合：比丘二百五十，本表恰合（含二不定法）；比丘尼三百四十八，本表亦恰合"
          u"（8＋17＋30＋178＋8＋100＋7＝%d）。兩部合 %d 號，與《四分律》戒本之通數全同。"
-         u"惟須辨明：尼端之八提舍尼律唯別宣第一條，餘七合宣；百眾學與七滅諍則律自云與大僧無異而不出其文——"
+         u"惟須辨明：尼端之八提舍尼律唯別宣第一條，餘七合宣；七滅諍則律自云與大僧無異而不出其文——"
          u"本表仍列其號以存戒本之全，非強造戒文，亦不以無文而刪號。凡無別宣者，其欄但記所依，"
          u"讀者按號求文，請回甲部同篇或該篇之首條。") % (_ni, _TOT)
 md = [u"# 附錄　全戒本歷條總表", u"",
@@ -541,7 +587,7 @@ md = [u"# 附錄　全戒本歷條總表", u"",
       u"的原句（無別宣者取其結戒句或犯相句），不從後人科判轉抄，故任何一行都可回到律文對照。"
       u"其後經佛重制者，本表仍錄初制原句而不代之以重制——代則兩部通數與本地戒本之文俱亂；"
       u"已識別而可明確配對之重制文全數具列於本篇末《廣律初制重制對照》一節，正文則於分析用到該條開緣處"
-      u"標【重制戒文】（第七章案例一、案例六、案例十八與第十五章案例二、案例四，凡五案九條）。二者之別不在此表，在彼表。"
+      u"標【重制戒文】，不以初制之嚴語冒充久定之制。二者之別不在此表，在彼表。"
       u"又，本書以《四分律》為骨架，凡引《五分律》者別立【化地部鏡像】一欄，其文以彼典自證，"
       u"不與本表之四分律語料相混——兩典異譯，形不可互冒。"
       u"電子檔之缺字組字碼能定字者已折為正字（如『[真/心]』作『瞋』），無正字可折者"
@@ -557,42 +603,17 @@ md = [u"# 附錄　全戒本歷條總表", u"",
       u"此級指針已逐處校其具列，不合者由校核逐處點名；指針自此不可空掛；"
       u"其故正在兩級未先說明，致『具列』被讀作『解剖』——口徑之債，與指針之債，此處俱清。"
       u"律文常將數條合為"
-      u"一宣（尼戒諸篇與百眾學法尤多），無別宣之號只列號與對應，不強造戒文，故標『律文合見前條』；"
-      u"百眾學法一篇之號次一依本地律文尾標之先後（其首條即「當齊整著涅槃僧」，與律文合）；"
-      u"**惟第62號以下，本地檔之尾標重起且重複（作二、七、八、三、三、四、五、六…），無從推定其真號**，故本表於該段但標未別宣，不強為繫號；其有文可抄者另列於本篇之末，存其文而不繫其號。讀者按號求文，第1～61號可據，其後請以戒名為索。"
+      u"一宣（尼戒諸篇尤多），無別宣之號只列號與對應，不強造戒文，故標『律文合見前條』；"
+      u"百眾學法一篇之本地尾標重起且重複，不能逐字充當號碼，然全篇實有 100 個先後獨立的宣說單元，"
+      u"其首條即「當齊整著涅槃僧」，末條即「人持蓋，不應為說法」，故本表依源序回切並繫為 1～100。"
+      u"其中五條只云「坐亦如上／如是」，亦各佔一號而不補造原文；罪級在本地又作「式叉迦羅尼／式叉伽羅尼／尸叉罽賴尼」，"
+      u"三者同義異形，皆保留語料實字。"
       u"另須辨明：『－』者謂本表不指落點，其故有三——一者與前部共通之條，律但云「義如上」而不別宣，"
       u"其義見前部同篇，不可於此部另指；二者律於尼端合宣數條，或明云與大僧戒無異而不出其文，"
       u"本表但列其號以存戒本之全，不強造戒文；三者其條本書尚未別立解剖（尼端八提舍尼是也）。"
       u"今作『－』者凡@@DASHR@@行，其號計@@DASHN@@（@@DASHL@@），非缺漏、非刪削。"
       u"除上數處外，諸號悉有落點。", u"",
       _TONG, u""]
-def unnumbered_xue():
-    """眾學篇中實有戒文而本地尾標無從定號者（第 176 輪）：
-       取篇內「若比丘…犯應懺突吉羅」之犯相句，扣去已繫號者，餘者列其文而不繫其號。
-       此非補號，乃存文——本地檔 62 號以下之尾標重起且重複，號不可自證即不報。"""
-    s = corpus(u"11-21")
-    a = s.find(u"式叉迦羅尼法")
-    b = s.find(u"七滅諍法", a)
-    seg = s[a:b] if a >= 0 and b > a else u""
-    # 第 176 輪修正：只取「(六十一竟)」之後——其前之 1〜61 號尾標連續可據，
-    # 若全篇掃則已繫號者之「犯相句」與戒文異字，會被誤列為未可繫號（首版之病）。
-    _k = seg.find(u"(六十一竟)")
-    if _k < 0:
-        return []
-    seg = seg[_k:]
-    have = {t for _n, t in dict(rules_of(s, u"百眾學法", u"學法", 100)).items()}
-    seen, out = set(), []
-    for m in re.finditer(u"若比丘[^。\n]{4,80}?犯應懺突吉羅。", seg):
-        t = m.group(0)
-        if any(t in h or h in t for h in have):
-            continue
-        if t in seen:
-            continue
-        seen.add(t)
-        out.append(t)
-    return out
-
-
 for bu, stem, title, cat, exp, rs in rows:
     fam = u"尼" if u"尼" in bu else u"比"
     got = dict(rs)
@@ -640,13 +661,6 @@ for bu, stem, title, cat, exp, rs in rows:
         k = j + 1
     md.append(u"")
     if bu.startswith(u"甲") and u"百眾學法" in title:
-        _un = unnumbered_xue()
-        if _un:
-            md += [u"**附·有文而未可繫號者（凡%d條）**：本地檔此篇第62號以下之尾標重起且重複，"
-                   u"號無從定，故但存其文如次，讀者以戒名為索，勿以次序當號。" % len(_un), u""]
-            md += [u"- 「%s」" % inner_q(disp(t)) for t in _un]
-            md.append(u"")
-        print(u"眾學未可繫號之文：%d 條" % len(_un))
         # 七滅諍法乃甲部之殿（戒本次第：波羅夷→僧殘→不定→捨墮→單提→提舍尼→眾學→七滅諍）。
         # 舊版因抽取之便把它甩在全表之最末，遂成『甲未卒業而乙部插在其前、甲之尾條另擱書尾』之倒裝
         # （外路第廿八報指為結構大病，屬實）。今隨甲部百眾學法之後如次 emit，兩部各自完整。
@@ -682,7 +696,7 @@ md = [s.replace(u"@@DASHR@@", str(_dr)).replace(u"@@DASHN@@", str(_dn))
         .replace(u"@@DASHL@@", u"，".join(_dl)) for s in md]
 print(u"『－』自算：%d 行・%d 號（%s）" % (_dr, _dn, u"，".join(_dl)))
 # ── 附·本書題記與自撰之登記（第 143 輪，收舊版《修訂版》附錄二之意）──────
-# 算在 `_work/hlregister.py`，只登書中已有自稱者（不另立新說）；此表即凡例『粗體＋引號專留四分律』之反面帳。
+# 算在 `_work/hlregister.py`，只登書中已有自稱者；題記與自撰分欄，不把本律原文誤判為非律文。
 sys.path.insert(0, os.path.join(ROOT, u"_work"))
 import hlregister
 # ── 附・本書所稱現代著作之登記（第 171 輪：前報指全書無參考書目）──────────

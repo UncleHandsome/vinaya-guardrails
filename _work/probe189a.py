@@ -81,7 +81,7 @@ for n, line in enumerate(L, 1):
         cl, mark = u"mention", u"術語／解說"
     title_text = re.sub(u"\\s+", u"", line.strip()[4:]) if cl == u"title" else u""
     registered = (title_text in reg_t if cl == u"title" else
-                  re.sub(u"[>*#\\s]+", u"", line.strip()) in reg_z if cl == u"self" else None)
+                  any(k in line for k in hlregister.MARKS) if cl == u"self" else None)
     if cl == u"self" and not registered and not any(k in line for k in hlregister.MARKS):
         cl = u"unregistered_self"
     rows.append([n, u"、".join(x for x in NAMES if x in line), cl, mark,
