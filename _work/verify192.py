@@ -335,7 +335,7 @@ def matrix_rows(lines):
 print(u"== 甲・全書源表 ==")
 tables = table_blocks(L)
 tissues = table_issues(L)
-chk(u"形制", len(L) == HS.EXPECTED_LINES and len(tables) == 20 and sum(len(x[2]) for x in tables) == 243,
+chk(u"形制", len(L) == HS.EXPECTED_LINES and len(tables) == 20 and sum(len(x[2]) for x in tables) == 245,
     u"%d 行・%d 表・%d 資料列" % (len(L), len(tables), sum(len(x[2]) for x in tables)))
 chk(u"結構與算術零病", not tissues, u"%s" % tissues[:8])
 chk(u"正當同源重列", sum(1 for s in L if u"《四分律》卷第五十四·五百集法毘尼" in s and not s.startswith(u"|")) == 2,

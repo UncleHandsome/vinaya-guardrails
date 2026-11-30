@@ -43,6 +43,7 @@ RULERS.append("metachk")  # 第 195 輪：編輯元語言殘留（路徑／輪�
 RULERS.append("abschk")   # 第 196 輪：絕對量詞之範圍（硬候選入帳＋原文實證＋負測）
 RULERS.append("priochk")  # 第 197 輪：優先與獨占宣稱（有限比較集＋原文實證＋負測）
 RULERS.append("ratiochk") # 第 198 輪：比率、倍數與單位換算（數字倍數＋有限單位＋原文實證）
+RULERS.append("ruleformchk") # 第 200 輪：正文條文初制／重制分列與語料有據
 # 需外部參數（草稿檔／待檢檔／中介檔）者，跑批不跑，只入冊防漂移
 ARGV_ONLY = ["inschk", "hl_unseen", "fence_size", "hl_render", "draft_clean",
              "topic_audit"]

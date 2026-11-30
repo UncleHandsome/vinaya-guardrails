@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """第 198 輪・比率、倍數與單位換算累積驗收（唯讀）。
 
-管轄：正本形制、本輪新句／舊句、五項原文實證、ratiochk、十七張舊單、36 尺、PDF 積輪。
+管轄：正本形制、本輪新句／舊句、五項原文實證、ratiochk、十七張舊單、全尺、PDF 積輪。
 負測皆在記憶體副本；不寫正本、不重建 PDF。
 用法：python -X utf8 _work/verify198.py
 """
@@ -117,11 +117,11 @@ for name, want in EXP.items():
         u"rc %d・%d 合・%d 不合" % (rc, got, badn))
 chk(u"十七單合計 393", TOT == 393, u"%d 目" % TOT)
 
-print(u"\n== 己・36 尺與 PDF 積輪 ==")
+print(u"\n== 己・全尺與 PDF 積輪 ==")
 rc, bout, berr = run(u"hlbattery")
 mred = re.search(u"不合格 \\[([^\\]]*)\\]", bout)
 reds = sorted(x.strip().strip(u"'\"") for x in mred.group(1).split(u",")) if mred else []
-chk(u"36 尺紅唯二", rc == 1 and reds == [u"hlgrid", u"srccchk"], u"%s" % reds)
+chk(u"全尺紅唯二", rc == 1 and reds == [u"hlgrid", u"srccchk"], u"%s" % reds)
 chk(u"hlgrid 積輪紅", u"陳印鑑：產物舊於正本" in bout, u"非書病")
 chk(u"跑批同齡", (u"正文檔未動：" + SH[:16]) in bout and (u"%d bytes" % len(raw)) in bout,
     u"%s／%d B" % (SH[:12], len(raw)))
