@@ -100,6 +100,7 @@ RE_CARD = re.compile(r"^#{1,6}\s*#{0,0}[【\[]?(?:制度)?案[卷例]")
 TXT_PIAN = re.compile(r"^第[%s]+篇[:：]" % _HAN)
 TXT_ZHANG = re.compile(r"^第[%s]+章[　 ]" % _HAN)
 TXT_CARD = re.compile(r"^[【\[](?:制度)?案卷\s*[0-9]{2}")
+TXT_SUBCARD = re.compile(r"^[【\[]子案\s*[0-9]{2}")
 
 
 def remap(lines):
@@ -374,13 +375,13 @@ def toc_line_split(lvl, title, page):
         return _toc_line_orig(lvl, title, page)
     TOC_SPLIT.append(title)
     cls = "toc-line toc-l%d" % lvl
-    out = ['<p class="%s toc-cont"><span class="t">%s</span></p>' % (cls, x.replace("&", "&amp;"))
+    out = ['<p class="%s toc-cont"><span class="t">%s</span></p>' % (cls, (label + x).replace("&", "&amp;"))
            for x in parts[:-1]]
     last = parts[-1]
     dots = max(TOC_TAIL_DOT, int((room - w(last) - tail) / dot_w))
     out.append('<p class="%s"><span class="t">%s</span><span class="d">%s </span>'
                '<span class="pg">%s</span></p>'
-               % (cls, last.replace("&", "&amp;"), "." * dots, pg))
+               % (cls, (label + last).replace("&", "&amp;"), "." * dots, pg))
     return "\n".join(out)
 
 
@@ -535,14 +536,16 @@ def build(cfg):
     # 案之戶口一以共器 paircase_lib 定義（刀・尺・產生器三處同取，名單勿兩抄）：
     #   『卡』=【案卷 NN】之標題數（雙聯合一卡）；『案』=其案號（雙聯各計）＋子案（帶字母者各計一）
     card_titles = [t for lv, t in heads if lv >= 3 and TXT_CARD.match(t.strip())]
+    sub_titles = [t for lv, t in heads if lv >= 3 and TXT_SUBCARD.match(t.strip())]
 
     def _sub(t):
         return bool(CL.SUB.search(t))
 
     nums = {int(x) for t in card_titles if not _sub(t)
             for x in re.findall(r"\d{2,3}", t.split("】")[0])}
-    nsub = sum(1 for t in card_titles if _sub(t))
-    n_case = len(nums) + nsub           # 卡所涵之案號（雙聯各計）＋子案（帶字母者各計一）
+    # 子案二形：卷一之【子案 NN】；卷二之【制度案卷 81A】（附於雙聯案後）。
+    nsub = len(sub_titles) + sum(1 for t in card_titles if _sub(t))
+    n_case = len(nums)                  # 案卷卡所涵之案號（雙聯各計）
     # 專題之數取 H4 之實目（〔專題 NN〕，含 12B 之字母號）——舊法數【專題 NN：】之列舉行，
     # 該列舉無 12B，故封面恆作『十五 則』而章題作『十六則』，兩處打架（外路第三十二報告）。
     topics = {t for lv, t in heads
@@ -551,10 +554,12 @@ def build(cfg):
     pian = sum(1 for lv, t in heads if lv == 1 and TXT_PIAN.match(t))
     zhang = sum(1 for lv, t in heads if lv == 2 and TXT_ZHANG.match(t))
     counts = dict(pian=pian, zhang=zhang, cases=n_case, ncard=len(card_titles),
-                  topics=len(topics), modern=len(modern))
+                  nsub=nsub, topics=len(topics), modern=len(modern))
     capbits = []
     if counts["ncard"]:
         capbits.append(u"案卷 %s 卡・%s 案" % (cn(counts["ncard"]), cn(counts["cases"])))
+    if counts.get("nsub"):
+        capbits.append(u"子案 %s 張" % cn(counts["nsub"]))
     if counts["topics"]:
         capbits.append(u"調部專題 %s 則" % cn(counts["topics"]))
     if counts["modern"]:

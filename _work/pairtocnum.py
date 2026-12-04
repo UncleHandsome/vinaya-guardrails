@@ -66,26 +66,18 @@ def toc_pages(doc):
     return out
 
 
-def rows_on(doc, p):
-    global FOLDS
-    out = []
-    for l in doc[p].get_text().split("\n"):
-        s = l.strip()
-        if not s:
-            continue
-        m = NUM_END.match(s)
-        if m and len(norm(m.group(1))) >= 2:
-            out.append((m.group(1).strip(), int(m.group(2))))
-        elif len(norm(s)) >= 4 and s[0] not in ("-", "*", u"│", u"┌", u"└"):
-            out.append((s, None))
+def fold_join(out):
     # 折行之接合：目錄長條今分兩行印（第十四波・保級不縮字）。前導之無號行若其後
     # 緊接一有號行，即同一条之上半，須併回。**真缺號**之形是『標題＋點線而無號』，
     # 以點線辨之（有尾點者不併），否則接合之律會把缺號一并抹綠。
+    # 第一百二十四波：折行可跨頁（上半落頁末、下半落次頁首），故本律抽出，
+    # 除頁內一次外，彙齊全目錄頁後再施一次；已併之有號條不再吻合，無慮重併。
+    global FOLDS
     merged = []
     k = 0
     while k < len(out):
         t, n = out[k]
-        if n is None and not t.endswith(u"." ):
+        if n is None and not t.endswith(u"."):
             j = k + 1
             buf = t
             while j < len(out) and out[j][1] is None and not out[j][0].endswith(u"."):
@@ -99,6 +91,20 @@ def rows_on(doc, p):
         merged.append((t, n))
         k += 1
     return merged
+
+
+def rows_on(doc, p):
+    out = []
+    for l in doc[p].get_text().split("\n"):
+        s = l.strip()
+        if not s:
+            continue
+        m = NUM_END.match(s)
+        if m and len(norm(m.group(1))) >= 2:
+            out.append((m.group(1).strip(), int(m.group(2))))
+        elif len(norm(s)) >= 4 and s[0] not in ("-", "*", u"│", u"┌", u"└"):
+            out.append((s, None))
+    return fold_join(out)
 
 
 def toc_min_size(doc, p):
@@ -136,6 +142,7 @@ def main():
             rows = []
             for p in tp:
                 rows += rows_on(d, p)
+            rows = fold_join(rows)   # 第一百二十四波：接住跨頁折行（頁末上半＋次頁首下半）
             nokey = [(t, n) for t, n in rows if n is None]
             want = [(t, n) for t, n in rows if n is not None]
             bad = []

@@ -172,7 +172,7 @@ for bfn in BOOKS:
         is_mir = line.startswith(u"> **〔部派之鏡・")
         is_cmp = bool(re.match(u"> \\*\\*〔同[^〕]*・", line))
         is_row = in_apx and line.startswith(u"| **")
-        is_card = line.startswith(u"#### 【部派之鏡・")
+        is_card = bool(re.match(u"#### 【部派之(?:鏡|卡)・", line))
         if not (is_mir or is_cmp or is_row or is_card):
             continue
         corps = u"五分" if is_row else route(line, len(line))
@@ -203,7 +203,7 @@ for bfn in BOOKS:
             EXEMPT.append(u"%s L%d %s" % (bfn[:4], i + 1, s[:30]))
         kind = u"鏡" if (is_mir or is_row) else u"卡" if is_card else u"勘"
         if is_mir or is_card:
-            g = re.search(u"[〔【]部派之鏡・([^〕】]+)[〕】]", LS[i])
+            g = re.search(u"[〔【]部派之(?:鏡|卡)・([^〕】]+)[〕】]", LS[i])
             if g:
                 MIR_NAMES.append((corps, g.group(1)))
         if is_cmp:
