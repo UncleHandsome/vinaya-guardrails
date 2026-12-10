@@ -12,7 +12,7 @@ import io, sys
 import _simpmap as _SM          # 簡形↔繁體對照今在 `_simpmap.py`（第 238 輪歸一，勿再各抄一份）
 S, T, MAP = _SM.S, _SM.T, _SM.MAP
 
-FILES = ([u'列印SOP.md', u'文意梳理規劃.md', u'_archive/編年工程日誌.md']
+FILES = ([u'列印SOP.md', u'_archive/編年工程日誌.md', u'_archive/舊root檔_20261211/文意梳理規劃.md']
          + sorted(glob.glob(u'_archive/DELETED-*.txt')))   # 登記檔逐日另檔，硬寫一日即漏此後諸檔（204 輪察）
 # 軸檔之註解不掃：`_work/*.py` 多屬一輪之暫存（旋造旋棄），今制掃之得 874 處全在棄檔——
 #   滿屏之噪即無器，故唯校四份長命記錄。

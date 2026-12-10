@@ -7,8 +7,8 @@ import sys
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-F1 = os.path.join(ROOT, u"起心動念：四分律的心智顯微鏡與唯識解剖.txt")
-F2 = os.path.join(ROOT, u"如法推尋：僧伽憲政、法權審理與修復正義.txt")
+F1 = os.path.join(ROOT, u"原稿/起心動念：四分律的心智顯微鏡與唯識解剖.txt")
+F2 = os.path.join(ROOT, u"原稿/如法推尋：僧伽憲政、法權審理與修復正義.txt")
 BACKUP = os.path.join(ROOT, u"_archive", u"備份", u"AI清理前")
 DOT = chr(0x00B7)
 CRLF = "\r\n"

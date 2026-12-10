@@ -43,7 +43,7 @@ def bakpath(tag, src=None):
 
 
 def detect():
-    for base in (ROOT, ARCHIVE):
+    for base in (os.path.join(ROOT, u'原稿'), ROOT, ARCHIVE):
         hits = sorted(glob.glob(os.path.join(base, GLOB_PAT)))
         if len(hits) == 1:
             return hits[0]

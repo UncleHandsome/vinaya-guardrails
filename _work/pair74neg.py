@@ -16,8 +16,8 @@ sys.stdout.reconfigure(encoding="utf-8")
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 NEG = os.path.join(HERE, u"_neg50")
-F1 = u"起心動念：四分律的心智顯微鏡與唯識解剖.txt"
-F2 = u"如法推尋：僧伽憲政、法權審理與修復正義.txt"
+F1 = u"原稿/起心動念：四分律的心智顯微鏡與唯識解剖.txt"
+F2 = u"原稿/如法推尋：僧伽憲政、法權審理與修復正義.txt"
 AXES = [u"疑點", u"座次", u"入目", u"列數", u"名相", u"條號"]   # 新總表已撤語料欄，六軸
 
 # (針名, 冊, 原句, 病句)
@@ -42,7 +42,7 @@ def run():
 
 if os.path.isdir(NEG):
     shutil.rmtree(NEG)
-os.makedirs(NEG)
+os.makedirs(os.path.join(NEG, u'原稿'))
 for f in (F1, F2):
     shutil.copyfile(os.path.join(ROOT, f), os.path.join(NEG, f))
 PRISTINE = {f: io.open(os.path.join(NEG, f), encoding="utf-8").read() for f in (F1, F2)}

@@ -13,8 +13,8 @@ sm = importlib.import_module("_simpmap")
 sd = importlib.import_module("_simpdict")
 SIMPLE = (set(sm.MAP) | set(sd.MAP)) - set("几")
 
-FILES = ["如法推尋：僧伽憲政、法權審理與修復正義.txt",
-         "起心動念：四分律的心智顯微鏡與唯識解剖.txt"]
+FILES = ["原稿/如法推尋：僧伽憲政、法權審理與修復正義.txt",
+         "原稿/起心動念：四分律的心智顯微鏡與唯識解剖.txt"]
 SOFT = re.compile(r"Zoom|Teams|LINE|Line|Slack|微信|WhatsApp|YouTube|臉書|Deepfake|深偽|演算法|AI ")
 FORM = re.compile(r"法審字第|\[\s+\]|□|簽章|署押|戒臘：|_____")
 LAWY = m.HAS_LAW

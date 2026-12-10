@@ -182,7 +182,7 @@ def cover_of(cfg, counts):
 
 BOOKS = [
     dict(key="1", short=u"起心動念",
-         file=u"起心動念：四分律的心智顯微鏡與唯識解剖.txt",
+         file=u"原稿/起心動念：四分律的心智顯微鏡與唯識解剖.txt",
          subtitle=u"四分律的心智顯微鏡與唯識解剖", subtitle2=u"心法卷·心智現象學",
          motto1=u"修己之鏡，非量人之尺　平日但持三十二字",
          motto2=u"臨事唯照起心動念　鏡不照人，專照己心",
@@ -193,7 +193,7 @@ BOOKS = [
          frame="a",
          part=re.compile(u"第[一二三四五六七八九十]+篇[:：]")),
     dict(key="2", short=u"如法推尋",
-         file=u"如法推尋：僧伽憲政、法權審理與修復正義.txt",
+         file=u"原稿/如法推尋：僧伽憲政、法權審理與修復正義.txt",
          subtitle=u"僧伽憲政、法權審理與修復正義", subtitle2=u"法制卷·制度憲政學",
          motto1=u"權力有界，程序不偏；過失有階，歸復有途",
          motto2=u"案結諍平，法架自捨；正法久住，僧團和合",

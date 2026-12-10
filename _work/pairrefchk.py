@@ -14,8 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paircase_lib as CL  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-BOOKS = [("F1", "起心動念：四分律的心智顯微鏡與唯識解剖.txt", "《起心動念》"),
-         ("F2", "如法推尋：僧伽憲政、法權審理與修復正義.txt", "《如法推尋》")]
+BOOKS = [("F1", "原稿/起心動念：四分律的心智顯微鏡與唯識解剖.txt", "《起心動念》"),
+         ("F2", "原稿/如法推尋：僧伽憲政、法權審理與修復正義.txt", "《如法推尋》")]
 XCROSS = re.compile(r"《起心動念》|《如法推尋》|姊妹篇|他冊")
 REZH = re.compile(r"第([一二三四五六七八九十百]+)章")
 REAPX = re.compile(r"附錄([一二三四五六七八九十]+)")

@@ -20,8 +20,8 @@ sys.stdout.reconfigure(encoding="utf-8")
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 NEG = HERE / "_neg83"
-F1 = "起心動念：四分律的心智顯微鏡與唯識解剖.txt"
-F2 = "如法推尋：僧伽憲政、法權審理與修復正義.txt"
+F1 = "原稿/起心動念：四分律的心智顯微鏡與唯識解剖.txt"
+F2 = "原稿/如法推尋：僧伽憲政、法權審理與修復正義.txt"
 SENT = "本書旨在探討出家僧團內部之法權運作、正當程序與過失修復的制度邊界。"
 CARD = "> **〔部派之鏡・顧影自憐〕** 化地部《五分律》卷第十四（比丘尼單提）云：「**爾時諸比丘尼自作己像。**」"
 
@@ -37,7 +37,7 @@ def run(script: str) -> tuple[int, str]:
 def main() -> int:
     if NEG.is_dir():
         shutil.rmtree(NEG)
-    NEG.mkdir(parents=True)
+    (NEG / u'原稿').mkdir(parents=True)
     for f in (F1, F2):
         shutil.copyfile(ROOT / f, NEG / f)
     pristine = {f: (NEG / f).read_bytes().decode("utf-8-sig") for f in (F1, F2)}

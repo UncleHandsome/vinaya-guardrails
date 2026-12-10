@@ -25,7 +25,7 @@ def locate(q):
             for a,b,txt,name in files:
                 if w in txt: return a,b,name,w
     return None
-F2=(ROOT/"如法推尋：僧伽憲政、法權審理與修復正義.txt").read_text(encoding="utf-8")
+F2=(ROOT/"原稿/如法推尋：僧伽憲政、法權審理與修復正義.txt").read_text(encoding="utf-8")
 rows=[(i+1,l) for i,l in enumerate(F2.split("\n")) if l.startswith("| **〔案例")]
 bad=[]
 for ln,l in rows:

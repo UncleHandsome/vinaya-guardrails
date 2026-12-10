@@ -14,7 +14,7 @@ def corpus(name):
     t="".join(norm(p.read_text(encoding="utf-8")) for p in sorted(d.glob("*.txt"))) if d.exists() else ""
     cache[name]=t; return t
 bad=[];tot=0
-for book in ("起心動念：四分律的心智顯微鏡與唯識解剖.txt","如法推尋：僧伽憲政、法權審理與修復正義.txt"):
+for book in ("原稿/起心動念：四分律的心智顯微鏡與唯識解剖.txt","原稿/如法推尋：僧伽憲政、法權審理與修復正義.txt"):
     L=(ROOT/book).read_text(encoding="utf-8").split("\n")
     for i,l in enumerate(L):
         if "部派之鏡" not in l: continue

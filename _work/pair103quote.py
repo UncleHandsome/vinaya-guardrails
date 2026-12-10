@@ -10,7 +10,7 @@ def norm(s):
     s=unicodedata.normalize("NFKC",s)
     return re.sub(r"[^\u4e00-\u9fff]","",s)
 corpus="".join(norm(p.read_text(encoding="utf-8")) for p in sorted(SRC.glob("*.txt")))
-F2=(ROOT/"如法推尋：僧伽憲政、法權審理與修復正義.txt").read_text(encoding="utf-8")
+F2=(ROOT/"原稿/如法推尋：僧伽憲政、法權審理與修復正義.txt").read_text(encoding="utf-8")
 rows=[(i+1,l) for i,l in enumerate(F2.split("\n")) if l.startswith("| **〔案例")]
 print("附錄二列數",len(rows))
 bad=[];low=[]

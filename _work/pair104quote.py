@@ -9,7 +9,7 @@ def norm(s):
     s=unicodedata.normalize("NFKC",s)
     return re.sub(r"[^\u4e00-\u9fff]","",s)
 corpus="".join(norm(p.read_text(encoding="utf-8")) for p in sorted(SRC.glob("*.txt")))
-F1=(ROOT/"起心動念：四分律的心智顯微鏡與唯識解剖.txt").read_text(encoding="utf-8")
+F1=(ROOT/"原稿/起心動念：四分律的心智顯微鏡與唯識解剖.txt").read_text(encoding="utf-8")
 L=F1.split("\n")
 blocks=[]
 for i,l in enumerate(L):

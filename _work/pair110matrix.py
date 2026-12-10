@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-L=(ROOT/"如法推尋：僧伽憲政、法權審理與修復正義.txt").read_text(encoding="utf-8").split("\n")
+L=(ROOT/"原稿/如法推尋：僧伽憲政、法權審理與修復正義.txt").read_text(encoding="utf-8").split("\n")
 def idx(pat):
     for i,l in enumerate(L):
         if pat in l: return i

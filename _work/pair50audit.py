@@ -20,8 +20,8 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 書身可由 PAIR50BOOKS 指到別夾（負測器植病之用）；語料仍取 ROOT。
 BDIR = os.environ.get("PAIR50BOOKS") or ROOT
-BOOKS = [u"起心動念：四分律的心智顯微鏡與唯識解剖.txt",
-         u"如法推尋：僧伽憲政、法權審理與修復正義.txt"]
+BOOKS = [u"原稿/起心動念：四分律的心智顯微鏡與唯識解剖.txt",
+         u"原稿/如法推尋：僧伽憲政、法權審理與修復正義.txt"]
 CN = {u"一": 1, u"二": 2, u"三": 3, u"四": 4, u"五": 5, u"六": 6,
       u"七": 7, u"八": 8, u"九": 9, u"十": 10}
 RX_HEAD = re.compile(u"^[^，。、：；！？\\s]{0,16}卷(第?[一二三四五六七八九十]+)")

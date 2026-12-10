@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = Path(os.environ.get("PAIR50BOOKS", str(ROOT)))
-F1 = BASE / "起心動念：四分律的心智顯微鏡與唯識解剖.txt"
+F1 = BASE / "原稿/起心動念：四分律的心智顯微鏡與唯識解剖.txt"
 
 RX_SEC = re.compile(r"^#{2,4}\s*(第[一二三四五六七八九十]+節.*)$")
 RX_CARD = re.compile(r"^#{3,5}\s*【案卷\s*([0-9]+)([A-Z]?)】")

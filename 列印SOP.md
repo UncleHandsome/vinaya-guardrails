@@ -428,7 +428,11 @@ python -X utf8 _work/pair118check.py --neg    # 回植針 599 逮 599
 
 - 一次性工作器 1333 支（保留現役 31）→ `_archive/清創20261210/_work/`；清冊 `_archive/清理20261210/一次性工作器清冊_20261210.md`。
 - 中間產物 391 檔（png／log／暫存）→ `_archive/清理20261210/_work/`；清冊 `_archive/清理20261210/中間產物清冊_20261210.md`。
-- 校勘過程原稿 12 檔（hf1/hf2、l1/l2、qf1/qf2、r1/r2、new ru／ru 2／qx／hu lan）→ 根目錄 `原稿/`（第 222 波，已入 `.gitignore`，不入庫；逐檔核過無現役引用）。`ver38/ver39…修正版.md` 仍留根目錄，係 build38/39 之 SRC。
+- 校勘過程稿 12 檔（hf1/hf2、l1/l2、qf1/qf2、r1/r2、new ru／ru 2／qx／hu lan）→ `_archive/校勘過程稿_20261211/`（第 223 波修正：第 222 波誤置 root `原稿/`；此處才是書稿資料夾，過程稿不入庫；逐檔核過無現役引用）。`ver38/ver39…修正版.md` 仍留根目錄，係 build38/39 之 SRC。
+- **第 223 波：四本正本由 root 移入 `原稿/`**，`.gitignore` 取消忽略 `/原稿/`（正本入庫）；產器與 27 支現役尺的路徑同步改指 `原稿/檔名`，neg 尺的備份軸改建 `NEG/原稿/` 子目錄，`hulan_path.py` 搜尋順序加 `原稿/`。搬後 28 尺全綠、雙星三式重建（179/484、303/515、485/1000）。
+- `_archive/` 59 檔已追蹤者以 `git rm --cached` 逐名自索引移除（磁碟 2,979 檔仍在，`.gitignore` 已忽略）。
+- root 舊 docx 兩份（`佛陀的護欄_追蹤修訂版.docx`、`佛陀的護欄_修訂版.docx`，2026-11-02、無引用、未追蹤）→ `_archive/舊docx_20261211/`。
+- root 兩個月前舊檔兩支（`verify_audit.py` 09-21、`文意梳理規劃.md` 10-09）→ `_archive/舊root檔_20261211/`；`recordsimp.py` 之 FILES 改指新址。SOP 內 `verify_audit.py` 之流程說明為歷史紀錄，該器已不在現役 28 尺。
 - 根目錄舊 md 29 檔（外路報告／候裁／舊規劃，334,282 B）→ `_archive/舊md_20261210/`；清冊 `_archive/清理20261210/舊md清冊_20261210.md`。保留 7 檔：`列印SOP.md`、`README.md`、`ver38/ver39…修正版.md`（build38/39 之 SRC）、`文意梳理規劃.md`（recordsimp／SOP 引用）、`如法推尋_執事備查副冊_C-Suppl.md`、`雙子星交接.md`。
 - 舊 PDF 36 份 → `_archive/舊PDF_20261210/`；根 `PDF/` 只留現役交付 10 份，中介 8 份留 `_print/PDF/`。
 - git 清檔 127 份（`_work` 一次性 txt／log／csv／probe 114＋`_book` 13）→ `_archive/清理20261210/git清檔/`，git 記 D；正本、語料、現役尺與依賴、產器、SOP 俱留。

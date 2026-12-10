@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-F2=(ROOT/"如法推尋：僧伽憲政、法權審理與修復正義.txt").read_text(encoding="utf-8").split("\n")
+F2=(ROOT/"原稿/如法推尋：僧伽憲政、法權審理與修復正義.txt").read_text(encoding="utf-8").split("\n")
 CN={c:i for i,c in enumerate("一二三四五六七八九",1)}
 def cn2i(s):
     s=s.replace("第","").strip()

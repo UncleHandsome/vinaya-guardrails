@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = Path(os.environ.get("PAIR50BOOKS", str(ROOT)))
-F2 = BASE / "如法推尋：僧伽憲政、法權審理與修復正義.txt"
+F2 = BASE / "原稿/如法推尋：僧伽憲政、法權審理與修復正義.txt"
 
 RX_BLOCK = re.compile(r"^###\s*第([一二三四])板塊[：:](.*?)（專題\s*([0-9、\s]+)）\s*$")
 RX_TOPIC = re.compile(r"^#{3,5}\s*〔專題\s*(\d+)〕")

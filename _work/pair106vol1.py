@@ -28,7 +28,7 @@ def locate(q):
             for a,b,txt,name in files:
                 if w in txt: return a,b,name,w
     return None
-L=(ROOT/"起心動念：四分律的心智顯微鏡與唯識解剖.txt").read_text(encoding="utf-8").split("\n")
+L=(ROOT/"原稿/起心動念：四分律的心智顯微鏡與唯識解剖.txt").read_text(encoding="utf-8").split("\n")
 bad=[]
 for i,l in enumerate(L):
     if l.startswith("> **「") and i+1<len(L) and "——" in L[i+1]:

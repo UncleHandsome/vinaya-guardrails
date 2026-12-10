@@ -21,8 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BASE = Path(os.environ.get("PAIR50BOOKS", str(ROOT)))
 BOOKS = [
-    BASE / "起心動念：四分律的心智顯微鏡與唯識解剖.txt",
-    BASE / "如法推尋：僧伽憲政、法權審理與修復正義.txt",
+    BASE / "原稿/起心動念：四分律的心智顯微鏡與唯識解剖.txt",
+    BASE / "原稿/如法推尋：僧伽憲政、法權審理與修復正義.txt",
 ]
 
 # 逐字律文之特徵（出現其一即疑為逐字）
