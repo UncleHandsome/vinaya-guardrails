@@ -22,7 +22,7 @@ ROOT = HERE.parent
 NEG = HERE / "_neg83"
 F1 = "起心動念：四分律的心智顯微鏡與唯識解剖.txt"
 F2 = "如法推尋：僧伽憲政、法權審理與修復正義.txt"
-SENT = "> 守得住門檻的清淨，才容得下大千的生機；"
+SENT = "本書旨在探討出家僧團內部之法權運作、正當程序與過失修復的制度邊界。"
 CARD = "> **〔部派之鏡・顧影自憐〕** 化地部《五分律》卷第十四（比丘尼單提）云：「**爾時諸比丘尼自作己像。**」"
 
 
@@ -61,17 +61,17 @@ def main() -> int:
     else:
         (NEG / F2).write_bytes(txt.replace(SENT, SENT + "\r\n>\r\n" + SENT, 1).encode("utf-8-sig"))
         rc, out = run("pair76dup.py")
-        hit = rc == 1 and "守得住門檻" in out
+        hit = rc == 1 and SENT[:24] in out
         print("  %s 針『p.44 重出』→ rc=%d｜%s"
               % ("✓ 逮" if hit else "✗ 漏", rc,
-                 next((l.strip() for l in out.split("\n") if "守得住門檻" in l), "無報")))
+                 next((l.strip() for l in out.split("\n") if SENT[:24] in l), "無報")))
         if not hit:
             miss.append("p.44 重出")
         (NEG / F2).write_bytes(txt.encode("utf-8-sig"))
 
     # 針二：p.76 鏡卡橫切原形
     txt = pristine[F1]
-    a = "##### 一、【現象層：高標上的旃檀木鉢與騰空的巨石】"
+    a = "#### 一、【現象層：行道見𤛓乳生疑與「法應爾」之開許】"
     if txt.count(a) != 1:
         print("✗ 針『p.76 鏡卡』層題未中")
         miss.append("p.76 鏡卡")

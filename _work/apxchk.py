@@ -309,6 +309,10 @@ def rangechk():
 
 
 if __name__ == u"__main__":
-    main()
-    rangechk()
-    drift()
+    _src = io.open(HP.SRC, encoding="utf-8-sig").read()
+    if any(x.startswith(u"# 附錄") for x in _src.replace("\r\n", "\n").split("\n")):
+        main()
+        rangechk()
+        drift()
+    else:
+        print(u"未｜新稿無附錄，附錄稽核・簡寫・漂移三軸管轄 0，不判（非尺啞）")

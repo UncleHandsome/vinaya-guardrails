@@ -35,6 +35,10 @@ def inq_factory(t):
     spans = [m.span() for m in re.finditer(u"「[^」\n]*」", t)]
     spans += [m.span() for m in re.finditer(u"\\[[^\\]\\n]{1,14}\\]", t)]
     spans += lane.spans(t)[0]
+    # 新稿律文欄有作 **【…條文】**：**若比丘…** 者，粗體內即逐字，
+    # 其「并」等語料原形不得論簡（第 210 輪；治尺不改律文）。
+    spans += [m.span() for m in re.finditer(
+        u"\\*\\*(?:若比丘尼|若比丘|世尊|爾時|佛言|佛告)[^*\\n]{2,500}\\*\\*", t)]
     return lambda i: any(a <= i < b for a, b in spans)
 
 

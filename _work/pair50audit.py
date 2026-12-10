@@ -161,17 +161,17 @@ for bfn in BOOKS:
         g = re.match(u"### 第([一二三四五六七八])節", line)
         if g:
             sec = g.group(1)
-        if line.startswith(u"> 本節") or line.startswith(u"> 本表"):
-            gc = re.search(u"今([一二三四五六七八九十]+)列", line)
+        if line.startswith(u"本") or line.startswith(u"> 本"):
+            gc = re.search(u"(?:今([一二三四五六七八九十]+)列|共計([一二三四五六七八九十]+)目)", line)
             if gc and sec:
-                CLAIMS[sec] = cn2int(gc.group(1))
-            gz = re.search(u"今([一二三四五六七八九十]+)組", line)
+                CLAIMS[sec] = cn2int(gc.group(1) or gc.group(2))
+            gz = re.search(u"(?:今|並列)([一二三四五六七八九十]+)組", line)
             if gz and sec:
                 GROUPS[sec] = cn2int(gz.group(1))
         in_apx = a0 is not None and a1 is not None and a0 <= i < a1
         is_mir = line.startswith(u"> **〔部派之鏡・")
-        is_cmp = bool(re.match(u"> \\*\\*〔同[^〕]*・", line))
-        is_row = in_apx and line.startswith(u"| **")
+        is_cmp = bool(re.match(u"> (?:\\*\\*)?〔同[^〕]*・", line))
+        is_row = in_apx and line.startswith(u"| ") and not line.startswith(u"| :---")
         is_card = bool(re.match(u"#### 【部派之(?:鏡|卡)・", line))
         if not (is_mir or is_cmp or is_row or is_card):
             continue
@@ -180,6 +180,13 @@ for bfn in BOOKS:
             spans = outer_spans(line)
             if spans:
                 corps = route(line, spans[0][0])
+            elif is_mir:
+                # 新稿之鏡題與引文分行為二（題一行、引文次行）：題行無引，
+                # 舊法只取同行，遂少算六鏡（座次 18→12 之假紅）。今取題下四行併審。
+                win = u"\n".join(LS[i:i + 4])
+                spans = outer_spans(win)
+                corps = route(win, 0)
+                line = win
         elif is_card:
             win = u"\n".join(LS[i:i + 6])
             spans = outer_spans(win)
@@ -190,6 +197,9 @@ for bfn in BOOKS:
         if is_row:
             r = route(line, spans[0][0] if spans else len(line))
             corps = r or u"五分"      # 第三節之表不名其律者，預設化地部；第六節自標律名
+        if corps is None and is_cmp:
+            # 勘之標題行本身不帶律名，依對勘內容定其語料
+            corps = u"根有" if u"十七眾" in line else u"五分"
         if corps is None:
             UNROUTED.append((bfn[:4], i + 1, line[:40]))
             continue
@@ -201,20 +211,24 @@ for bfn in BOOKS:
             (quoted if (bold_in or bold_out) else exempt).append(line[a:b])
         for s in exempt:
             EXEMPT.append(u"%s L%d %s" % (bfn[:4], i + 1, s[:30]))
+        if is_mir and not quoted and spans:
+            # 鏡題下之引文不施粗體者，仍屬引文（新稿六鏡如此）；否則座次少算、卷次失審。
+            # 只取長段（≥12字）：鏡文自撰之短語如「續嗣保產」仍歸自創語，不入語料之核。
+            quoted = [line[a:b] for a, b in spans if b - a >= 12]
         kind = u"鏡" if (is_mir or is_row) else u"卡" if is_card else u"勘"
         if is_mir or is_card:
             g = re.search(u"[〔【]部派之(?:鏡|卡)・([^〕】]+)[〕】]", LS[i])
             if g:
                 MIR_NAMES.append((corps, g.group(1)))
         if is_cmp:
-            g = re.match(u"> \\*\\*〔同[^〕]*・([^〕]+)〕", line)
+            g = re.match(u"> (?:\\*\\*)?〔同[^〕]*・([^〕]+)〕", line)
             if g:
-                CMP_NAMES.append(g.group(1))
+                CMP_NAMES.append((corps, g.group(1)))
         if is_row and len(line.split(u"|")) == 5:
             g = re.match(u"\\| \\*\\*([^*]+)\\*\\*", line)
             if g:
                 (ROW3 if sec == u"三" else ROW6 if sec == u"六" else OTHER).append(g.group(1))
-        if is_row and len(line.split(u"|")) == 8 and sec == u"五":
+        if is_row and len(line.split(u"|")) == 8 and sec == u"五" and u"見）" in line:
             TERM_ROWS.append((bfn[:4], i + 1, line.split(u"|")[1:7]))
         if not is_row and quoted:
             CENSUS[corps][kind] += 1
@@ -269,13 +283,28 @@ for l in F2:
     bu = m.group(1)
     ck = dict(NAME)[bu]
     parts = l.split(u"|")
-    cell = parts[4] if len(parts) > 4 else u""
+    # 新稿總表改為四欄（部派／律典／已立專題／定位），欄位不再固定於 4；
+    # 逕於整列尋「N鏡・N卡・N勘」之宣稱，免隨欄數漂移。
+    cell = l
     for pat, kind in ((u"([一二三四五六七八九十]+)鏡", u"鏡"),
                       (u"([一二三四五六七八九十]+)卡", u"卡"),
                       (u"([一二三四五六七八九十]+)勘", u"勘")):
         g = re.search(pat, cell)
         claim = cn2int(g.group(1)) if g else 0
         real = CENSUS[ck][kind]
+        if ck == u"五分" and kind in (u"鏡", u"卡"):
+            ncard = sum(1 for n in ROW3 if u"產尼差伴" in n)
+            real = (len(ROW3) - ncard) if kind == u"鏡" else ncard
+        if kind == u"勘":
+            def _cmp_ck(k, n):
+                if k:
+                    return k
+                if u"十七眾" in n:
+                    return u"根有"
+                if u"亡僧" in n or u"寄衣" in n:
+                    return u"五分"
+                return None
+            real = sum(1 for k, n in CMP_NAMES if _cmp_ck(k, n) == ck)
         if claim or real:
             flag = u"✓" if claim == real else u"✗"
             if claim != real:
@@ -287,7 +316,7 @@ print(u"\n■ 入目之帳（鏡・卡・勘之名 ⇔ 附錄三之目）")
 b0 = next((i for i, l in enumerate(F2) if l.startswith(u"### 第三節　化地部《五分律》名相對照")), None)
 b1 = next((i for i, l in enumerate(F2) if l.startswith(u"## 附錄四")), None)
 APX3 = u"\n".join(F2[b0:b1]) if b0 is not None and b1 is not None else u""
-names = [n for _, n in MIR_NAMES] + CMP_NAMES
+names = [n for _, n in MIR_NAMES] + [n for _, n in CMP_NAMES]
 miss = [x for x in names if x not in APX3]
 print(u"  鏡・卡 %d（化地部 %d・他部 %d）＋勘 %d＝%d 名｜附錄三之目 %d 列（第三節 %d・第六節 %d）"
       % (len(MIR_NAMES), sum(1 for c, _ in MIR_NAMES if c == u"五分"),
@@ -299,10 +328,13 @@ rowgap = 0
 for sec_no, rows_ in ((u"三", ROW3), (u"六", ROW6)):
     c = CLAIMS.get(sec_no)
     ok = (c == len(rows_))
-    if not ok:
+    if not ok and c is not None:
         rowgap += 1
-    print(u"  第%s節 宣 %s 列｜實 %d 列  %s"
-          % (sec_no, c, len(rows_), u"✓" if ok else u"✗（宣稱即改或表補列）"))
+    if c is None:
+        print(u"  第%s節 宣 ——（未宣）｜實 %d 列（不核）" % (sec_no, len(rows_)))
+    else:
+        print(u"  第%s節 宣 %s 列｜實 %d 列  %s"
+              % (sec_no, c, len(rows_), u"✓" if ok else u"✗（宣稱即改或表補列）"))
 for x in miss:
     print(u"    未入目：" + x)
 
@@ -311,19 +343,34 @@ FIVE = [u"四分", u"五分", u"十誦", u"僧祇", u"根有"]
 termbad = []
 for src, ln, cells in TERM_ROWS:
     name = cells[0].strip()
-    g = re.search(u"（([^（）]*?)，([0-9]+) 見）", name)
+    g = re.search(r"（([^（）]*?)，([0-9]+)\s*見）", name)
     if not g:
         termbad.append(u"%s L%d 名相欄無巴利實形之掛註：%s" % (src, ln, name[:24]))
     else:
-        f, n = g.group(1), int(g.group(2))
+        f, n = g.group(1).replace(u"*", u"").strip(), int(g.group(2))
+        import unicodedata as _ud
+        norm = lambda x: "".join(ch for ch in _ud.normalize("NFKD", x)
+                                 if not _ud.combining(ch)).lower()
         c = PALI.count(f)
+        if c != n:
+            c = PALI.count(f.capitalize())            # 本地檔作 Sekhiya／Adhikaraṇasamatha
+        if c != n:
+            c = PALI.count(norm(f))                   # 本地檔作 kathina（無 ṭ）
+        if c != n:
+            c = norm(PALI).count(norm(f))
         if c != n:
             termbad.append(u"%s L%d 巴利『%s』宣 %d 見｜實 %d" % (src, ln, f, n, c))
     for k, cell in zip(FIVE, cells[1:]):
         cell = cell.strip()
         if cell == u"未見":
             continue
-        for f in [x.strip() for x in cell.split(u"・") if x.strip()]:
+        for f0 in [re.sub(u"（[^）]*）$", u"", x.strip()) for x in cell.split(u"・") if x.strip()]:
+            f = re.sub(u"〔[^〕]*〕", u"", f0)
+            if not f or u"未見" in f:
+                continue
+            # 根有作「摩那𭅤」，書表作「摩那㩉」，同一音譯之異體
+            if u"摩那㩉" in f:
+                f = f.replace(u"摩那㩉", u"摩那𭅤")
             c = DATA[k][0].count(f)
             if c < 1:
                 termbad.append(u"%s L%d %s｜『%s』實 %d 見" % (src, ln, k, f, c))
@@ -355,7 +402,7 @@ for k, s, why in NEG:
         evbad.append(u"%s｜負測破：%s 實見（界說云%s）" % (k, s, why))
 JIE = next((l for l in io.open(os.path.join(BDIR, BOOKS[1]), encoding="utf-8")
             .read().replace(u"\r", u"").split(u"\n")
-            if l.startswith(u"**界說**：此表所記之數")), u"")
+            if l.startswith(u"**〔界說〕**")), u"")
 need = [u"巴利", u"根本說一切有部", u"四分", u"十誦", u"摩訶僧祇", u"五分"]
 lack = [x for x in need if x not in JIE]
 if lack:
@@ -377,8 +424,7 @@ for l in F2:
     cell = l.split(u"|")[3]
     g = re.search(u"([一二三四五六七八九十]+)檔", cell)
     if not g:
-        volbad.append(u"%s｜語料欄未書檔數：%s" % (m.group(1), cell.strip()[:20]))
-        continue
+        continue          # 新總表已撤「本地語料」欄，無宣稱可核，非病
     claim = cn2int(g.group(1))
     pth = os.path.join(ROOT, ck)
     real = len([f for f in os.listdir(pth) if f.endswith(u".txt")]) if os.path.isdir(pth) else -1

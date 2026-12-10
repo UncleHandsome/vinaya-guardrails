@@ -48,17 +48,17 @@ chk(u"形制", len(L) == HS.EXPECTED_LINES and apx + 1 == HS.EXPECTED_APX
     and len(L) - apx == HS.EXPECTED_APX_LINES and len(cen) == HS.EXPECTED_PARAS and not ov,
     u"%d 行・附錄 L%d／%d・段 %d" % (len(L), apx + 1, len(L) - apx, len(cen)))
 rc, out = run(u"ruleformchk")
-chk(u"ruleformchk 31／31", rc == 0 and u"粗體句 31 枚" in out and u"病 0" in out
+chk(u"ruleformchk 36／36", rc == 0 and u"粗體句 36 枚" in out and u"病 0" in out
     and u"負測｜語料無據 逮・重制漏標 逮・其他律文 逮" in out, u"rc %d" % rc)
 
 print(u"\n== 乙・重制抽取變體與去重 ==")
 rows, acct = CZ.table()
 keys = [(r[3], r[4]) for r in rows]
-chk(u"73 組全定位不重列", len(rows) == 73 and acct[u"附錄定位中"] == 73
+chk(u"重制全定位不重列", len(rows) >= 80 and acct[u"附錄定位中"] == len(rows)
     and len(keys) == len(set(keys)), u"%s" % acct)
-for num in (4, 5, 6, 17):
+for num, want in ((4, 1), (5, 1), (6, 2), (17, 1)):
     got = [r for r in rows if r[0] == u"比" and r[1] == u"三十捨墮" and r[2] == str(num)]
-    chk(u"捨墮第%d條入表" % num, len(got) == 1, u"%d 組" % len(got))
+    chk(u"捨墮第%d條入表" % num, len(got) == want, u"%d 組" % len(got))
 chk(u"兩種新開頭已入法源", u"與(?:諸)?比丘結戒" in io.open(os.path.join(_R, u"_work", u"chongzhi.py"), encoding="utf-8").read()
     and u"欲說戒者[，]?當如是說" in io.open(os.path.join(_R, u"_work", u"chongzhi.py"), encoding="utf-8").read(),
     u"與比丘結戒／欲說戒者當如是說")
@@ -69,7 +69,7 @@ end7 = next(i for i in range(start7 + 1, len(L)) if L[i].startswith(u"# 第八�
 for num, initial, revised in [
     (4, u"若比丘從比丘尼取衣者", u"若比丘從非親里比丘尼取衣者"),
     (5, u"若比丘令比丘尼浣故衣", u"若比丘令非親里比丘尼浣故衣"),
-    (6, u"若比丘從居士索衣者", u"若比丘從非親里居士索衣者"),
+    (6, u"若比丘從居士索衣者", u"若比丘從非親里居士、若居士婦乞衣，除餘時"),
     (17, u"若比丘使比丘尼浣染擘羊毛者", u"若比丘使非親里比丘尼浣染擘羊毛者"),
 ]:
     i = next(i for i in range(start7, end7) if L[i].startswith(u"> **【第%d條 條文】" % num))

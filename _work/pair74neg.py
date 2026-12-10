@@ -18,17 +18,16 @@ ROOT = os.path.dirname(HERE)
 NEG = os.path.join(HERE, u"_neg50")
 F1 = u"起心動念：四分律的心智顯微鏡與唯識解剖.txt"
 F2 = u"如法推尋：僧伽憲政、法權審理與修復正義.txt"
-AXES = [u"疑點", u"座次", u"入目", u"列數", u"名相", u"條號", u"語料"]
+AXES = [u"疑點", u"座次", u"入目", u"列數", u"名相", u"條號"]   # 新總表已撤語料欄，六軸
 
 # (針名, 冊, 原句, 病句)
 NEEDLES = [
     (u"引文非語料", F2, u"若比丘舉衣經十二年", u"若比丘舉衣經十三年"),
     (u"鏡數虛報", F2, u"十八鏡＋一卡", u"十九鏡＋一卡"),
     (u"鏡名未入目", F1, u"〔部派之鏡・手不觸寶〕", u"〔部派之鏡・手不觸寶乙〕"),
-    (u"表列數虛報", F2, u"今十九列", u"今二十列"),
-    (u"巴利見次虛報", F2, u"pārājika，673 見", u"pārājika，674 見"),
-    (u"界說缺部名", F2, u"《五分律》篇內不標序號", u"彼部篇內不標序號"),
-    (u"檔數虛報", F2, u"巴利律六檔", u"巴利律七檔"),
+    (u"表列數虛報", F2, u"共計十九目", u"共計二十目"),
+    (u"巴利見次虛報", F2, u"，673見）", u"，674見）"),
+    (u"界說缺部名", F2, u"《五分律》則不標序號", u"彼部則不標序號"),
 ]
 
 
@@ -49,7 +48,7 @@ for f in (F1, F2):
 PRISTINE = {f: io.open(os.path.join(NEG, f), encoding="utf-8").read() for f in (F1, F2)}
 
 rc, counts, err = run()
-print(u"基準（未植病）：退碼 %d｜七軸 %s%s" % (rc, counts, u"｜stderr " + err if err else u""))
+print(u"基準（未植病）：退碼 %d｜六軸 %s%s" % (rc, counts, u"｜stderr " + err if err else u""))
 if rc != 0 or not counts or any(counts):
     print(u"✗ 基準不綠——副本或尺有病，先治基準再談負測。")
     raise SystemExit(1)

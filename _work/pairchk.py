@@ -127,7 +127,13 @@ def check(lines, upto, btab=None):
 
 def main():
     lines = io.open(HP.SRC, encoding="utf-8-sig").read().replace("\r\n", "\n").split("\n")
-    apx = next(i for i, s in enumerate(lines) if s.startswith(u"# 附錄"))
+    apx = next((i for i, s in enumerate(lines) if s.startswith(u"# 附錄")), len(lines))
+    if not any(u"甲部第" in s for s in lines[:apx]):
+        neg0 = ntest()
+        print(u"管轄｜稱『甲部第N條』0 枚（新稿改為篇名＋漢序，無此表述）")
+        print(u"負測｜%s" % neg0)
+        print(u"未｜甲部條號對應軸管轄 0，不判（非尺啞；負測仍中方可信）")
+        return 0 if neg0.endswith(u"俱合") else 1
     ft = canonseg.formulas(u"甲三十捨墮之篇")
     ok, doubt, lost, hits, nb, weak, noted = check(lines, apx, btab=ft)
     print(u"管轄｜稱『甲部第N條』%d 枚（合 %d・弱證 %d・已註 %d・未定位 %d・可疑 %d）｜比端 %d 條・一條諸式共 %d 句" % (

@@ -18,10 +18,11 @@ L = raw.split(u"\r\n")
 CJK = re.compile(u"[一-鿿]")     # 與 facecount.py（母數冊）同一口徑，歷輪之數方可比
 REF = re.compile(u"第([〇零一二三四五六七八九十百]{1,3})章案例([〇零一二三四五六七八九十百]{1,3})")
 ai = [i for i, s in enumerate(L) if s.startswith(u"# 附錄")]
-assert len(ai) == 1, u"附錄起點 %d 處" % len(ai)
+assert len(ai) in (0, 1), u"附錄起點 %d 處" % len(ai)
+apx = ai[0] if ai else len(L)   # 新稿無附錄：正文至檔尾
 allh = sum(len(CJK.findall(s)) for s in L)
-body = sum(len(CJK.findall(s)) for s in L[:ai[0]])
-ncase = sum(1 for s in L if s.startswith(u"#### 案例"))
+body = sum(len(CJK.findall(s)) for s in L[:apx])
+ncase = sum(1 for s in L if re.match(u"^#{3,4} 案例", s))   # 新稿 H3/H4 俱認
 nref = len(REF.findall(raw))
 cr, lf = raw.count(u"\r"), raw.count(u"\n")
 s = u"行 %d｜CR %d LF %d｜案例 %d｜引針字樣 %d（全檔凡『第N章案例M』，含附錄・指針之數以 apxchk 為法源）｜印面漢字 含附錄 %d／不含附錄 %d" % (

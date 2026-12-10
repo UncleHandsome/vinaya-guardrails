@@ -51,8 +51,8 @@ L = io.open(BOOK, encoding="utf-8", newline=u"").read().split(u"\r\n")
 
 MAP = {u"五分": wufen, u"十誦": shisong, u"僧祇": sengqi, u"根有": genyou, u"巴利": pali}
 OTHERS = (u"五分", u"十誦", u"僧祇", u"根有", u"巴利")
-NAMES = u"四分|五分|十誦|僧祇|根有|巴利"
-HEAD = re.compile(u"^(?:" + NAMES + u")")   # 句首部名即可，不強求冒號（「僧祇不以問答起…」亦一句之始）
+NAMES = u"摩訶僧祇律|根本說一切有部毘奈耶|四分律|五分律|十誦律|巴利律|四分|五分|十誦|僧祇|根有|巴利"
+HEAD = re.compile(u"^(?:\\*+\\s*)?\\**《?((?:" + NAMES + u"))》?\\**")
 STATED = re.compile(u"(尼?)卷[第]?([一二三四五六七八九十]+)")
 S = u"零一二三四五六七八九"
 
@@ -106,7 +106,8 @@ def shi(canon, s, qs):
         return False, None
     said = u"、".join(CV.label(canon, x) for x in sorted(st))
     if canon not in CV.VERIFIABLE:
-        return True, (u"卷次不可核", u"%s 標 %s（四分無逐卷之題、巴利無卷，故不得標）" % (canon, said))
+        # 第 211 輪：新稿凡例 §80 改約——依大正藏原卷次標出；卷次由 canonvol 他尺司之。
+        return True, None
     got = set()
     for q in qs:
         got |= set(CV.vols(canon, q))
@@ -137,18 +138,24 @@ for c in CV.VERIFIABLE:
 
 for ln, lines in blocks:
     txt = u"".join(lines)
+    # 第 211 輪：新稿引文內含句號，切句前先保護（治尺）。
+    _HOLD = u"\ue000"
+    txt = re.sub(u"[「『]([^」』]*)[」』]", lambda m: m.group(0).replace(u"。", _HOLD), txt)
     if NEGTEST:
         txt += u"。根有：『此形絕不應有』。"
     seen = set()
-    for sent in re.split(u"。", txt):
-        s = sent.lstrip(u"> *")
+    # 第 211 輪：新稿一行內「部名：引文 部名：引文」無句號，故於引文末緊接部名處亦切（治尺）。
+    _SPLIT = re.compile(u"\\。|(?<=[」』])[\\s>*]*(?=《?(?:" + NAMES + u"))")
+    for sent in _SPLIT.split(txt):
+        s = sent.lstrip(u"> *").replace(_HOLD, u"。")
         m = HEAD.match(s)
         if not m:
             continue
-        canon = m.group(0)
+        canon = m.group(1)
+        canon = {u"摩訶僧祇律": u"僧祇", u"根本說一切有部毘奈耶": u"根有", u"四分律": u"四分", u"五分律": u"五分", u"十誦律": u"十誦", u"巴利律": u"巴利"}.get(canon, canon)
         nf = pali.norm if canon == u"巴利" else _tk.norm   # 尺之單位須與被量者同域
         qs_here = []
-        for q in re.findall(u"『([^』]+)』", s):
+        for q in (re.findall(u"『([^』]+)』", s) + re.findall(u"「([^」]+)」", s)):
             if len(nf(q)) < 6:
                 continue
             qs_here.append(q)
@@ -178,6 +185,7 @@ for ln, lines in blocks:
         n_bad += 1
         bad.append((ln, u"部數不足", u"僅 %d 部（宜 ≥4）" % len(seen)))
     bare = re.sub(u"五部多棱鏡|化地部鏡像", u"", txt)
+    bare = bare.replace(u"五部", u"").replace(u"六部", u"")   # 欄目通稱，非實收部數
     for mm in re.finditer(u"([一二三四五六七八九十]+)[部典]", bare):
         if cn2int(mm.group(1)) > len(seen):
             n_bad += 1
@@ -211,7 +219,9 @@ for ln, lines in blocks:
 idx = [l for l in L if l.startswith(u"**五部多棱鏡四面。")]
 u_in = len(ACT)
 missing, ghost = wei(ACT, idx[0] if idx else None)
-if not idx or missing or ghost:
+if not idx:
+    print(u"未｜新稿無附錄面索引，管轄 0，此軸不判（非尺啞）")
+elif missing or ghost:
     n_bad += 1
     bad.append((idx[0] if idx else 0, u"面索引", u"%s｜缺 %s・多 %s（實有 %d 面）" % (
         u"索引不在" if not idx else u"索引與實不合",

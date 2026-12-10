@@ -142,7 +142,10 @@ def outline_pairs(lines):
             continue
         m = re.match(r"^(#{1,6})\s+(\S.*)$", l.strip())
         if m:
-            out.append((len(m.group(1)), re.sub(r"[*`]", "", m.group(2)).strip()))
+            t = re.sub(r"[*`]", "", m.group(2)).strip()
+            if t.startswith(u"【全書標準總目錄"):
+                continue          # 目錄頁自身之題：不入梯、不入書籤（印面另立「目　　錄」）
+            out.append((len(m.group(1)), t))
     return out
 
 
@@ -188,8 +191,8 @@ BOOKS = [
     dict(key="2", short=u"如法推尋",
          file=u"如法推尋：僧伽憲政、法權審理與修復正義.txt",
          subtitle=u"僧伽憲政、法權審理與修復正義", subtitle2=u"法制卷·制度憲政學",
-         motto1=u"給權力套上鎖鏈　給跌倒者回家的階梯",
-         motto2=u"案結諍平，法架自捨　正法久住，天下無事",
+         motto1=u"權力有界，程序不偏；過失有階，歸復有途",
+         motto2=u"案結諍平，法架自捨；正法久住，僧團和合",
          out=u"如法推尋_僧伽憲政法權審理與修復正義_",
          sister=u"起心動念",
          vol=u"卷 二", vol_cn=u"法 制 卷", seal=chr(0x548C),          # 和
@@ -203,6 +206,14 @@ b38.PRINT_CSS = b38.PRINT_CSS + (
     "h2 { break-before: page; }\n"
     ".part-open + h2 { break-before: avoid; }\n"
     ".part-open { break-after: avoid; }\n"
+    "/* 內文 13.2→14pt 後，標題階梯須同步上移（h5 13.4・h4 14.0 本與內文同級或更小），"
+    "否則款・目反小於正文。只在本冊覆寫，不改護欄共用之 build38 基准。*/\n"
+    "h3 { font-size: 16.2pt; }\n"
+    "h4 { font-size: 15.4pt; }\n"
+    "h5, h6 { font-size: 14.8pt; }\n"
+    "h1 + p { font-size: 14pt; }\n"
+    "table { font-size: 12.8pt; }\n"
+    "pre { font-size: 12.2pt; }\n"
     "/* 一字心印（原 TeX display math・產物層化）*/\n"
     ".onechar { text-align: center; font-weight: 700; letter-spacing: .18em;"
     " margin: 1.5em 0 1.1em; }\n"
@@ -326,14 +337,17 @@ b38.audit_headings = audit_headings        # 兩冊之標題覆核取折異體�
 # ── 目錄頁碼：法源一本（正文標題），頁碼在產物層反查印面後注入 ──────────────
 TOC_HEAD = re.compile(u"^#{1,2}\\s*【全書標準總目錄】")
 b38.skip_in_toc = lambda lvl, title: str(title).startswith(
-    (u"【全書五篇二十章結構全貌圖", u"【全書四篇十二章結構全貌圖", u"【全書標準總目錄", u"目　　錄"))
-CARD_T = re.compile(u"[【\\[](?:制度)?案卷")
+    (u"【全書五篇二十章結構全貌圖", u"【全書四篇十二章結構全貌圖", u"【全書標準總目錄", u"目　　錄",
+     # 卷二新稿之卷首提撕與篇導航：作者目錄不入帳（章末指針仍入）
+     u"【章首提撕", u"【第四篇導航", u"【第五篇開卷導語", u"【檢索對照指針"))
+CARD_T = re.compile(u"[【\\[](?:制度)?(?:案卷|子案)")
 
 # ── 目錄行覆寫：長條**折行**，不縮字 ────────────────────────────────────────
 # build38.toc_line 遇超長條目即按比例縮字，本冊三條案卷卡遂排成 9.3／10.0／10.4pt，
 # 破其自報之下限 10.5（第十四波實測）。目錄之細字仍是印面之細字，往册已結之
 # 『細字一案』同一病根，故治在產生器（折行保級），不治在閾值（把下限放低即自欺）。
 TOC_BRK = u"：、（，；—|"          # 折點候選：語意界，切後各自成讀
+TOC_NB = u"（『「《〈〔【"           # 行末禁則：開括號、開引號不作行末（折於其後即成孤懸）
 TOC_TAIL_DOT = 3                  # 末行至少三點，否則頁碼貼死標題
 TOC_MAX_LINES = 3                 # 一條最多三行；仍不合者如實交舊路縮字並報警
 _toc_line_orig = b38.toc_line
@@ -359,7 +373,8 @@ def toc_line_split(lvl, title, page):
             return [t]
         if left == 1:
             return None
-        for i in [k for k, c in enumerate(t) if c in TOC_BRK and k < len(t) - 1][::-1]:
+        for i in [k for k, c in enumerate(t)
+                  if c in TOC_BRK and c not in TOC_NB and k < len(t) - 1][::-1]:
             if w(t[:i + 1]) <= room:
                 r = pack(t[i + 1:], left - 1)
                 if r:
@@ -389,8 +404,11 @@ b38.toc_line = toc_line_split
 
 
 def toc_entries(hds):
-    """條目＝篇(H1)・章(H2)・節(H3)＋案卷卡（H3/H4，卡名含【案卷】者）；款目一律歸三級。"""
-    hs = [(min(lv, 3), t, 0) for lv, t in hds if lv <= 3 or (lv == 4 and CARD_T.search(t))]
+    """條目＝篇(H1)・章(H2)・節(H3)＋案卷卡（H3/H4，卡名含【案卷】者）；款目一律歸三級。
+    目錄頁自身之題（【全書標準總目錄】）不入帳——否則印成無頁碼之孤兒行。"""
+    hs = [(min(lv, 3), t, 0) for lv, t in hds
+          if (lv <= 3 or (lv == 4 and CARD_T.search(t)))
+          and not t.strip().startswith(u"【全書標準總目錄")]
     return b38.prepare_toc_entries(hs)
 
 
@@ -417,14 +435,14 @@ def toc_pages_of(doc):
     return out
 
 
-HEAD_MIN_PT = 13.4          # 正文 12.96pt；H4 13.74・H3 14.73・H2 17.86・篇題 23（俱實測）
+HEAD_MIN_PT = 14.2          # 內文改 14pt 後實測正文約 13.79pt；H5 約 14.58・H4 15.17・H3 15.96・H2 17.86・篇題 23
 
 
 def locate(doc, heads, skip=()):
     """標題在**已印出之冊**中定物理頁：單調游標＋**逐行**立尺（行首＋字級下限）。
     舊法以全頁摺平字串求『包含』——正文之預告句『【第三章 衡平動機…】。』與真標題同形，
     遂先於真標題被逮（外路實測：目錄第三章印 26・H2 實在 27）。今以行為單位：行首須為
-    標題（摺平後之前綴）且該行字級 ≥ 13.4pt，正文之提稱句（12.96pt）自不入；五級以下
+    標題（摺平後之前綴）且該行字級 ≥ 14.2pt，正文之提稱句（約 13.79pt）自不入；五級以下
     （款・目）字級近正文，仍用舊法之全頁比對，免書籤漏收。
     `skip` 為目錄頁集——目錄行內含全書標題，不擯之則『自序』等卷首之題會誤指目錄自己那頁。"""
     txt, rows = [], []
@@ -523,6 +541,7 @@ def build(cfg):
     raw = io.open(src, encoding="utf-8-sig").read()
     lines = raw.replace("\r\n", "\n").split("\n")
     if SLIM and cfg["key"] == "2":
+        # 舊制：精簡本只削卷二附錄；卷一（含附錄）直用完整影印版，不另出精簡檔。
         k = next((i for i, l in enumerate(lines)
                   if re.match(u"^#{1,6}\\s*附錄[一二三四五六七八九十]", l)), None)
         if k is None:

@@ -33,7 +33,7 @@ FILES = sorted(glob.glob(os.path.join(ROOT, u"原文", u"*.txt")))
 
 P_CHU = re.compile(u"欲說戒者當如是說：(若比[丘尼])")
 P_CHONG = re.compile(
-    u"自今已去(?:(?:應|當)?如是[說結]戒|與(?:諸)?比丘結戒|欲說戒者[，]?當如是說)[：:](若比[丘尼])")
+    u"自今已去(?:(?:應|當)?如是[說結]戒|與(?:諸)?比丘結戒|欲說戒者[，]?當如是說)[：:]")
 PENALTIES = (u"波羅提提舍尼", u"尼薩耆波逸提", u"僧伽婆尸沙", u"波逸提",
              u"不共住", u"不定法", u"是法名悔過法", u"是名悔過法")
 # 篇聚之標：『(N竟)三十捨墮法之二』『一百七十八單提法之七』『九十單提法之三』
@@ -174,25 +174,25 @@ def pairs(lcs_min=LCS):
         for k, (s, e, _lead) in enumerate(chus):
             hi = chus[k + 1][0] if k + 1 < len(chus) else min(len(txt), e + 2600)
             a = formula_from(txt, s + len(u"欲說戒者當如是說："))
-            best_b, best_n, best_frag = None, -1, u""
+            local_seen = set()
             for m2 in P_CHONG.finditer(txt[e:hi]):
-                b = formula_from(txt, e + m2.start(1))
-                if a == b or bu(a) != bu(b):
+                lead_end = e + m2.end()
+                q = re.search(u"若比[丘尼]", txt[lead_end:min(hi, lead_end + 100)])
+                if not q:
+                    continue
+                b = formula_from(txt, lead_end + q.start())
+                if a == b or bu(a) != bu(b) or b in local_seen:
                     continue
                 n2, frag2 = lcs(a, b)
-                if n2 > best_n:
-                    best_b, best_n, best_frag = b, n2, frag2
-            if best_b is None:
-                continue
-            b, n, frag = best_b, best_n, best_frag
-            if n < lcs_min:
-                continue
-            key = (a, b)
-            if key in seen:
-                continue
-            seen.add(key)
-            res.append({"file": vn, "pin": pinjue(txt, s), "chu": a,
-                        "chong": b, "lcs": n, "frag": frag})
+                if n2 < lcs_min:
+                    continue
+                local_seen.add(b)
+                key = (a, b)
+                if key in seen:
+                    continue
+                seen.add(key)
+                res.append({"file": vn, "pin": pinjue(txt, s), "chu": a,
+                            "chong": b, "lcs": n2, "frag": frag2})
     out, seen = [], set()
     for p in supplement_pairs() + res:
         key = (p["chu"], p["chong"])

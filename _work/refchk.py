@@ -44,8 +44,8 @@ def num(s):
 
 NUM = re.compile(u"第([0-9]{1,3}|[〇零一二三四五六七八九十百]{1,4})條")
 RNG = re.compile(u"([0-9]{1,3}|[〇零一二三四五六七八九十]{1,4})\\s*(?:～|~|至|-)\\s*([0-9]{1,3}|[〇零一二三四五六七八九十]{1,4})")
-CHH = re.compile(u"^# 第(.+?)章")
-C4 = re.compile(u"^#### 案例([〇零一二三四五六七八九十百]+)：(.*)$")
+CHH = re.compile(u"^#{1,2} 第(.+?)章")
+C4 = re.compile(u"^#{3,5} 案例([〇零一二三四五六七八九十百]+)：(.*)$")
 REF = re.compile(u"第([〇零一二三四五六七八九十]{1,3})章案例([〇零一二三四五六七八九十百]{1,3})")
 UNIT = re.compile(u"【[^【】]*】")
 
@@ -113,7 +113,7 @@ apx0 = APPX[0] if APPX else len(L)
 bad = []
 nunit = nref = 0
 for i, s in enumerate(L):
-    if s.startswith(u"#### ") or i >= apx0:
+    if re.match(u"^#{3,5} ", s) or i >= apx0:
         continue
     us = []
     if u"防禦靶點" in s:
@@ -150,7 +150,7 @@ SECR = re.compile(u"第([〇零一二三四五六七八九十]{1,3})章第([〇�
 
 npr = npc = 0
 for i, t in enumerate(L):
-    if i >= apx0 or t.startswith(u"#### 案例"):
+    if i >= apx0 or re.match(u"^#{3,5} 案例", t):
         continue
     for m in SECR.finditer(t):
         npr += 1
@@ -202,7 +202,7 @@ for i, t in enumerate(L):
 CIR = u"①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
 CHAP = {}
 for i, s in enumerate(L):
-    m = re.match(u"^# 第([〇零一二三四五六七八九十百]{1,3})章", s)
+    m = re.match(u"^#{1,2} 第([〇零一二三四五六七八九十百]{1,3})章", s)
     if m:
         CHAP[num(m.group(1))] = i
 ks = sorted(CHAP)
@@ -210,7 +210,7 @@ SECB = {}
 for a, k in enumerate(ks):
     hi = CHAP[ks[a + 1]] if a + 1 < len(ks) else apx0
     secs = [(num(mm.group(1)), i) for i in range(CHAP[k], hi)
-            for mm in [re.match(u"^### ([〇零一二三四五六七八九十]{1,3})、", L[i])] if mm]
+            for mm in [re.match(u"^#{3,5} ([〇零一二三四五六七八九十]{1,3})、", L[i])] if mm]
     SECB[k] = (hi, dict(secs))
 def listed_in(segb, n1, n2):
     """該節之內是否具列此號：圈序・『第N條』・『（N）』・或覆蓋 n1～n2 之連段。"""
@@ -256,9 +256,9 @@ for i in range(apx0, len(L)):
 TIT = re.compile(u"([^，、（）「」『』—：0-9a-zA-Z#*\\s]{2,26}?)戒[（(](?:尼?)第(\\d+)條")
 tips = []
 for i, s in enumerate(L):
-    if not s.startswith(u"#### 案例"):
+    if not re.match(u"^#{3,5} 案例", s):
         continue
-    t = re.sub(u"^#### 案例[一二三四五六七八九十百]+[：:]", u"", s)
+    t = re.sub(u"^#{3,5} 案例[一二三四五六七八九十百]+[：:]", u"", s)
     for m in TIT.finditer(t):
         tt = m.group(1)
         if len(tt) < 4:
@@ -295,7 +295,7 @@ sh = fg & (n28[0][3] if n28 else set())
 print(u"  負測己｜把已改正之舊題『%s』還原，與第28條之題『%s』撞四字組 %s，逮 %s（宜逮）" % (
     _ft, n28[0][1] if n28 else u"—", u"／".join(sorted(sh))[:20], u"是" if sh else u"否"))
 assert n28 and sh, u"負測不逮：己軸抓不住舊病（第28條之題未入管轄，或相撞無效）"
-assert len(cases) >= 100 and npe >= 30, u"管轄已萎（案例 %d・節級指針 %d）——尺啞非綠" % (len(cases), npe)
+assert len(cases) >= 100 and (npe >= 30 or apx0 == len(L)), u"管轄已萎（案例 %d・節級指針 %d）——尺啞非綠" % (len(cases), npe)
 
 print(u"案例冊 %d 則｜片段 %d 處（含引針 %d）｜章節指 %d 處｜章名引 %d 處" % (len(cases), nunit, nref, npr, npc))
 print(u"管轄｜戊・附錄節級指針 %d 處（不合 %d）・己・同名案例題 %d 則，四字相撞 %d 對" % (

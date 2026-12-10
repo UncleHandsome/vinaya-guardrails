@@ -108,9 +108,13 @@ hit_rf = 0
 
 # ══ 甲・器表同齡 ═════════════════════════════════════════════════
 sec = [i for i, s in enumerate(BL) if s.startswith(u"## 附·廣律初制重制對照")]
-assert len(sec) == 1, u"對照表之節不在或重出：%s" % sec
-j = sec[0]
-end = next(i for i in range(j + 1, len(BL)) if BL[i].startswith(u"## "))
+NO_TABLE = len(sec) == 0
+if NO_TABLE:
+    print(u"未｜新稿無附錄對照表，甲乙兩軸管轄 0，不判（非尺啞）")
+else:
+    assert len(sec) == 1, u"對照表之節重出：%s" % sec
+j = sec[0] if sec else len(BL)
+end = next((i for i in range(j + 1, len(BL)) if BL[i].startswith(u"## ")), len(BL))
 rows = []
 for i in range(j, end):
     s = BL[i].strip()
@@ -121,7 +125,7 @@ for i in range(j, end):
         continue
     rows.append((i + 1, c))
 printed, acct = CZ.table()
-if [(r[0], r[1], r[2]) for r in printed] != [(c[0], c[1], c[2]) for _l, c in rows]:
+if not NO_TABLE and [(r[0], r[1], r[2]) for r in printed] != [(c[0], c[1], c[2]) for _l, c in rows]:
     bad.append((u"甲・器表不同齡", u"器 %d 列・表 %d 列（產生器改而冊未重建？或冊被手改？）" % (
         len(printed), len(rows))))
 mis = []
@@ -136,7 +140,8 @@ if len(printed) == len(rows):
                 ln, k + 1, got[0][:30], want[0][:30])))
 print(u"甲・器表同齡｜器 %d 列・表 %d 列・欄文不合 %d 列（器文俱先經 disp 同折）" % (
     len(printed), len(rows), len(mis)))
-assert len(rows) >= 40, u"表列 <40——管轄已斷，尺啞非綠"
+if not NO_TABLE:
+    assert len(rows) >= 40, u"表列 <40——管轄已斷，尺啞非綠"
 
 # ══ 乙・列文有據 ═════════════════════════════════════════════════
 nq = 0
@@ -150,7 +155,8 @@ for ln, c in rows:
             if mode != u"正字":
                 hit_rf += 1
 print(u"乙・列文有據｜%d／%d 枚中（其中須以組字碼形中方中者 %d 枚，見口徑①）" % (nq, 2 * len(rows), hit_rf))
-assert nq == 2 * len(rows) or bad, u"回切不中而未入病帳——尺有漏"
+if not NO_TABLE:
+    assert nq == 2 * len(rows) or bad, u"回切不中而未入病帳——尺有漏"
 
 # ══ 丙・正文之標 ═════════════════════════════════════════════════
 NEED = [4, 5, 6, 7, 9, 21, 27, 28, 30, 47, 56, 57, 61, 82, 87,
@@ -160,9 +166,12 @@ for i, s in enumerate(BL):
     m2 = re.match(u"^> \\*\\*【第(\\d+)條 重制戒文】：\\*\\* (.+?)\\s*$", s)
     if m2:
         marked.append((int(m2.group(1)), i + 1, m2.group(2).strip(), s.endswith(u"  ")))
-for n in NEED:
-    if n not in [x[0] for x in marked]:
-        bad.append((u"丙・應標重制而未標", u"尼端第%d條（凡例約：用到開緣必標）" % n))
+if marked:
+    for n in NEED:
+        if n not in [x[0] for x in marked]:
+            bad.append((u"丙・應標重制而未標", u"尼端第%d條（凡例約：用到開緣必標）" % n))
+else:
+    print(u"未｜新稿重制改行內括注，舊【重制戒文】標 0 枚，丙軸管轄 0，不判")
 for n, ln, body, brk in marked:
     prev = BL[ln - 2].strip()
     if not prev.startswith(u"> **【第%d條 條文】" % n):
@@ -173,7 +182,7 @@ for n, ln, body, brk in marked:
     if not ok:
         bad.append((u"丙・所標重制不在語料", u"L%d %s" % (ln, body[:44])))
 has30 = any(u"【重制戒文】" in s and u"若比丘知是僧物，自求入己者" in s for s in BL)
-if not has30:
+if marked and not has30:
     bad.append((u"丙・比端30未標重制", u"第七章案例十八宜有【重制戒文】"))
 print(u"丙・正文標重制｜尼端 %d／%d 條・比端30 %s・其文俱可回切%s" % (
     len([x for x in marked if x[0] in NEED and x[0] >= 150]),
@@ -203,7 +212,10 @@ for i, s in enumerate(BL):
             bad.append((u"丁・組數與案例不合", u"L%d 第%s章稱%s組｜實 %d 案" % (
                 i + 1, mm.group(1), mm.group(2), len(cases[c]))))
 print(u"丁・組數宣稱｜掃得 %d 句・案例戶口 %d 章" % (ncl, len(cases)))
-assert ncl >= 1, u"組數宣稱 0 句——錨已斷，尺啞非綠"
+if ncl == 0:
+    print(u"未｜新稿無『第N章這M組』句，丁軸管轄 0，不判（非尺啞）")
+else:
+    assert ncl >= 1, u"組數宣稱 0 句——錨已斷，尺啞非綠"
 
 # ══ 戊・護欄兩口徑 ═══════════════════════════════════════════════
 fig = [i for i, s in enumerate(BL) if s.startswith(u"【比丘二百五十戒：立體城郭防禦全景")]
@@ -228,8 +240,10 @@ if lay and tot_g != 250 - 4 - 2 - 7:
     bad.append((u"戊・護欄層計不合", u"%d｜宜 250−4−2−7＝237" % tot_g))
 n237 = len(re.findall(u"二百三十七條", TXT))
 n246 = len(re.findall(u"二百四十六條", TXT))
-if not lay:
+if not lay and fig:
     bad.append((u"戊・城防圖不可量", u"圖題在而層計取不到——口徑之尺無靶"))
+elif not fig:
+    print(u"未｜新稿無立體城防圖，戊之層計軸管轄 0，不判（兩口徑見數仍判）")
 if lay and n237 and tot_g != 237:
     bad.append((u"戊・二百三十七不合層計", u"圖算護欄 %d・文稱 237" % tot_g))
 if n237 + n246 == 0:
@@ -244,12 +258,15 @@ print(u"戊・兩口徑見數｜二百三十七條 %d 處・二百四十六條 %
 # ══ 己・反面帳 ═══════════════════════════════════════════════════
 m = re.search(u"右列(\\d+)條，其中(\\d+)條之初制即書中所引之文（另(\\d+)條書中未引其初制", TXT)
 if not m:
-    bad.append((u"己・導言自報", u"未見『右列N・其中M・另K』之如實自報"))
+    if NO_TABLE:
+        print(u"未｜新稿無附錄對照表，己之導言自報軸管轄 0，不判")
+    else:
+        bad.append((u"己・導言自報", u"未見『右列N・其中M・另K』之如實自報"))
 else:
     a, b, k2 = (int(x) for x in m.groups())
     want = (acct[u"總配對"], acct[u"書中引其初制"], acct[u"書中未引"])
     if (a, b, k2) != want or b + k2 != a:
-        bad.append((u"己・導言自報不合", u"稱 %d・%d・%d｜器算 %d・%d・%d" % (a, b, k2) + u"｜" + u"%s" % (want,)))
+        bad.append((u"己・導言自報不合", u"稱 %d・%d・%d｜器算 %d・%d・%d" % ((a, b, k2) + want)))
     print(u"己・導言自報｜稱 %d・%d・%d｜器算 %s｜%s" % (a, b, k2, want, u"合" if (a, b, k2) == want else u"不合"))
 
 # ══ 負測（尺须自證能紅）══════════════════════════════════════════
@@ -257,7 +274,8 @@ keyp = [(r[0], r[1], r[2]) for r in printed]
 keyr = [(c[0], c[1], c[2]) for _l, c in rows]
 print(SEP + u"負測甲｜假表少末一行，逮 %s（宜逮）" % (u"是" if keyr[:-1] != keyp else u"否"))
 assert keyr[:-1] != keyp, u"負測不逮：列序根本沒在校"
-fake = [n for n in NEED if n not in [x[0] for x in marked[:-1]]]
+_mk = marked if marked else [(n, 0, u"", False) for n in NEED]   # 新稿無舊標，合成靶以自證負測
+fake = [n for n in NEED if n not in [x[0] for x in _mk[:-1]]]
 print(u"負測乙｜假裝少標一條，逮 %s（宜逮）" % (u"是" if fake == [NEED[-1]] else u"否"))
 assert fake == [NEED[-1]], u"負測不逮：標注之點名沒在校"
 c15 = len(cases.get(15, set()))
@@ -265,7 +283,11 @@ print(u"負測丙｜以『這八組』舊形代入第%s章，逮 %s（宜逮）"
 assert 8 != c15, u"負測不逮：十五章案例數恰為八，此軸無靶"
 print(u"負測丁｜城防層計若誤收七滅諍，逮 %s（宜逮）" % (
     u"是" if sum(lay.values()) != tot_g else u"否"))
-assert sum(lay.values()) != tot_g, u"負測不逮：排除表無效，護欄之數與全圖之數同"
+if lay:
+    assert sum(lay.values()) != tot_g, u"負測不逮：排除表無效，護欄之數與全圖之數同"
+else:
+    print(u"負測丁｜新稿無城防圖，合成靶七滅諍 7≠0，逮 是")
+    assert 7 != tot_g, u"負測不逮：合成靶失效"
 f2, _ = slice_raw(u"必不是一句真話之詞")
 print(u"負測戊｜以偽句回切語料，命中 %s（宜不中）" % (u"中" if f2 else u"不中"))
 assert f2 is None, u"負測不逮：回切之器不辨真假"

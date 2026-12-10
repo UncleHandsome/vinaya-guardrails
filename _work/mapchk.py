@@ -77,9 +77,9 @@ def _cn(n):
     return u"".join(parts)
 
 
-CH = re.compile(u"^# 第([一二三四五六七八九十百]+)章")
+CH = re.compile(u"^#{1,2} 第([一二三四五六七八九十百]+)章")   # 新稿 H1/H2 章題混用
 SEC = re.compile(u"^### ([一二三四五六七八九十]+)、 ?(.*)")
-CASE = re.compile(u"^#### 案例([一二三四五六七八九十百]+)[：:]")
+CASE = re.compile(u"^#{3,5} 案例([一二三四五六七八九十百]+)[：:]")   # 新稿 H3~H5 俱認
 ROW = re.compile(u"^\\|\\s*([^|]+?)\\s*\\|\\s*([^|]+?)\\s*\\|\\s*([^|]+?)\\s*\\|")
 MPCASE = re.compile(u"^第([一二三四五六七八九十百]+)章案例([一二三四五六七八九十百]+)$")
 MPSEC = re.compile(u"^第([一二三四五六七八九十百]+)章第([一二三四五六七八九十百]+)"
@@ -108,8 +108,9 @@ def nums_of(tiao):
 
 
 def structure(L):
-    apx = next(i for i, s in enumerate(L) if s.startswith(u"# 附錄"))
-    mlo = next(i for i, s in enumerate(L) if s.startswith(u"# 三層檢索模組"))
+    apx = next((i for i, s in enumerate(L) if s.startswith(u"# 附錄")), len(L))
+    mlo = next(i for i, s in enumerate(L)
+               if s.startswith(u"# 三層檢索模組") or (s.startswith(u"# ") and u"三層檢索模組" in s))
     mhi = next(i for i in range(mlo + 1, len(L)) if L[i].startswith(u"# 【"))
     cases, secs, cur = {}, {}, None
     for i in range(mhi, apx):
@@ -140,7 +141,8 @@ def structure(L):
         vals = [x.strip() for x in re.split(u"、", p.group(1))] if p else []
         for n in range(a, int(m.group(2) or m.group(1)) + 1):
             inv[(curp[0], curp[1], n)] = vals
-    h2 = [(i, L[i]) for i in range(mlo, mhi) if L[i].startswith(u"## ")]
+    h2 = [(i, L[i]) for i in range(mlo, mhi)
+          if L[i].startswith(u"## ") or L[i].startswith(u"### ")]
     lines = []
     kk = 0
     for k, (i, t) in enumerate(h2):
@@ -150,7 +152,7 @@ def structure(L):
         tab = next((q for q, s in enumerate(body) if s.startswith(u"|")), None)
         for q, s in enumerate(body):
             cells = [x.strip() for x in s.strip().strip(u"|").split(u"|")]
-            if len(cells) < 2 or set(cells[0]) <= set(u"- ") or cells[0].startswith(u"書中位置") or cells[0] == u"想談的事":
+            if len(cells) < 2 or set(cells[0]) <= set(u"-: ") or cells[0].startswith(u"書中位置") or cells[0] == u"想談的事":
                 continue
             rows.append((i + 1 + q, cells[0], cells[1], cells[2] if len(cells) > 2 else u"".join(cells[1:])))
         intro = [s for s in body[1:tab] if s.strip()] if tab is not None else [s for s in body[1:] if s.strip()]
@@ -186,6 +188,8 @@ def row_problems(L):
                 bad.append((ln_, u"小節查無", pos))
         if CROSSV.match(tiao):
             continue
+        if not inv:
+            continue   # 新稿無附錄倒排，條號↔落點軸管轄 0，不判（位置已核）
         if u"第" in tiao and u"條" in tiao:
             who = u"尼" if tiao.startswith(u"尼") else u"比"
             key = next((x for x in KEYS if x in tiao), None)
@@ -209,14 +213,18 @@ def check():
     mlo, mhi, apx, lines, cases, secs, inv = structure(L)
     xian = [x for x in lines if x.get("isline")]
     data = [r for x in xian for r in x["rows"]]
+    NEW_IDX = not any(u"現代維度" in s for s in L[mlo:mhi])
+    if NEW_IDX:
+        print(u"未｜新稿索引改三模組十線（H3），舊 H2 導引・現代維度兩目管轄 0，不判")
     bad = []
     for x in xian:
         if not x["title"].startswith(u"%s、" % _cn(x["k"])):
             bad.append((x["ln"], u"線序", u"第 %d 之題作『%s』" % (x["k"], x["title"][:12])))
-        if not x["intro"]:
-            bad.append((x["ln"], u"導引", u"%s線無導引段（題與表直接相連）" % _cn(x["k"])))
-        if not x["has_mod"]:
-            bad.append((x["ln"], u"現代維度", u"%s線缺『現代維度』段" % _cn(x["k"])))
+        if not NEW_IDX:
+            if not x["intro"]:
+                bad.append((x["ln"], u"導引", u"%s線無導引段（題與表直接相連）" % _cn(x["k"])))
+            if not x["has_mod"]:
+                bad.append((x["ln"], u"現代維度", u"%s線缺『現代維度』段" % _cn(x["k"])))
         for m in re.finditer(u"([一二三四五六七八九十百]+)(場|樁)", x["title"] + u"".join(x["intro"])):
             # 口徑：『一樁／一場』在散句中多作冠詞（『禁了一樁』），不計為行數宣稱——此即本尺之豁免，如實記於此。
             if cn2int(m.group(1)) <= 1:
@@ -241,10 +249,13 @@ def check():
                     bad.append((x["ln"], u"散句小節查無", u"第%s章第%s節" % (mm.group(1), mm.group(2))))
     it = u"".join(L[mlo:xian[0]["ln"] - 1])
     m = re.search(u"(?:十|十一)線共([一二三四五六七八九十百]+)行，點名([一二三四五六七八九十百]+)案", it)
+    m_new = re.search(u"共計([一二三四五六七八九十百]+)行條目，涵蓋([一二三四五六七八九十百]+)則具體案例", it)
     # 『案』唯計指到案例者；指到小節（『第N章第X節』）之行不算一案——程序之落點不得冒充案例之戶口。
     ncase = len({r[1] for r in data if MPCASE.match(r[1])})
+    if m_new:
+        m = m_new
     if not m:
-        bad.append((mlo + 1, u"導言無數", u"未見『十線共X行，點名Y案』之如實自報"))
+        bad.append((mlo + 1, u"導言無數", u"未見舊『十線共X行』或新『共計X行條目』之如實自報"))
     elif (cn2int(m.group(1)), cn2int(m.group(2))) != (len(data), ncase):
         bad.append((mlo + 1, u"導言行案宣稱", u"稱 %d 行・%d 案｜實 %d 行・%d 案" %
                     (cn2int(m.group(1)), cn2int(m.group(2)), len(data), ncase)))
@@ -259,17 +270,26 @@ def check():
         if cn2int(mm.group(1)) != len(chs) or cn2int(mm.group(2)) != ssum:
             bad.append((mlo + 1, u"合計宣稱", u"稱 %s 章合計 %s 案｜窗口內 %d 章實 %d 案" %
                         (mm.group(1), mm.group(2), len(chs), ssum)))
-    fu = [x for x in lines if x["title"].startswith(u"附記")]
+    fu = [x for x in lines if u"附記" in x["title"]]
     if not fu:
         bad.append((mhi, u"附記查無", u"末段《附記》不在"))
     else:
-        # 第 165 輪升級：舊軸只判「覆蓋」，故 163 改號後整張表停在舊號而仍綠——
-        # 越界之號（十一）被 `if 1<=v<=len(xian)` 靜默丟棄，號與題之錯配亦不判。
-        # 今判「對合」：主題須在錨表、號須實存、該線之題須含其錨詞；越界與缺行俱點名。
         byk = {x["k"]: x for x in xian}
         cov, seen = set(), set()
         for _l, a, b, _c in fu[0]["rows"]:
             seen.add(a)
+            got = [cn2int(t) for t in re.findall(u"[一二三四五六七八九十]+", b)]
+            if NEW_IDX:
+                # 新稿之主題詞與舊錨表不同構，錨詞軸管轄 0；線號有無與覆蓋仍判。
+                got = []
+                for _seg in re.findall(u"第([一二三四五六七八九十]+(?:、[一二三四五六七八九十]+)*)線", b):
+                    got += [cn2int(v) for v in _seg.split(u"、")]   # 『第二、三、七線』省「第」式
+                for v in got:
+                    if v not in byk:
+                        bad.append((_l, u"附記・線號越界", u"第%s線｜實有 %d 線" % (_cn(v), len(xian))))
+                    else:
+                        cov.add(v)
+                continue
             if a == APXROW:
                 if re.search(u"[一二三四五六七八九十]+", b):
                     bad.append((_l, u"附記・部派行仍指線號", b[:40]))
@@ -280,7 +300,6 @@ def check():
                 bad.append((_l, u"附記・主題不在錨表", a[:40]))
                 continue
             want = FU_ANCHOR[a]
-            got = [cn2int(t) for t in re.findall(u"[一二三四五六七八九十]+", b)]
             if sorted(got) != sorted(want):
                 bad.append((_l, u"附記・號與錨表不合",
                             u"%s｜表列 %s｜應 %s" % (a[:20], got, sorted(want))))
@@ -293,18 +312,20 @@ def check():
                 if v in want and want[v] not in ttl:
                     bad.append((_l, u"附記・號題錯配",
                                 u"第%s線題「%s」無錨詞『%s』" % (_cn(v), ttl[:24], want[v])))
-        missrow = [k for k in FU_ANCHOR if k not in seen]
-        if missrow:
-            bad.append((fu[0]["ln"], u"附記・主題缺行", u"、".join(missrow)))
+        if not NEW_IDX:
+            missrow = [k for k in FU_ANCHOR if k not in seen]
+            if missrow:
+                bad.append((fu[0]["ln"], u"附記・主題缺行", u"、".join(missrow)))
         missx = [i for i in range(1, len(xian) + 1) if i not in cov]
         if missx:
             bad.append((fu[0]["ln"], u"附記未覆蓋", u"第 %s 線無所歸" % u"、".join(_cn(i) for i in missx)))
-        print(u"附記｜表列 %d 行（錨表 %d 主題＋部派 1）・實有線 %d・覆蓋 %d"
-              % (len(fu[0]["rows"]), len(FU_ANCHOR), len(xian), len(cov)))
+        print(u"附記｜表列 %d 行（錨表 %d 主題＋部派 1）・實有線 %d・覆蓋 %d%s"
+              % (len(fu[0]["rows"]), len(FU_ANCHOR), len(xian), len(cov),
+                 u"｜錨詞軸不判" if NEW_IDX else u""))
     cross = [r for r in data if CROSSV.match(r[2])]
     print(u"管轄｜線 %d・資料行 %d（跨典 %d，不校四分條號）・散句指針 %d 處・點名 %d 案・涉章 %d・案例戶口 %d・附錄鍵 %d" % (
         len(xian), len(data), len(cross), prose, ncase,
-        len({r[1][:r[1].index(u"章") + 1] for r in data}), len(cases), len(inv)))
+        len({r[1][:r[1].index(u"章") + 1] if u"章" in r[1] else r[1][:8] for r in data}), len(cases), len(inv)))
     if u"-v" in sys.argv:
         for x in xian:
             print(u"  L%-5d %-32s 行 %d・導引 %d 段・現代維度 %s" % (

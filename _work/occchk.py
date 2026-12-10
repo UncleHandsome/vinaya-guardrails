@@ -141,7 +141,7 @@ def ntest():
 
 def main():
     lines = io.open(HP.SRC, encoding="utf-8-sig").read().replace("\r\n", "\n").split("\n")
-    apx = next(i for i, s in enumerate(lines) if s.startswith(u"# 附錄"))
+    apx = next((i for i, s in enumerate(lines) if s.startswith(u"# 附錄")), len(lines))
     bad, rows = check(lines, apx)
     print(u"管轄｜甲丙入閘 %d 枚（附錄以外）・紅 %d・窗表 %d 座・語料 %d 字" % (
         len(rows), len(bad), len(canonseg.SEG), len(V)))

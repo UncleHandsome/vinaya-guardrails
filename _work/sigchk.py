@@ -91,7 +91,9 @@ for n, n_line in enumerate(V):
     if CANON.search(n_line) and UNVER.search(n_line):
         bing.append((n + 1, u"未覆核而掛冊號（凡例全書之約）", n_line.strip()[:60]))
 print(u"丙二｜全書 T 號 %d 枚・未覆核之稱 %d 行｜同句共見須 0" % (_n_can, _n_unv))
-assert _n_can > 0 and _n_unv > 0, u"丙二管轄一側為 0，尺啞非綠"
+# 第 222 輪：正本已清除「本地未收／未能逐字覆核」等工具用語，_n_unv 合法為 0。
+# 尺不因此啞——下方負測仍植一句驗證正則有效；只要求 T 號側有管轄。
+assert _n_can > 0, u"丙二 T 號側為 0，尺啞非綠"
 if u"--negtest" in sys.argv:
     _fake = u"其說在《四分比丘尼戒本》（大正藏 T22n1431），其文未及逐覆。"
     _hit = bool(CANON.search(_fake) and UNVER.search(_fake))

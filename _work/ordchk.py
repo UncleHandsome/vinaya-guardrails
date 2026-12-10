@@ -44,7 +44,7 @@ ALIAS = [(u"僧殘", u"甲", 11, u"朋黨", u"律文作「有餘伴黨」，書�
 #   『條文』二字自不成罪名之窗，舊尺遂誤報錯植。此欄實帶整段戒文，故不只能放行，
 #   還可比舊題更進一步：拿欄內之文與該序之附錄律文對勘，序與文不合者即病。
 LANE = (u"條文", u"律文", u"戒文")
-TIAO = re.compile(u"^(?:>\\s*)?\\*\\*【第[^】]*】：\\*\\*\\s*(.+?)\\s*$")
+TIAO = re.compile(u"^(?:>\\s*)?\\*\\*【第[^】]*·(?:條文|律文|戒文)】\\*\\*：\\*\\*(.+?)\\s*$")
 PUNC = re.compile(u"[，、；：！？「」『』（）()《》〈〉·．。\\-—…﹑＂\"'*＿　\\s]")
 CHNUM = re.compile(u"^#\\s*第([一二三四五六七八九十]{1,3})章")
 GLOSS = [(u"僧殘", (10, 11), u"朋黨惡行", u"以二序合系一評，非罪名"),
@@ -65,7 +65,7 @@ def claim(kind):
 
 
 L = io.open(BOOK, encoding="utf-8", newline=u"").read().split(u"\r\n")
-ai = next(i for i, s in enumerate(L) if s.startswith(u"# 附錄"))
+ai = next((i for i, s in enumerate(L) if s.startswith(u"# 附錄")), len(L))
 rule = {}                                            # (篇, 序) →（戒文, 書中指針）
 sec = None
 for s in L[ai:]:
@@ -88,7 +88,7 @@ for i in range(ai):
     if L[i].startswith(u"####") and ch:
         head_t.setdefault(ch, []).append(L[i][4:].strip())
 HEAD = re.compile(u"^#")
-TOCLINE = re.compile(u"^\\*\\s*案例")
+TOCLINE = re.compile(u"^\\s*\\*\\s*案例")   # 新稿目錄案例條有縮排
 
 
 def pools(kind, n):
@@ -127,6 +127,10 @@ def loc_heads(kind, n):
 
 verbose = u"-v" in sys.argv
 SK = u"--skip" in sys.argv
+NO_RULE = not rule                       # 新稿無附錄，①律文池為空
+n_nr = 0                                 # 不判之申請數，當場印出
+if NO_RULE:
+    print(u"未｜新稿無附錄律文池，①序↔罪名・⑤序↔文對勘管轄 0，不判（非尺啞）")
 bad = tot = nalias = n5 = 0
 title_only = []
 cuch = None
@@ -149,6 +153,9 @@ for i in range(ai):
             nm = m.group(5).strip()
             mt = TIAO.match(s)
             if nm in LANE and mt:                   # ⑤ 條文欄：以欄內戒文直對該序之律文
+                if not rule:                       # 新稿無附錄律文池，序↔文對勘不判
+                    n5 += 1
+                    continue
                 # 欄文常以「……」節去中間之諫辭（三諫之文最長），故須分段依序對位，
                 # 不可整段求前後綴——求前後綴者五條俱亡（第 69 輪首版之教）。
                 frags = [_tk.norm(PUNC.sub(u"", x)) for x in re.split(u"……|…", mt.group(1))
@@ -180,6 +187,9 @@ for i in range(ai):
                 print(u"✗ L%d｜…%s…｜條文欄之文與此序之律文不合（序 %s・欄段 %s）" % (
                     i + 1, s[max(0, m.start() - 16):m.end() + 4], ns,
                     u"∥".join(f[:14] for f in frags)[:70]))
+                continue
+            if NO_RULE:                            # 無①池，罪名窗無所配，如實不判
+                n_nr += 1
                 continue
             w = set(x for x in wins(nm) if kind not in x and not (x[0] in DROP or x[1] in DROP))
             if not ns or not w:
@@ -241,14 +251,15 @@ for n, t in enumerate(L[:APX0]):
     core = _tk.norm(PUNC.sub(u"", t.rsplit(u"……", 1)[-1]))
     if core and core in VERD:
         cut6.append((n + 1, core, t[:70]))
-print(u"⑥條文欄以『……』省至只餘結罪詞（結罪詞集自附錄末句，%d 形）：%d 處" % (len(VERD), len(cut6)))
+print(u"⑥條文欄以『……』省至只餘結罪詞（結罪詞集自附錄末句，%d 形）：%d 處%s" % (
+    len(VERD), len(cut6), u"" if VERD else u"｜未｜無附錄末句，⑥管轄 0，不判"))
 for n, core, t in cut6:
     print(u"✗ L%d｜『……%s』省成爛尾（要件佚）｜…%s…" % (n, core, t[-52:]))
 
 # ⑦ 合併號標籤之殘留（第 81 輪立・外路第三十報之線索）：「【第A、B條 條文】」若其下所宣唯首條之文，
 #    而 B 於同案之內另有單條標籤，則此合併號領不動它所宣的號——讀者見「第A、B條」而只得 A，B 在別處。
 #    判式：合併號之餘號與同案稍後之單條標籤有交即紅。此形多生於「先合併、後又拆開」之改稿殘跡。
-LBL = re.compile(u"【第([^】]{1,24})條 條文】")
+LBL = re.compile(u"【第([^】]{1,24})(?:條 |·)條文】")   # 新舊兩式條文標籤俱認
 
 
 def _labels(lines, a, b):
@@ -280,7 +291,7 @@ for _n in range(APX0):
 print(u"⑦合併號之條文標籤而其餘各號另立單條者：%d 處" % len(dbl))
 for _n, spec, dup in dbl:
     print(u"✗ L%d｜『第%s條』之下唯首條之文，另見『第%s條』單標" % (_n, spec, dup))
-_pl = [u"#### 案例X", u"> **【第97、98條 條文】：** 甲", u"> **【第98條 條文】：** 乙"]
+_pl = [u"#### 案例X", u"> **【第97、98條·條文】：**甲", u"> **【第98條·條文】：**乙"]
 _nh = 0
 for _n, s in enumerate(_pl):
     for _k, spec in _labels(_pl, _n, _n + 1):
@@ -290,8 +301,8 @@ for _n, s in enumerate(_pl):
             _nh += 1 if [x for x in nums[1:] if x in later] else 0
 print(u"  ⑦之負測｜植『第97、98條→第98條』逮 %d（宜 1）" % _nh)
 
-print(u"== 核 %d 處序數↔罪名宣稱｜放行律家簡名 %d 處｜條文欄對勘 %d 處｜序數錯植 %d 處" % (
-    tot, nalias, n5, bad))
+print(u"== 核 %d 處序數↔罪名宣稱｜放行律家簡名 %d 處｜條文欄對勘 %d 處｜序數錯植 %d 處｜無①池不判 %d 處" % (
+    tot, nalias, n5, bad, n_nr))
 print(u"僅據標題（戒文無此語，須於新寫標題時以 -v 複看）：%d 處｜%s" % (
     len(title_only), u"、".join(title_only[:14])))
 sys.exit(1 if (bad or cut6 or dbl or _nh != 1) else 0)

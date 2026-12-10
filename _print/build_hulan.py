@@ -78,8 +78,10 @@ def _cn(n):
 
 # 封面計數自正文取，手打之數必落後於正文
 _SRC_L = io.open(SRC, encoding="utf-8", newline="").read().split("\r\n")
-N_CHAP = sum(1 for x in _SRC_L if re.match(u"^# 第.+章", x))
-N_CASE = sum(1 for x in _SRC_L if x.startswith(u"#### 案例"))
+# 第 223 輪：新稿章題 H1/H2 混用、案例 H3–H5 混用；舊式只認 H1 章／H4 案例，
+# 封面遂誤印「十四章・五十六則」（實為二十一章・一百二十九則）。改認各級。
+N_CHAP = sum(1 for x in _SRC_L if re.match(u"^#{1,2} 第[一二三四五六七八九十]+章", x))
+N_CASE = sum(1 for x in _SRC_L if re.match(u"^#{3,5} 案例[一二三四五六七八九十百]+[：:]", x))
 APPS = u"五大部·%s章·%s則戒相與犍度之現場解剖" % (_cn(N_CHAP), _cn(N_CASE))
 COVER = """<section id="print-cover" class="cov">
   <p class="cov-eyebrow">大正藏第一四二八號·四分律</p>
@@ -103,8 +105,27 @@ b38.COVER, b38.EDITION, b38.APPS = COVER, EDITION, APPS
 # （實測每頁尾白 727pt）。今改令部題與其下首章同頁——部題作部Banner（去底線、不留邊距），
 # 首章之 h1 以 break-before:avoid 提回同頁（選擇器 specificity 勝過通則 h1{break-before:page}）。
 b38.PRINT_CSS = b38.PRINT_CSS + (
-    "\n.part-open { break-after: avoid; border-bottom: none; margin-bottom: 0; padding-bottom: 0; }\n"
+    "\n.part-open { break-before: page; break-after: avoid; border-bottom: none; margin-bottom: 0; padding-bottom: 0; }\n"
     ".part-open + h1 { break-before: avoid; }\n"
+    # 第 212 輪：print38.css 之 `h1 + p{text-align:center;font-size:12.8pt;color:#444}`
+    # 原為附錄扉頁副題而設，新稿無附錄後卻套到每個章題後第一段——自序首段遂成灰細置中，
+    # 與同頁其餘正文（13.2pt 黑色兩端對齊）截然二致。全科覆寫為正文式樣；附錄封面
+    # `.apxcover p`（0,2,1） specificity 較高，不受影響。
+    "\nh1 + p { text-align: justify; font-size: 14pt; color: #111; margin: .1em 0 .9em; }\n"
+    # 內文放大至 14pt 後，build38 之 h4（14.0pt）與內文同級，標題定位器無以分，
+    # 遂有 256 條 H4 退全頁警告。提至 14.6pt 與內文拉開（仍小於 h3 18.2pt）。
+    "\nh4 { font-size: 14.6pt; }\n"
+    # 第 212 輪：封面之後的前置內容（題詞、自序、導讀、凡例）一路連續排到目錄前，
+    # 不再一題一頁——舊況第 2、3 頁各只三數行，尾白逾 700pt。卷首扉頁仍居 p2 首（封面
+    # break-after:page 已保證），故不掛 fm-flow；目錄 H1 仍另起新頁，正文界線不變。
+    "\nh1.fm-flow { break-before: avoid; margin-top: .7em; }\n"
+    # 凡例之 numbered item 首段只是一個粗體小題，若恰落頁末即成孤行（第 212 輪 p3/p4）。
+    "\nli > p:first-child { break-after: avoid; }\n"
+    # 第 213 輪：新稿章題 H1/H2 混用，H1 有 `h1{break-before:page}` 而 H2 無，
+    # 遂有六章題落前頁尾（第二章在 p30 末）。舊版排版為「部題與該部首章同頁，
+    # 其後每章單獨起新頁」，今補 H2 章題之分頁並守部後首章例外。
+    "\nh2.chap-page { break-before: page; }\n"
+    "\nh1.part-open + h2.chap-page { break-before: avoid; }\n"
     # 圍欄內之東亞寬字放大 10%，使 CJK 步進恰為框線／數字之兩倍（格寬模型見 pre_wide_span）；
     # line-height:1 俾行框仍由窄字決定，圖不因此長高。
     "\npre .pw { font-size: 1.1em; line-height: 1; }\n"
@@ -138,6 +159,9 @@ b38.PRINT_CSS = b38.PRINT_CSS + (
     "\n.tixing::before, .tixing::after { content: ""; display: block; width: 42mm; border-top: 1px solid #999; margin: 0 auto; }\n"
     "\nthead { break-after: avoid; }\n"
     "\ntbody tr:last-child { break-after: avoid; }\n"
+    # 極高小表微縮（第 214 輪・p243 空洞）：四欄長文七列表高 444pt，較版心餘白多 17pt 即整表下推。
+    # 縮字 4.8%、行距 3.3%，表高約減 8%，整表留於本頁；不切表，免次頁只剩一列之表孤行。
+    "\ntable.keep.compact { font-size: 9.8pt; line-height: 1.18; }\n"
     "\n.apxcover p { margin: 0; text-align: center; }\n"
     "\n.apxcover .arule { width: 16mm; border-top: 1.2px solid #555; margin: 0 auto 7mm; }\n"
     "\n.apxcover .ac2 { font-size: 13.2pt; color: #111; line-height: 1.9; }\n"
@@ -155,6 +179,10 @@ b38.PRINT_CSS = b38.PRINT_CSS + (
     # 段距微縮（第 89 輪・終審 A1「前一頁段距微縮 2–3pt」之落地）：正文 13.2pt 下 .2em→.1em
     # ＝每段省 2.64pt，恰在裁決所定之 2–3pt 內。li／blockquote 不動：一動則清單與引塊之距失衡。
     "\np { margin: .1em 0; }\n"
+    # 內文字體 14pt（兩式共用）：build38 之根字級 13.2pt 覆寫於此（後勝先）。
+    # 凡未自設 font-size 之內文元素（p／li／一般段落）俱承此級；標題、表格、圍欄、
+    # 目錄等另有明定字級者不受影響。14pt 較舊 13.2pt 為大，內文放大約 6%。
+    "\nhtml { font-size: 14pt; }\n"
 )
 
 META = {
@@ -167,7 +195,18 @@ META = {
     "producer": "build_hulan",
 }
 
-TOC_ANCHOR = "# 第一章 為什麼現代人讀不懂戒律？"
+# 目錄頁碼之注入點：舊稿錨在「# 第一章 …」，新稿（第 210 輪）改為
+# 「## 第一章 …」且部題提至 H1，故改為依結構動態定位——先取第一章標題
+# （不問 H1/H2），無則退取第一部部題；仍無方硬退，不靜默。
+TOC_ANCHOR = None
+
+
+def find_toc_anchor(lines):
+    for pre in ("# 第一章 ", "## 第一章 "):
+        hit = next((l for l in lines if l.startswith(pre)), None)
+        if hit is not None:
+            return hit
+    return next((l for l in lines if l.startswith("# 【第一部")), None)
 FENCE = "```"
 
 # ── 目錄頁碼（第 56 輪）────────────────────────────────────────────────────
@@ -180,7 +219,10 @@ FENCE = "```"
 # 收斂：注入頁碼會微動行寬而可能改頁數，故以『頁碼＋頁數』同穩為止（暖起點存盤）。
 # `--toc-audit` 印全表（條目↔標題↔頁↔方式）逐條親核；有條目全無落點即硬退，不靜默。
 TOC_TITLE = u"# 【全書詳細目錄】"
-HEAD_MIN = 13.2                  # 印面標題級下限（H4 實測 13.7／目錄條目 12.9）
+HEAD_MIN = 13.2                  # 印面標題級下限（H5 實測 13.39／目錄條目 12.9）
+# 內文主體字級（14pt 實測 13.99）與 H5（13.39）僅差 0.6pt，純門檻無以分；以精確帶排除之。
+BODY_SIZES = (13.99,)             # 內文主體 span 字級；big_pages 收標題時排除此帶
+BODY_BAND = 0.15
 TOC_CACHE = os.path.join(HERE, "_hulantoc%s.json" % SFX)
 TOC_VER = u"v1"
 CROWN_CUT = u"："
@@ -325,7 +367,8 @@ def big_pages(doc):
     for p in range(doc.page_count):
         buf = [s["text"] for blk in doc[p].get_text("dict")["blocks"]
                for ln in blk.get("lines", []) for s in ln["spans"]
-               if s.get("size", 0) >= HEAD_MIN]
+               if s.get("size", 0) >= HEAD_MIN
+               and not any(abs(s.get("size", 0) - bs) < BODY_BAND for bs in BODY_SIZES)]
         big.append(re.sub(r"\s+", u"", u"".join(buf)))
         full.append(re.sub(r"\s+", u"", doc[p].get_text()))
     return big, full
@@ -424,12 +467,13 @@ def write_md(toc_pages=None):
         for i in reversed(cut_toc):
             print("精簡版：削目錄之附錄項 1 行")
             del lines[i]
-    if TOC_ANCHOR not in lines:
-        raise SystemExit("中介檔定位失敗：源檔無『%s』" % TOC_ANCHOR[:18])
+    toc_anchor = find_toc_anchor(lines)
+    if toc_anchor is None:
+        raise SystemExit("中介檔定位失敗：源檔無第一章或第一部標題")
     # 佔位符須前後各留空行：源檔此處為『---』直連『# 第一章』，佔位符插於其間即成
     # 『---／佔位符／---』三段——pandoc 據 simple table 口徑把整區吞成一欄表格，
     # 章題淪為字面文字、副題整行消失（印面 p13 之病，第 244 輪定位）。
-    i = lines.index(TOC_ANCHOR)
+    i = lines.index(toc_anchor)
     lines.insert(i, u"<!--TOC-PLACEHOLDER-->\n")
     if lines[i - 1].strip() != u"":
         lines.insert(i, u"")
@@ -494,14 +538,18 @@ def build_outline(doc, hs):
     return fixed, miss
 
 
-H1_LINE = re.compile(r"^# (.+)$")
+CHAP_LINE = re.compile(r"^#{1,2} (.+)$")
 # 頁眉之章級：唯真『章』與兩篇工具之題入眉（卷首三題・部題皆 Banner，不入）。
-# 此名單非手抄戶口——它只判形，題與頁俱自正文之 H1 與印面之字級現得。
+# 此名單非手抄戶口——它只判形，題與頁俱自正文標題與印面之字級現得。
 HEAD_H1 = re.compile(u"^(?:第[一二三四五六七八九十百千]+章|十線地圖|附錄)")
 
 
 def head_titles():
-    """章級 H1 之**原形題**（題中空白留著——眉上要用它；圍欄內的『#』是框線圖，非標題）。"""
+    """章級標題之**原形題**（題中空白留著——眉上要用它；圍欄內的『#』是框線圖，非標題）。
+
+    第 214 輪：新稿章題 H1/H2 混用，舊法只認 `# `，七枚 H2 章題（第二、八、十三、
+    十四、二十、二十一章等）遂不入眉，該段頁眉停在上一章。今認 H1/H2 兩級，
+    仍由 HEAD_H1 判形，部題與卷首諸題不會誤入。"""
     inf, out = False, []
     for l in io.open(MD, encoding="utf-8").read().split("\n"):
         if l.startswith(FENCE):
@@ -509,7 +557,7 @@ def head_titles():
             continue
         if inf:
             continue
-        m = H1_LINE.match(l)
+        m = CHAP_LINE.match(l)
         if m:
             t = re.sub(r"[*`]", "", m.group(1)).strip()
             if HEAD_H1.match(t):
@@ -585,10 +633,15 @@ def mark_appendix():
 
     new, _ = re.subn(r"(?s)(<h1\b[^>]*>)(.*?)(</h1>)", one, html)
     got = new.count('class="apx-open')
-    if got != 1:
-        raise SystemExit(u"附錄扉頁標記失敗：H1 掛 .apx-open 得 %d 枚（宜 1）——CSS 將全不生效" % got)
+    # 第 210 輪：新稿已移除附錄本文，故「無附錄之 H1」為正常，0 枚不得硬退；
+    # 唯源檔確有附錄而標不中，方為真病。
+    src_lines = io.open(SRC, encoding="utf-8-sig").read().replace("\r\n", "\n").split("\n")
+    has_apx = any(l.startswith(u"# 附錄") for l in src_lines)
+    want = 1 if has_apx else 0
+    if got != want:
+        raise SystemExit(u"附錄扉頁標記失敗：H1 掛 .apx-open 得 %d 枚（宜 %d）——CSS 將全不生效" % (got, want))
     io.open(FINAL, "w", encoding="utf-8").write(new)
-    print(u"附錄之題掛 .apx-open：%d 枚（全冊 H1 %d 枚）" % (got, new.count("<h1")))
+    print(u"附錄之題掛 .apx-open：%d 枚（宜 %d・全冊 H1 %d 枚）" % (got, want, new.count("<h1")))
 
 
 def mark_part_pages():
@@ -613,6 +666,94 @@ def mark_part_pages():
         io.open(FINAL, "w", encoding="utf-8").write(new)
     print("部題頁標記：%d 處掛 .part-open（冊內 H1 共 %d 枚）"
           % (marked, new.count("<h1")))
+
+
+def mark_chapter_pages():
+    """H2 章題補分頁，對齊舊版「每章單獨新頁、部題與首章同頁」之制。
+
+    新稿章題 H1/H2 混用：H1 章題已有通則分頁，H2 章題（第一、二、八、十三、
+    十四、二十、二十一章）則無，實測第二章題落在前章末頁尾。此處只標類，
+    分頁由 CSS 為之；部題下首章以 `h1.part-open + h2` 保同頁。"""
+    html = io.open(FINAL, encoding="utf-8").read()
+    # 章題前之 <hr> 隨新頁而削（與 drop_hr_before_h1 同理，源檔『---』仍留）。
+    html, n_hr = re.subn(r"(?s)<hr\s*/?>\s*(?=<h2\b[^>]*>\s*第[一二三四五六七八九十]+章)", "", html)
+
+    chap = re.compile(u"^第[一二三四五六七八九十]+章")
+
+    def one(m):
+        head, inner = m.group(1), m.group(2)
+        if not chap.match(re.sub(r"<[^>]+>", "", inner).strip()):
+            return m.group(0)
+        if 'class="' in head:
+            head = head.replace('class="', 'class="chap-page ', 1)
+        else:
+            head = head[:-1].rstrip() + ' class="chap-page">'
+        return head + inner + "</h2>"
+
+    new, _ = re.subn(r"(?s)(<h2\b[^>]*>)(.*?)(</h2>)", one, html)
+    got = new.count('class="chap-page')
+    if got != 7:
+        raise SystemExit(u"H2 章題標記失敗：得 %d 枚（宜 7）" % got)
+    io.open(FINAL, "w", encoding="utf-8").write(new)
+    print("H2 章題掛 .chap-page：%d 枚（章前格線隨頁界削 %d 處）" % (got, n_hr))
+
+
+def mark_front_flow():
+    """封面後的前置內容連續排：題詞、自序、導讀、凡例不另起新頁。
+
+    舊況每一 H1 皆 `break-before:page`，短題各只三數行，遂令第 2、3 頁近全空
+    （實測尾白逾 700pt）；自序尾段又被擠到次頁，令該頁亦半空。此處只標類，
+    分頁與樣式皆在 CSS，不改書一字。卷首扉頁仍由封面 break-after 居 p2 首。"""
+    html = io.open(FINAL, encoding="utf-8").read()
+    TARGETS = (u"【題詞與獻辭】", u"【自序】", u"【導讀指南】", u"【凡例】")
+
+    def one(m):
+        head, inner = m.group(1), m.group(2)
+        txt = re.sub(r"<[^>]+>", "", inner)
+        if not any(t in txt for t in TARGETS):
+            return m.group(0)
+        if 'class="' in head:
+            head = head.replace('class="', 'class="fm-flow ', 1)
+        else:
+            head = head[:-1].rstrip() + ' class="fm-flow">'
+        return head + inner + "</h1>"
+
+    new, _ = re.subn(r"(?s)(<h1\b[^>]*>)(.*?)(</h1>)", one, html)
+    got = new.count('class="fm-flow')
+    if got != len(TARGETS):
+        raise SystemExit(u"卷首短題標記失敗：得 %d 枚（宜 %d）" % (got, len(TARGETS)))
+    io.open(FINAL, "w", encoding="utf-8").write(new)
+    print("卷首短題掛 .fm-flow：%d 枚（與扉頁同頁）" % got)
+
+
+def compact_tall_keep():
+    """極高之小表微縮字級，令其整表留於本頁：`table_keep()` 只按列數判「小表」，然四欄長文之
+    七列可高逾 440pt，較版心餘白多出十餘點即整表下推，成半頁空洞（第 214 輪 p243 實測 423pt）。
+
+    初試「准跨頁」，然分頁後次頁僅餘一列（表孤行），較空洞更劣。故改掛 `.compact`，
+    字級 10.3→9.8pt、行距 1.22→1.18，表高約減 8%，整表仍禁跨頁。判準：列 ≥ 6 且正文 ≥ 800 字。
+    """
+    html = io.open(FINAL, encoding="utf-8").read()
+    got = []
+
+    def one(m):
+        tb = m.group(0)
+        head = tb[:tb.find(">") + 1]
+        if "keep" not in head:
+            return tb
+        rows = len(re.findall(r"<tr>", tb))
+        nch = len(re.sub(r"(?s)<[^>]+>", "", tb))
+        if rows >= 6 and nch >= 800:
+            got.append((rows, nch))
+            head2 = re.sub(r'class="([^"]*)"', lambda z: 'class="%s compact"' % z.group(1), head, count=1)
+            return head2 + tb[len(head):]
+        return tb
+
+    new = re.sub(r"(?s)<table[^>]*>.*?</table>", one, html)
+    if got:
+        io.open(FINAL, "w", encoding="utf-8").write(new)
+    print("極高小表掛 .compact：%d 張（%s）"
+          % (len(got), "、".join("%d列/%d字" % g for g in got) or "無"))
 
 
 def pre_wide_span():
@@ -942,6 +1083,9 @@ def pass_once(toc_pages, items, ths):
     b38.render_html([])                        # 目錄由書本自有，大綱留待冊內定位
     drop_hr_before_h1()
     mark_part_pages()
+    mark_chapter_pages()
+    mark_front_flow()
+    compact_tall_keep()
     if not SLIM:                               # 精簡版削附錄，無題可標（標不中即硬退，故先讓路）
         mark_appendix()
     pre_wide_span()

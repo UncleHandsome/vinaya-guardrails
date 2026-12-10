@@ -57,7 +57,7 @@ for n, t in enumerate(L):
         bad.append((n + 1, u"日式中黑", t[:60]))
     if n >= APX:                                   # 附錄之散文斜線（組字碼）仍豁免
         continue
-    if SL in t and chr(0x5B) not in t:             # 組字碼行豁免
+    if SL in t and chr(0x5B) not in t and not t.lstrip().startswith(u"│"):   # 組字碼行與表格框線行豁免
         bad.append((n + 1, u"散文半形斜線", t[:60]))
 
 # ── 丙・粗體之疊（第 182 輪立）───────────────────────────────

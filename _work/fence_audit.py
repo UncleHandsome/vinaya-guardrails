@@ -103,7 +103,9 @@ for _l in lines:
     if _m:
         _cur = _m.group(1)
         _chcases.setdefault(_cur, set())
-    _m = re.match(u"^#### 案例([一二三四五六七八九十百]+)", _l)
+    # 第 211 輪：新稿案例題分布於 H3/H4/H5，舊尺只認 H4，遂第十五章「圖九案、
+    # 文零案」假紅；與 toccensus 同口徑，三級俱認（治尺）。
+    _m = re.match(u"^#{3,5} 案例([一二三四五六七八九十百]+)", _l)
     if _m and _cur:
         _chcases[_cur].add(_cn2i(_m.group(1)))
 mx_bad, mx_n = [], 0

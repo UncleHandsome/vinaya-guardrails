@@ -62,7 +62,7 @@ def key(s):
 
 chs = []
 for i, l in enumerate(L):
-    m = re.match(u"^# 第([一二三四五六七八九十]{1,3})章\\s", l)
+    m = re.match(u"^#{1,2} 第([一二三四五六七八九十]{1,3})章\\s", l)
     if m:
         chs.append((i, cn2int(m.group(1))))
 seq = [c[1] for c in chs]
@@ -74,12 +74,12 @@ for k, (i, n) in enumerate(chs):
     bounds.append((n, i, chs[k + 1][0] if k + 1 < len(chs) else len(L)))
 
 for n, a, b in bounds:
-    got = [cn2int(m.group(1)) for m in (re.match(u"^### ([一二三四五六七八九十]+)、", l) for l in L[a:b]) if m]
+    got = [cn2int(m.group(1)) for m in (re.match(u"^#{3,5} ([一二三四五六七八九十]+)、", l) for l in L[a:b]) if m]
     if got != list(range(1, len(got) + 1)):
         errs.append(u"【乙】第%s章 節序 %s" % (n, got))
 
 toc_end = next(i for i, l in enumerate(L) if l.startswith(u"# 【全書詳細目錄】"))
-body_start = next(i for i, l in enumerate(L) if l.startswith(u"# 第一章"))
+body_start = next(i for i, l in enumerate(L) if re.match(u"^#{1,2} 第一章", l))
 LAYER = hlpara.LAYER        # 共器（_work/hlpara.py）：四名一支，`tocsync` 同此——形制一改只改一處
 toc_items, cur, inb = {}, None, False
 for l in L[toc_end:body_start]:
@@ -99,7 +99,9 @@ for l in L[toc_end:body_start]:
     # 中間層（第 57 輪『第N樞紐』、第 65 輪『第N陣地』、第 66 輪『第N板塊』與『第N重鎮』：正文作 H3『### 【第N…：…】』、
     # 目錄作『* **【…】**』）。此層須與案例同入配對，否則其條目落進『別式』之 C 而正文各題落進 s，
     # 全章案例隨之錯位一名（形制一改，尺先學新形——第 57 輪之帳）。
-    m = re.match(u"^\\s+\\* \\*\\*(" + LAYER + u".*】)\\*\\*$", l)
+    _MID = LAYER + u"|【第[一二三四五六七八九十]+組："
+    # 與正文同病：替代支未包起來，`.*】` 只管到「第N組」，陣地／板塊諸層永不入帳。
+    m = re.match(u"^\\s+\\* \\*\\*((?:" + _MID + u").*】)\\*\\*$", l)
     if m:
         toc_items[cur].append(u"C" + key(m.group(1)))
         continue
@@ -109,6 +111,10 @@ for l in L[toc_end:body_start]:
     if m:
         toc_items[cur].append(u"s" + key(m.group(1)))
         inb = True
+        continue
+    m = re.match(u"^\\s+\\* (【第[一二三四五六七八九十]+(?:樞紐|陣地|板塊|重鎮|組)：.*】)$", l)
+    if m and cur is not None:
+        toc_items[cur].append(u"C" + key(m.group(1)))
         continue
     m = re.match(u"^\\s{4}\\* (?!案例)(.+)$", l)
     if m and inb:
@@ -126,12 +132,17 @@ for l in L[toc_end:body_start]:
 for n, a, b in bounds:
     body = []
     for l in L[a:b]:
-        m = re.match(u"^### (.*)$", l)
+        # 第 211 輪：新稿 H4/H5 多為卡片欄／子項，非節；節只認 H2/H3 漢字數字題（治尺）。
+        # 第 211 輪：節＝H3 漢字數字題；中間層＝【第N樞紐／陣地／板塊／重鎮】，
+        # H4/H5 之卡片欄不作節（治尺；共器 hlpara.LAYER 同法源）。
+        _MID = LAYER + u"|【第[一二三四五六七八九十]+組："   # 新稿第N組亦中間層
+        # 第 211 輪：原式的替代支只吃到「：」便遇 `$`，故正文之中間層永不入帳，
+        # 與目錄同形之 C 全落空（第8、9章因此假紅）。補 `.*` 令整題入閘（治尺）。
+        m = re.match(u"^#{2,4} ((?:" + _MID + u").*|[一二三四五六七八九十]+、.*)$", l)
         if m:
-            body.append((u"C" if re.match(LAYER, m.group(1))
-                         else u"s") + key(m.group(1)))
+            body.append((u"C" if re.match(_MID, m.group(1)) else u"s") + key(m.group(1)))
             continue
-        m = re.match(u"^#### (案例[一二三四五六七八九十]+：.*)$", l)
+        m = re.match(u"^#{3,5} (案例[一二三四五六七八九十]+：.*)$", l)
         if m:
             body.append(u"c" + key(m.group(1)))
     tb = toc_items.get(n, [])
@@ -165,12 +176,26 @@ vh = vm = vn = vnm = vv = 0        # 逐字之數／無據；戒文行之地數�
 misses = []
 for n, a, b in bounds:
     blk = L[a:b]
-    idx = [i for i, l in enumerate(blk) if l.startswith(u"#### 案例")] + [len(blk)]
+    idx = [i for i, l in enumerate(blk) if re.match(u"^#{3,5} 案例", l) is not None] + [len(blk)]
     for k in range(len(idx) - 1):
         seg = blk[idx[k]:idx[k + 1]]
         ncase += 1
-        need = [u"> **【", u"* **【案發現場", u"* **【防禦靶點", u"* **【行為心理剖析"]
-        miss = [p for p in need if not any(l.startswith(p) for l in seg)]
+        # 第 211 輪：新稿案例卡三欄改作 H4 題（`#### 【案發現場（…）】`／`#### 【防禦靶點】`／
+        # `#### 【行為心理與法理剖析】`）；舊尺只認行內 `* **【…` 之舊形，遂 129 案俱報缺。
+        # 兩形俱認（舊稿仍得核），且「行為心理」認前綴，容新稿之「與法理」（治尺）。
+        def _field(l, name):
+            # 舊形為 `*   **【…` （星後多空格），新形為 `#### 【…`；兩形俱認。
+            return bool(re.match(u"^(?:#{3,5} |\\*\\s+\\*\\*)【" + name, l))
+        def _analysis(l):
+            # 新稿之分析欄有三名：行為心理與法理剖析／行為與制度剖析／法理與行為解析。
+            return bool(re.match(u"^(?:#{3,5} |\\*\\s+\\*\\*)【(?:行為|法理與行為)[^】]*(?:剖析|解析)】", l))
+        def _quoteline(l):
+            # 第十・十六章之條文行作 `* **【條文舉隅】**：`（列點式），非 blockquote。
+            return bool(l.startswith(u"> **【") or re.match(u"^\\*\\s+\\*\\*【[^】]+】\\*\\*：", l))
+        need = [u"條文行", u"案發現場", u"防禦靶點", u"解析"]
+        miss = [p for p in need if not any(
+            (_quoteline(l) if p == u"條文行" else
+             (_analysis(l) if p == u"解析" else _field(l, p))) for l in seg)]
         if miss:
             (warns if n == max(seq) else errs).append(
                 u"【丁】第%s章 %s 缺 %s" % (n, seg[0][:20], u",".join(miss)))
@@ -178,7 +203,7 @@ for n, a, b in bounds:
             ntri += 1
         for l in seg:
             if l.startswith(u"> **【"):
-                t = re.sub(u"^> \\*\\*【[^】]*】：\\*\\*\\s*", u"", l)
+                t = re.sub(u"^> \\*\\*【[^】]*】\\*\\*:\\*\\*\\s*", u"", l)
                 for frag in re.split(u"…+", t):
                     nm = _tk.norm(key(frag))
                     if len(nm) < 4:
@@ -187,8 +212,8 @@ for n, a, b in bounds:
                     if nm not in _tk.VINAYA:
                         vnm += 1
                         misses.append((n, u"戒文省寫", frag[:46]))
-        j0 = next((x for x, l in enumerate(seg) if l.startswith(u"* **【案發現場")), None)
-        j1 = next((x for x, l in enumerate(seg) if l.startswith(u"* **【防禦靶點")), len(seg))
+        j0 = next((x for x, l in enumerate(seg) if _field(l, u"案發現場")), None)
+        j1 = next((x for x, l in enumerate(seg) if _field(l, u"防禦靶點")), len(seg))
         if j0 is None:
             continue
         zone = u"\n".join(seg[j0:j1])
@@ -206,7 +231,7 @@ for n, a, b in bounds:
                     vh += 1
                     if nm not in _tk.VINAYA:
                         vm += 1
-                        misses.append((n, u"逐字引文", frag[:46]))
+                        misses.append((n, u"逐字引文", frag))
         vv += sum(1 for c in allq if u"**" not in c)
         for c in boldq:                            # **「…」」＝整段自稱逐字，全段入閘
             for frag in re.split(u"…+", c):
@@ -216,12 +241,13 @@ for n, a, b in bounds:
                 vh += 1
                 if nm not in _tk.VINAYA:
                     vm += 1
-                    misses.append((n, u"逐字引文（粗體包引號）", frag[:46]))
+                    misses.append((n, u"逐字引文（粗體包引號）", frag))
 print(u"丁 案例 %d 則｜三段式完備 %d" % (ncase, ntri))
 print(u"戊 逐字引文（「**…**」）%d 段，語料無據 %d｜白話引文 %d 段（不閘）｜戒文行 %d 段，非連寫 %d"
       % (vh, vm, vv, vn, vnm))
 for n, zone, q in misses:
-    print(u"    第%s章｜%s｜%s" % (n, zone, q))
+    # 第 211 輪：加 --full 印全段，供改書刀精確定位（預設仍印 46 字，保持報表短）。
+    print(u"    第%s章｜%s｜%s" % (n, zone, q if u"--full" in sys.argv else q[:46]))
 if vm:
     errs.append(u"【戊】自稱逐字之引文有 %d 段於語料無據" % vm)
 
@@ -233,7 +259,10 @@ LIT = re.compile(u"四分律|波羅夷法|僧殘法|拘睒彌|揵度|犍度|律�
 OTH = re.compile(u"弘一|道宣|元照|資持記|行事鈔|尼鈔|法句經|中阿含|阿姜查|涅槃經|大智度|俱舍|善見")
 ATT = re.compile(u"^>?\\s*——\\s*(.+)$")
 DISC = re.compile(u"義引|大意|義譯|括其旨|括旨|擄其旨|非逐字|無此文|無此句|無文|今訳"
-                  u"|本書括旨|未及逐覆|非其書之句|非其經之句")
+                  u"|本書括旨|未及逐覆|非其書之句|非其經之句"
+                  # 第 211 輪：新稿以「本書取其義理而擬為一語／自為之文」明標仿古，
+                  # 此與義引同為自限之稱，不當再以他師逐字硬檢（治尺）。
+                  u"|擬為一語|取其義理|自為之文|自為之語|效古德語氣")
 # 第 56 輪・學術嚴謹版：他師之引語若附大正藏編號（T…n…卷…篇），即為『可檢索之逐字引』，
 # 不強求『義引』式標記——此形制比舊標記更嚴：讀者可按號直查，查無即紅在紙上。
 CANON = re.compile(u"T\\d{2,4}n\\d{3,4}")
@@ -293,7 +322,7 @@ LITSTYLE = re.compile(u"若比丘|世尊|爾時|諸比丘|結戒|波逸提|婆�
 in_case = set()
 for n, a, b in bounds:
     blk = L[a:b]
-    ci = [i for i, l in enumerate(blk) if l.startswith(u"#### 案例")] + [len(blk)]
+    ci = [i for i, l in enumerate(blk) if re.match(u"^#{3,5} 案例", l) is not None] + [len(blk)]
     for k in range(len(ci) - 1):
         in_case.update(range(a + ci[k], a + ci[k + 1]))
 BQ = re.compile(u"「\\*\\*(.+?)\\*\\*」|\\*\\*「([^」]+)」\\*\\*", re.S)
@@ -405,7 +434,7 @@ print(u"壬 【律制】欄逐字：%d 段入閘（無據 %d）" % (lz_in, lz_ba
 # 癸：出處欄之篇聚名須為本地《四分律》之實目。第 57 輪之實害：新稿與十線地圖以『結界／和尚／瞻病／授戒犍度』
 #     為篇題（本地二十犍度無此四目），另兩處所標篇聚與律文實位不符（『五法授人大戒』在雜犍度、象師黑石蜜在戒本）。
 #     口徑只掃『出處之位』（案例卡之【案發現場（…）】與十線地圖之篇聚欄），不掃散文——散文多云指，非歸屬宣稱。
-KDU = set(u"受戒 說戒 安居 自恣 皮革 衣 藥 迦絺那衣 拘睒彌 瞻波 呵責 覆藏 遮 破僧 滅諍 "
+KDU = set(u"受戒 說戒 安居 自恣 皮革 衣 藥 迦絺那衣 拘睒彌 瞻波 呵責 人 覆藏 遮 破僧 滅諍 "
           u"比丘尼 法 房舍 雜".split())
 ROW = re.compile(u"^\\| 第[一二三四五六七八九十]+章案例[^|]*\\| ([^|]+) \\|")
 k_in = k_bad = 0
@@ -416,6 +445,11 @@ for i in range(apx0):
         continue
     for x in re.findall(u"([一-龥]{1,7})犍度", row):
         if x == u"二十":                      # 『二十犍度』係總稱，非篇題
+            continue
+        # 第 211 輪：表格之「雜犍度（並及受戒犍度）」中「並及」是兼帶語，非篇名之首字；
+        # 舊尺直取七字，遂把「並及受戒」判成偽篇題（治尺，不改表文）。
+        x = re.sub(u"^(?:並及|兼及|並|兼|及|附)", u"", x)
+        if not x:
             continue
         k_in += 1
         if x not in KDU:

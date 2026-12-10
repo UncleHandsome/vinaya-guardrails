@@ -67,7 +67,9 @@ def audit(pdf):
     hits, nbox = 0, 0
     for pno in range(d.page_count):
         for g in groups(d[pno]):
-            ends = [r for r in g if r[3].rstrip()[-1:] in BOX_END]
+            # 純主幹線（僅空白與│）為樹狀圖之引線，其右緣本不在框邊，不充框收尾
+            ends = [r for r in g if r[3].rstrip()[-1:] in BOX_END
+                    and r[3].strip(u" \u2502") != u""]
             if len(ends) < 5:
                 continue
             nbox += 1

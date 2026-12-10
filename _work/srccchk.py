@@ -27,6 +27,8 @@ ROOT = HP.ROOT
 BN = os.path.basename(HP.SRC)
 PREFIX = HP.PREFIX
 SEED = "".join(chr(c) for c in (0x58, 0x57))          # 舊鏡射目錄之代號（兩枚大寫字母）
+# 第 211 輪：外部律本語料在 XW/律本，正當路徑，非舊正本鏡射；乙軸只認舊正本所在 XW/戒律2。
+OLD_MIRROR = SEED + u"戒律2"
 ABS_TXT = re.compile(r"[\"'](?:[A-Za-z]:[\\\\/][^\"'\n]*|[\\\\/]{2}[^\"'\n]*\.txt)[\"']")
 
 fails = []
@@ -51,7 +53,8 @@ for fp in live_tools():
     n_files += 1
     lines = io.open(fp, encoding="utf-8", errors="replace").read().splitlines()
     for i, l in enumerate(lines, 1):
-        if SEED in l:
+        _norm = l.replace(u"\\", u"/")
+        if OLD_MIRROR in _norm or (SEED in l and u"佛陀的護欄" in l):
             n_b += 1
             fails.append(u"乙 %s:%d 殘留舊鏡射代號 → %s" % (rel, i, l.strip()[:70]))
         for m in ABS_TXT.findall(l):
@@ -93,7 +96,9 @@ if desk:
             if fn != BN:
                 continue
             fp = os.path.join(dirpath, fn)
-            if os.path.abspath(fp) == os.path.abspath(HP.SRC):
+            # 第 211 輪：Git Bash 喚起時 HP.SRC 之碟符為小寫 `c:`，os.walk 自桌面
+            # 得大寫 `C:`；abspath 在 Windows 不正規化碟符大小寫，正本遂自認「外份」。
+            if os.path.normcase(os.path.realpath(fp)) == os.path.normcase(os.path.realpath(HP.SRC)):
                 continue
             b = io.open(fp, "rb").read()
             tag = "size=%d sha=%s mt=%s" % (

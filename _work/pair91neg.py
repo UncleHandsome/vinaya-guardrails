@@ -40,18 +40,18 @@ def main():
     p = NEG / F1
     b = p.read_bytes(); bom = b.startswith(b"\xef\xbb\xbf")
     s = b.decode("utf-8-sig")
-    a = "【案卷 05】「無犯，不應作！」"
+    a = "「若比丘不取我衣，彼何由識我？是為比丘殺我，非是彼人！」"
     assert s.count(a) == 1
-    p.write_bytes(s.replace(a, "【案卷 05】『無犯，不應作！』", 1).encode("utf-8-sig" if bom else "utf-8"))
+    p.write_bytes(s.replace(a, "『若比丘不取我衣，彼何由識我？是為比丘殺我，非是彼人！』", 1).encode("utf-8-sig" if bom else "utf-8"))
     pins.append(("甲 卷一 律文改『』", p))
 
     # 乙
     p2 = NEG / F2
     b2 = p2.read_bytes(); bom2 = b2.startswith(b"\xef\xbb\xbf")
     s2 = b2.decode("utf-8-sig")
-    a2 = "「若比丘自手掘地，若教人掘者，波逸提」——乃至以指爪搯傷地"
+    a2 = "「若比丘知而妄語者，波逸提」論處"
     assert s2.count(a2) == 1
-    p2.write_bytes(s2.replace(a2, "『若比丘自手掘地，若教人掘者，波逸提』——乃至以指爪搯傷地", 1)
+    p2.write_bytes(s2.replace(a2, "『若比丘知而妄語者，波逸提』論處", 1)
                    .encode("utf-8-sig" if bom2 else "utf-8"))
     pins.append(("乙 卷二 律文改『』", p2))
 

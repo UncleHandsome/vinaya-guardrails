@@ -45,16 +45,17 @@ def norm(s):
 def run():
     L = io.open(BOOK, encoding="utf-8-sig").read().replace("\r\n", "\n").split("\n")
     dlo = next(i for i, s in enumerate(L) if s.startswith(u"# 【全書詳細目錄】"))
-    dhi = next(i for i in range(dlo + 1, len(L)) if L[i].startswith(u"# 三層檢索模組"))
-    apx = next(i for i, s in enumerate(L) if s.startswith(u"# 附錄"))
+    dhi = next(i for i in range(dlo + 1, len(L))
+               if L[i].startswith(u"# 三層檢索模組") or (L[i].startswith(u"# ") and u"三層檢索模組" in L[i]))
+    apx = next((i for i, s in enumerate(L) if s.startswith(u"# 附錄")), len(L))
     toc = norm(u"".join(L[dlo + 1:dhi]))
     toc_items = [s for s in L[dlo + 1:dhi] if re.match(u"^\\s*[*\\-] ", s)]
-    CH = re.compile(u"^# 第([一二三四五六七八九十百]+)章")
+    CH = re.compile(u"^#{1,2} 第([一二三四五六七八九十百]+)章")
     SEC = re.compile(u"^### ([一二三四五六七八九十]+)、 ?(.*)")
-    CASE = re.compile(u"^#### (案例[一二三四五六七八九十百]+)[：:](.*)")
-    MID = re.compile(u"^### \\u3010.+\\u3011")
-    FU = re.compile(u"^#### \\u3010.+\\u3011")
-    BU = re.compile(u"^# \\u3010第.+部[^\\u3011]*\\u3011")
+    CASE = re.compile(u"^#{3,5} (案例[一二三四五六七八九十百]+)[：:](.*)")   # 新稿 H3~H5 俱認
+    MID = re.compile(u"^#{3,4} \u3010第[一二三四五六七八九十]+(?:樞紐|陣地|板塊|重鎮)：")
+    FU = re.compile(u"^#{3,4} \u3010第[一二三四五六七八九十]+(?:樞紐|陣地|板塊|重鎮)：")
+    BU = re.compile(u"^#{1,2} \\u3010第.+部[^\\u3011]*\\u3011")
     want, sub = [], 0
     for i in range(dhi, apx):
         s = L[i]
@@ -69,7 +70,7 @@ def run():
         elif SEC.match(s):
             m = SEC.match(s)
             want.append((i + 1, u"節", m.group(1) + u"、" + m.group(2)))
-        elif s.startswith(u"#### "):
+        elif re.match(u"^#{3,5} ", s):
             sub += 1
     bus = [L[i][2:].strip() for i in range(dhi, apx) if BU.match(L[i])]
     bad = []
@@ -118,7 +119,7 @@ def run():
         if not _m:
             continue
         _num = _m.group(1)
-        _h = next((k for k, x in enumerate(L) if x.startswith(u"# 第" + _num + u"章")), None)
+        _h = next((k for k, x in enumerate(L) if re.match(u"^#{1,2} 第" + _num + u"章", x)), None)
         if _h is None or _h + 1 >= len(L) or not L[_h + 1].startswith(u"## "):
             continue
         _sub = L[_h + 1][3:].strip().lstrip(u"——").strip()

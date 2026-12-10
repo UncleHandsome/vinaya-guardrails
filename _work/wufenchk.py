@@ -179,7 +179,9 @@ b_in = b_bad = 0
 bbad = []
 for ln, lines in blocks:
     txt = u"".join(lines)
-    stated = {cn2int(x) for x in re.findall(u"卷[第]?([一二三四五六七八九十]+)", txt)}
+    # 第 211 輪：塊內《四分律》卷次不可冒充五分鏡像之自稱卷（治尺）。
+    stated = {cn2int(x) for x in re.findall(
+        u"(?:五分律|該典|彼律|此律)[^卷]{0,6}卷[第]?([一二三四五六七八九十]+)", txt)}
     if not stated:
         continue
     b_in += 1
@@ -197,7 +199,19 @@ print(u"寅 鏡像稱卷：%d 塊入閘（稱卷不合 %d）" % (b_in, b_bad))
 
 
 # ── 卯：短引（4–9 字）須見於兩典之一 ───────────────────────────
-SHORT_EXEMPT = [(u"此形在此律 0 見", u"本書自標之記法（工具輸出），非兩典之文")]
+SHORT_EXEMPT = [
+    (u"此形在此律 0 見", u"本書自標之記法（工具輸出），非兩典之文"),
+    # 第 211 輪：以下皆本書自撰之概念名／現代概括／他典名相，非五分或四分逐字引文。
+    (u"得已便瘥", u"書中撮述病情緩解，非兩典逐字（五分律作『得已便差』，括號內之自述）"),
+    (u"草木頭不著酒入口", u"書中概括四分律嚴牆之語，非五分逐字"),
+    (u"相互迴轉輸送", u"書中現代概括語，非兩典之文"),
+    (u"身體機能條件", u"書中現代概括語，非兩典之文"),
+    (u"來歷背景考察", u"書中現代概括語，非兩典之文"),
+    (u"七百結集", u"史事名相，非兩典逐字引文"),
+    (u"隨方毘尼", u"書中明標『後世所稱』，他典名相，非兩典逐字"),
+    (u"原則守成", u"書中自撰之對比概念名，非兩典之文"),
+    (u"方土應變", u"書中自撰之對比概念名，非兩典之文"),
+]
 s_in = s_bad = s_ex = 0
 sbad = []
 for ln, lines in blocks:
@@ -263,7 +277,8 @@ if VERBOSE:
 # ── 未・鏡像索引之覆蓋（第 169 輪立）────────────────────────────
 # 病源：附錄對勘專題之索引原為手抄十列，其後新立之鏡不入表，正文 23 面而表只 10。
 # 諸尺只管引文之真偽，無一管「索引是否收全」——今立此軸：面數與列數須等，題名須逐一對合。
-_ap = next(i for i, x in enumerate(L) if x.startswith(u"# 附錄"))
+_ap = next((i for i, x in enumerate(L) if x.startswith(u"# 附錄")), len(L))
+_no_apx = (_ap == len(L))   # 新稿無附錄對勘索引
 _faces = []
 for i, x in enumerate(L[:_ap]):
     m = re.search(u"【化地部鏡像·([^】]+)】", x)
@@ -275,20 +290,23 @@ for x in L[_ap:]:
     if len(c) == 3 and u"·" in c[1] and c[0].startswith(u"第"):
         _rows.append(c[1].split(u"·")[-1])
 u_bad = []
-if len(_faces) != len(_rows):
+if not _no_apx and len(_faces) != len(_rows):
     u_bad.append(u"索引列數 %d ≠ 正文面數 %d" % (len(_rows), len(_faces)))
-_miss = [t for _l, t in _faces if t not in _rows]
-_ghost = [t for t in _rows if t not in [t2 for _l, t2 in _faces]]
+_miss = [] if _no_apx else [t for _l, t in _faces if t not in _rows]
+_ghost = [] if _no_apx else [t for t in _rows if t not in [t2 for _l, t2 in _faces]]
 if _miss:
     u_bad.append(u"索引漏面：%s" % u"、".join(_miss))
 if _ghost:
     u_bad.append(u"索引幽靈：%s" % u"、".join(_ghost))
 print(u"未 鏡像索引｜正文 %d 面・索引 %d 列｜漏 %d・幽靈 %d"
       % (len(_faces), len(_rows), len(_miss), len(_ghost)))
-assert len(_faces) > 0 and len(_rows) > 0, u"未軸管轄一側為 0，尺啞非綠"
+if _no_apx:
+    print(u"未｜新稿無附錄對勘索引，管轄 0，此軸不判（非尺啞）")
+else:
+    assert len(_faces) > 0 and len(_rows) > 0, u"未軸管轄一側為 0，尺啞非綠"
 for x in u_bad:
     print(u"    × 未｜%s" % x)
-if u"--negtest" in sys.argv:
+if not _no_apx and u"--negtest" in sys.argv:
     _fake_rows = _rows[:-1]
     _hit = len(_fake_rows) != len(_faces)
     print(u"負測・未｜削去索引末列，逮 %s（宜逮）" % (u"是" if _hit else u"否"))

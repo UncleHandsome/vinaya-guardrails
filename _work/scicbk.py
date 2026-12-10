@@ -102,8 +102,9 @@ def selfzero(lines):
 def dual(lines):
     """己（第 158 輪立）：凡例『雙因之讀』之約的守者——款須在，且第二十章須自標專論內因。
        約之實質（每案兩因俱陳）不可機檢，所可機檢者唯此二載體；缺其一即紅，免其約無聲而廢。"""
-    want = [(u"凡例『雙因之讀』款", u"**（雙因之讀）"),
-            (u"第二十章內因自限之按", u"本章專論內因")]
+    want = [(u"凡例『雙因之讀』款", u"「雙因之讀」分析原則"),
+            # 第 222 輪：原「本章專論內因」之灰框依審查意見刪除，自限語融入第一節過渡句。
+            (u"第二十章內因自限之按", u"心理與行為語彙於此較多，乃題材聚焦所致")]
     return [name for name, key in want if not any(key in l for l in lines)]
 
 
@@ -149,9 +150,9 @@ def main():
             print(u"   L%-5d [%s] 『%s』 本行外 %d 見" % (ln, u"合" if not n else u"病", f, n))
     for ln, f, n in sbad:
         print(u"   ✗ L%-5d 自舉之形『%s』本行外尚有 %d 見：宣稱須除自舉・或改其所舉之形" % (ln, f, n))
-    psz = selfzero(L + [u"（『研究顯示』諸形，除本款自舉之外全書 0 見）"])
+    psz = selfzero(L + [u"（『雙因之讀』諸形，除本款自舉之外全書 0 見）"])
     caught5 = any(x[0] == len(L) + 1 and x[2] for x in psz)
-    print(u"負測・戊｜植一行稱『研究顯示』全書 0 見（此形今在凡例），逮 %s（宜逮）" % (
+    print(u"負測・戊｜植一行稱『雙因之讀』全書 0 見（此形今在凡例），逮 %s（宜逮）" % (
         u"有" if caught5 else u"未逮"))
     jbad = dual(L)
     jneg = dual([l for l in L if u"雙因之讀" not in l])

@@ -141,8 +141,14 @@ def blocks_sorted(i):
 DECOR = re.compile(u"^[\\s\\u2500-\\u25FF\\u2014\\u2013\\u00B7\\u2022\\u3000\\-—–·．.]+$")
 
 
+# 書名頁眉（「佛陀的護欄」）為裝幀之制，非版心內容：部題恰落此頁時，
+# 它會佔去首塊而令部Banner 被誤判「未居頁首」（第 210 輪第三、五部之假紅）。
+RUNHEAD = re.compile(u"^佛陀的護欄\\d*$")
+
+
 def real_blocks(i):
-    return [b for b in blocks_sorted(i) if not DECOR.match(b[4])]
+    return [b for b in blocks_sorted(i)
+            if not DECOR.match(b[4]) and not RUNHEAD.match(norm(b[4]))]
 
 
 firsts = [norm(real_blocks(i)[0][4]) if real_blocks(i) else u"" for i in range(np_)]
@@ -155,16 +161,26 @@ def page_tops(key):
         if key in firsts[i]:
             out.append(i)
             continue
-        if PART.search(firsts[i]):
+        # 第 211 輪：新稿部扉頁作「章題／部Banner／章題」三塊，部題落第二塊（治尺）。
+        _bl = real_blocks(i)
+        if PART.search(firsts[i]) or (len(_bl) > 1 and PART.search(norm(_bl[1][4]))):
             bs = real_blocks(i)
-            if len(bs) > 1 and key in norm(bs[1][4]):
+            if len(bs) > 1 and (key in norm(bs[1][4]) or key in norm(bs[0][4]) and PART.search(norm(bs[0][4]))):
                 out.append(i)
     return out
 
 
+# 第 212 輪：封面後之前置內容改連續排（題詞、自序、導讀、凡例不再一題一頁），
+# 故不要求此四題居頁首；唯仍須在冊內實見其文，只免「頁首」一檢，不免「查無」一檢。
+FLOW_H1 = (u"【題詞與獻辭】", u"【自序】", u"【導讀指南】", u"【凡例】")
+
 mis, notfound = [], []
 for t in h1:
     key = norm(t)[:8]
+    if any(norm(f)[:8] == key or key.startswith(norm(f)[:6]) for f in FLOW_H1):
+        if not any(key in p for p in pages):
+            notfound.append((t[:22], key))
+        continue
     tops = page_tops(key)        # 首塊即其題（或部Banner 之下第一題）之頁
     if not tops:
         (notfound if not any(key in p for p in pages) else mis).append((t[:22], key))
@@ -339,8 +355,10 @@ def head_judge(exp, got):
     return u"合" if e == g else u"誤"
 
 
+# 第 214 輪：新稿章題 H1/H2 混用，H2 章題亦須入眉，故大綱兩級俱取；
+# HEAD_H1 仍只認真章與工具題，部題・卷首不會誤入。
 _pairs = [(ti, pg) for lv, ti, pg in doc.get_toc()
-          if lv == 1 and BH.HEAD_H1.match(ti)]
+          if lv <= 2 and BH.HEAD_H1.match(ti)]
 if not _pairs:
     fail.append(u"【庚0】大綱內無章級之題（第[一二三…]章・十線地圖・附錄）——頁眉之尺無靶，不成其為尺")
 else:
