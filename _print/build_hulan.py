@@ -23,6 +23,10 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+PDFDIR = os.path.join(os.path.dirname(HERE), "PDF")
+INTER = os.path.join(HERE, "PDF")
+os.makedirs(INTER, exist_ok=True)
+os.makedirs(PDFDIR, exist_ok=True)
 _ARGS = [a.lower() for a in sys.argv[1:]]
 
 
@@ -43,8 +47,8 @@ FENCE_BLOCKS = []          # main 內填入：源檔各段圍欄之行，供印�
 MD = os.path.join(HERE, "hulan_列印版%s.md" % SFX)
 HTML = os.path.join(HERE, "hulan_列印版%s.html" % SFX)
 FINAL = os.path.join(HERE, "final_hulan%s.html" % SFX)
-PDF = os.path.join(HERE, "hulan%s.pdf" % SFX)
-PDF_OUT = os.path.join(HERE, STEM + ".pdf")
+PDF = os.path.join(INTER, "hulan%s.pdf" % SFX)
+PDF_OUT = os.path.join(PDFDIR, STEM + ".pdf")
 
 # ── 取 build38 之全套零件（其 argv 解析於匯入時發生，故先餽之以本式）──
 _ARGV = sys.argv

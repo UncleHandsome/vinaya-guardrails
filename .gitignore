@@ -12,6 +12,11 @@ _print/*
 !_print/verify_hulan.py
 !_print/print38.css
 !_print/mmdcfg.json
+!_print/build_pair.py
+!_print/build_daoxuan.py
+!_print/build39.py
+!_print/verify39.py
+!_print/verify_hulan.py
 
 # 階段備檔：git 即版本庫，備檔留磁碟即可
 _archive/備份/
@@ -38,3 +43,7 @@ desktop.ini
 # 執行日誌與輸出（每輪可重生）
 _work/*.log
 _work/*.out
+
+# 第 208–212 波：PDF 集中根目錄、舊 PDF 與清檔備份不入庫（GitHub 頁面整潔）
+/PDF/
+_archive/

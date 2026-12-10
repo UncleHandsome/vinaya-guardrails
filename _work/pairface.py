@@ -53,7 +53,7 @@ def src_titles(path):
 
 for fn, pdfname, finname in PAIR:
     src = ROOT / fn
-    pdf = ROOT / "_print" / pdfname
+    pdf = ROOT / "PDF" / pdfname
     print("=" * 74)
     print("■", fn)
     if not pdf.is_file():
@@ -151,8 +151,8 @@ sys.path.insert(0, str(ROOT / "_print"))
 import build_pair as BP                                        # noqa: E402
 
 for ed in ("螢幕版", "影印版"):
-    vols = [ROOT / "_print" / (cfg["out"] + ed + ".pdf") for cfg in BP.BOOKS]
-    mrg = ROOT / "_print" / BP.merged_name(ed)
+    vols = [ROOT / "PDF" / (cfg["out"] + ed + ".pdf") for cfg in BP.BOOKS]
+    mrg = ROOT / "PDF" / BP.merged_name(ed)
     print("=" * 74)
     print("■ 雙子星合冊｜%s" % ed)
     lack = [p.name for p in vols + [mrg] if not p.is_file()]
@@ -263,7 +263,7 @@ FILES = [(cfg["out"] + ed + ".pdf", cfg["key"] + "｜" + ed)
          for cfg in BP.BOOKS for ed in (u"螢幕版", u"影印版")]
 FILES += [(BP.merged_name(ed), u"合冊｜" + ed) for ed in (u"螢幕版", u"影印版")]
 for fnm, tag in FILES:
-    df = pm.open(str(ROOT / "_print" / fnm))
+    df = pm.open(str(ROOT / "PDF" / fnm))
     bad, t3 = {}, set()
     for p in range(df.page_count):
         for xf in df.get_page_fonts(p):

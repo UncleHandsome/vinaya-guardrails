@@ -21,6 +21,8 @@ import pymupdf
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 HERE = os.path.dirname(os.path.abspath(__file__))
+PDFDIR = os.path.join(os.path.dirname(HERE), "PDF")
+os.makedirs(PDFDIR, exist_ok=True)
 MODE = (sys.argv[1] if len(sys.argv) > 1 else "auto").lower()
 ROMAN = re.compile(r"^[ivxlcdm]+$")
 DOTS = " 　.·‧…．⁠​‌‍ "
@@ -283,7 +285,7 @@ def main():
     res = []
     allbad = []
     for pdf, final, label in pairs:
-        p, f = os.path.join(HERE, pdf), os.path.join(HERE, final)
+        p, f = os.path.join(PDFDIR, pdf), os.path.join(HERE, final)
         if os.path.exists(p):
             o, bd = check(p, f if MODE in ("auto", "html") else None, label)
             res += o

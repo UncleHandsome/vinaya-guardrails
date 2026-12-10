@@ -93,7 +93,7 @@ def audit(pdf):
 
 def main():
     args = sys.argv[1:]
-    files = args or [os.path.join(ROOT, "_print", f) for f in DEFAULT]
+    files = args or [os.path.join(ROOT, "PDF", f) for f in DEFAULT]
     files = [f for f in files if os.path.exists(f)]
     tot = 0
     for f in files:

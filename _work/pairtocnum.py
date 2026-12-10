@@ -127,7 +127,7 @@ def main():
         if ONLY and ONLY != stem[-1]:
             continue
         for ed in EDS:
-            path = os.path.join(HERE, stem + ed + u".pdf")
+            path = os.path.join(ROOT, "PDF", stem + ed + u".pdf")
             if not os.path.isfile(path):
                 print("缺檔：%s" % path)
                 rc = 1

@@ -13,6 +13,10 @@ import json, os, re, shutil, subprocess, sys, time
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 HERE = os.path.dirname(os.path.abspath(__file__))
+PDFDIR = os.path.join(os.path.dirname(HERE), "PDF")
+INTER = os.path.join(HERE, "PDF")
+os.makedirs(INTER, exist_ok=True)
+os.makedirs(PDFDIR, exist_ok=True)
 ROOT = os.path.dirname(HERE)
 
 _ARGS = [a.lower() for a in sys.argv[1:]]
@@ -47,10 +51,10 @@ SRC = os.path.join(ROOT, "ver38四分律_起心動念心智分析框架_修正�
 MD = os.path.join(HERE, "ver38_列印版%s%s.md" % (SUFFIX, TAG))
 HTML = os.path.join(HERE, "ver38_列印版%s%s.html" % (SUFFIX, TAG))
 FINAL = os.path.join(HERE, "final38%s%s.html" % (SUFFIX, TAG))
-PDF = os.path.join(HERE, "ver38_列印版%s%s.pdf" % (SUFFIX, TAG))
+PDF = os.path.join(INTER, "ver38_列印版%s%s.pdf" % (SUFFIX, TAG))
 # 註：SUFFIX 已使 full／slim 各自擁有獨立的 .md／.html／.pdf 中介檔，
 #     兩者可先後執行而不互相覆蓋（早期版本共用中介檔導致 DOCX 產生失敗）。
-PDF_OUT = os.path.join(HERE, STEM + ".pdf")
+PDF_OUT = os.path.join(PDFDIR, STEM + ".pdf")
 DOCX_OUT = os.path.join(HERE, STEM + ".docx")
 CSS_FILE = "print38.css"
 

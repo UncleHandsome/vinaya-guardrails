@@ -23,6 +23,10 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+PDFDIR = os.path.join(os.path.dirname(HERE), "PDF")
+INTER = os.path.join(HERE, "PDF")
+os.makedirs(INTER, exist_ok=True)
+os.makedirs(PDFDIR, exist_ok=True)
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 sys.path.insert(0, ROOT)
@@ -556,6 +560,27 @@ def build(cfg):
         lines = lines[:k]
     n_src = len(lines)
     lines, log = remap(lines)
+    # ── 導言／提撕入目（2026-12-10 裁定）：正本引框升 H3，正本一字不動。
+    # 僅卷一為之；卷二章首提撕另有 skip_in_toc 之制，不與此混。
+    def _promote_lead(lines):
+        if cfg.get("key") != "1":
+            return lines, 0
+        out, n = [], 0
+        # 兩形：引框 `> **【…導言／提撕…】**`（15 處）與章八之裸行（1 處）；
+        # 正本一字不動，只在產物層升 H3，使目錄與書籤收錄。
+        rx = re.compile(r"^> \*\*【([^】]*?(?:導言|提撕)[^】]*?)】\*\*\s*$")
+        rx_bare = re.compile(r"^【([^】]*?(?:導言|提撕)[^】]*?)】\s*$")
+        for l in lines:
+            m = rx.match(l) or rx_bare.match(l)
+            if m:
+                out.append(u"### 【%s】" % m.group(1))
+                n += 1
+            else:
+                out.append(l)
+        return out, n
+    lines, n_promote = _promote_lead(lines)
+    if n_promote:
+        print(u"  導言／提撕入目：產物層升 %d 處為 H3（正本未動）" % n_promote)
     lines, n_math, dollar = demath(lines)
     heads = outline_pairs(lines)
     # 案之戶口一以共器 paircase_lib 定義（刀・尺・產生器三處同取，名單勿兩抄）：
@@ -609,8 +634,8 @@ def build(cfg):
     md = os.path.join(HERE, "pair_%s%s.md" % (cfg["key"], TAG))
     html = os.path.join(HERE, "pair_%s%s.html" % (cfg["key"], TAG))
     final = os.path.join(HERE, "final_pair%s%s.html" % (cfg["key"], TAG))
-    pdf = os.path.join(HERE, "pair%s%s.pdf" % (cfg["key"], TAG))
-    pdf_out = os.path.join(HERE, stem + ".pdf")
+    pdf = os.path.join(INTER, "pair%s%s.pdf" % (cfg["key"], TAG))
+    pdf_out = os.path.join(PDFDIR, stem + ".pdf")
 
     # 目錄：正本之 markdown 目錄塊不再入印（頁碼須自印面反查，唯產物層能給），
     # 今改由 build38 之點線目錄生成器接手——法源仍是正文標題，不另抄名單。
@@ -721,7 +746,7 @@ def build(cfg):
         # 封面頁須補回零邊距——`@page :left/:right` 之特異性高於 `@page cover`，
         # 不補則 210mm 之封面溢出版心，瀏覽器縮印全冊（實測 116 頁➔96 頁）。
         flip_html = os.path.join(HERE, "final_pair1_flip.html")
-        merge_pdf = os.path.join(HERE, "pair1_merge.pdf")
+        merge_pdf = os.path.join(INTER, "pair1_merge.pdf")
         h = io.open(final, encoding="utf-8").read()
         flip = ("<style>\n/* 合冊用：版心互換；封面頁仍零邊距 */\n"
                 "@page :left { margin-left: 10mm; margin-right: 18mm; }\n"
@@ -915,7 +940,7 @@ def merge(parts, meta):
     # 子集化：封面／隔頁所嵌之明體・黑體本是整檔（一檔數十 MB），不縮則合冊由 6.7 MB 漲至 34 MB。
     # 只收本檔用到的字形（Chromium 之嵌入本已子集，重跑無損）；落檔後另以 pairface 辛目覆核。
     d.subset_fonts()
-    out = os.path.join(HERE, out_name)
+    out = os.path.join(PDFDIR, out_name)
     d.save(out, garbage=3, deflate=True)
     n = d.page_count
     d.close()
@@ -938,11 +963,11 @@ def main():
         if SLIM and cfg["key"] == "1":
             # 精簡本只削卷二之附錄；卷一（含附錄）直用完整影印版，不另出精簡檔
             import pymupdf as _pm0
-            p0 = os.path.join(HERE, cfg["out"] + u"影印版.pdf")
+            p0 = os.path.join(PDFDIR, cfg["out"] + u"影印版.pdf")
             if not os.path.isfile(p0):
                 raise SystemExit(u"精簡本需卷一之完整影印版：%s" % os.path.basename(p0))
             d0 = _pm0.open(p0)
-            mp = os.path.join(HERE, u"pair1_merge.pdf")   # 合冊用：版心互換之卷一
+            mp = os.path.join(INTER, u"pair1_merge.pdf")   # 合冊用：版心互換之卷一
             if not os.path.isfile(mp):
                 raise SystemExit(u"精簡本需合冊用卷一（pair1_merge.pdf）——請先出完整影印版")
             got.append((p0, d0.page_count, len(d0.get_toc()), 0, mp))
