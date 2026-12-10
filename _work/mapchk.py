@@ -109,8 +109,11 @@ def nums_of(tiao):
 
 def structure(L):
     apx = next((i for i, s in enumerate(L) if s.startswith(u"# 附錄")), len(L))
+    # 第 229 輪：hf1 清理把「# 三層檢索模組」改為「# 跨章閱讀索引：三層檢索單元」
+    # （「模組」屬系統詞，全書已清）。兩形俱認，舊稿仍可核（治尺不改書）。
     mlo = next(i for i, s in enumerate(L)
-               if s.startswith(u"# 三層檢索模組") or (s.startswith(u"# ") and u"三層檢索模組" in s))
+               if (s.startswith(u"# 三層檢索模組") or (s.startswith(u"# ") and u"三層檢索模組" in s)
+                   or (s.startswith(u"# ") and u"三層檢索單元" in s)))
     mhi = next(i for i in range(mlo + 1, len(L)) if L[i].startswith(u"# 【"))
     cases, secs, cur = {}, {}, None
     for i in range(mhi, apx):

@@ -186,6 +186,12 @@ for n, a, b in bounds:
         def _field(l, name):
             # 舊形為 `*   **【…` （星後多空格），新形為 `#### 【…`；兩形俱認。
             return bool(re.match(u"^(?:#{3,5} |\\*\\s+\\*\\*)【" + name, l))
+        # 第 229 輪：hf1 依用戶裁定把欄目名改為【制戒因緣】／【制戒所防】。
+        # 舊名仍見少數卡，兩形俱認（治尺不改書），戊軸之引文區間亦隨之彙齊。
+        FIELD_ALIAS = {u"案發現場": (u"制戒因緣", u"案發現場"),
+                       u"防禦靶點": (u"制戒所防", u"防禦靶點")}
+        def _has_field(l, p):
+            return any(_field(l, a) for a in FIELD_ALIAS.get(p, (p,)))
         def _analysis(l):
             # 新稿之分析欄有三名：行為心理與法理剖析／行為與制度剖析／法理與行為解析。
             return bool(re.match(u"^(?:#{3,5} |\\*\\s+\\*\\*)【(?:行為|法理與行為)[^】]*(?:剖析|解析)】", l))
@@ -195,7 +201,7 @@ for n, a, b in bounds:
         need = [u"條文行", u"案發現場", u"防禦靶點", u"解析"]
         miss = [p for p in need if not any(
             (_quoteline(l) if p == u"條文行" else
-             (_analysis(l) if p == u"解析" else _field(l, p))) for l in seg)]
+             (_analysis(l) if p == u"解析" else _has_field(l, p))) for l in seg)]
         if miss:
             (warns if n == max(seq) else errs).append(
                 u"【丁】第%s章 %s 缺 %s" % (n, seg[0][:20], u",".join(miss)))
@@ -212,8 +218,8 @@ for n, a, b in bounds:
                     if nm not in _tk.VINAYA:
                         vnm += 1
                         misses.append((n, u"戒文省寫", frag[:46]))
-        j0 = next((x for x, l in enumerate(seg) if _field(l, u"案發現場")), None)
-        j1 = next((x for x, l in enumerate(seg) if _field(l, u"防禦靶點")), len(seg))
+        j0 = next((x for x, l in enumerate(seg) if _has_field(l, u"案發現場")), None)
+        j1 = next((x for x, l in enumerate(seg) if _has_field(l, u"防禦靶點")), len(seg))
         if j0 is None:
             continue
         zone = u"\n".join(seg[j0:j1])

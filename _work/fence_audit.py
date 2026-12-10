@@ -112,7 +112,9 @@ mx_bad, mx_n = [], 0
 for k, (_a, _b, body, _chp, _sec) in enumerate(blocks, 1):
     # 管轄以內容純度判，不以節題之名：條號矩陣（第八・九章）本不列案例，非缺。
     # 唯「列案例之矩陣」入閘——其簽名即案例N 或 案N｜第…條 之逐案行。
-    if u"矩陣" not in _sec or not body:
+    # 第 229 輪：hf1 全量清「矩陣」為「分類表」、「板塊」為「類別」，
+    # 舊管轄詞全數消失而尺啞（非書病）。兩形俱認，舊稿仍得核。
+    if not (u"矩陣" in _sec or u"分類表" in _sec) or not body:
         continue
     _joined = u"\n".join(body)
     if not (re.search(u"案例[一二三四五六七八九十]+", _joined)
@@ -155,10 +157,12 @@ def _cn2i2(x):
 
 cnt_bad, cnt_n, real_counts = [], 0, set()
 for k, (_a, _b, body, _chp, _sec) in enumerate(blocks, 1):
-    if u"矩陣" not in _sec or not body:
+    # 第 229 輪：hf1 全量清「矩陣」為「分類表」、「板塊」為「類別」，
+    # 舊管轄詞全數消失而尺啞（非書病）。兩形俱認，舊稿仍得核。
+    if not (u"矩陣" in _sec or u"分類表" in _sec) or not body:
         continue
     j2 = u"\n".join(body)
-    marks = re.findall(u"【(?:板塊|防線)([一二三四五六七八九十]+)", j2)
+    marks = re.findall(u"【(?:板塊|防線|類別)([一二三四五六七八九十]+)", j2)
     if not marks:
         continue                      # 條號矩陣不列板塊標，非此軸管轄
     cnt_n += 1

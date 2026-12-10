@@ -45,8 +45,11 @@ def norm(s):
 def run():
     L = io.open(BOOK, encoding="utf-8-sig").read().replace("\r\n", "\n").split("\n")
     dlo = next(i for i, s in enumerate(L) if s.startswith(u"# 【全書詳細目錄】"))
+    # 第 229 輪：標題由「三層檢索模組」改為「跨章閱讀索引：三層檢索單元」，兩形俱認。
     dhi = next(i for i in range(dlo + 1, len(L))
-               if L[i].startswith(u"# 三層檢索模組") or (L[i].startswith(u"# ") and u"三層檢索模組" in L[i]))
+               if (L[i].startswith(u"# 三層檢索模組")
+                   or (L[i].startswith(u"# ") and u"三層檢索模組" in L[i])
+                   or (L[i].startswith(u"# ") and u"三層檢索單元" in L[i])))
     apx = next((i for i, s in enumerate(L) if s.startswith(u"# 附錄")), len(L))
     toc = norm(u"".join(L[dlo + 1:dhi]))
     toc_items = [s for s in L[dlo + 1:dhi] if re.match(u"^\\s*[*\\-] ", s)]

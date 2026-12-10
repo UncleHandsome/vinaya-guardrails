@@ -214,6 +214,10 @@ b38.PRINT_CSS = b38.PRINT_CSS + (
     "h1 + p { font-size: 14pt; }\n"
     "table { font-size: 12.8pt; }\n"
     "pre { font-size: 12.2pt; }\n"
+    "/* 框線圖之等寬：外路 qf2 第四報告疑 pre 之字型混用致圖錯位，實測不然——\n"
+    "   bh.pre_wide_span 已將圍欄內 CJK 出字定為 1.1em，Consolas 之 ASCII 為 0.55em，\n"
+    "   恰成 2:1 之格，正合圖所設。改以 MingLiU／NSimSun 居首反令列印整體縮至 0.818\n"
+    "   （實測：179 頁→131 頁、正文 13.74pt→11.24pt），故仍舊制，不遷就報告。*/\n"
     "/* 一字心印（原 TeX display math・產物層化）*/\n"
     ".onechar { text-align: center; font-weight: 700; letter-spacing: .18em;"
     " margin: 1.5em 0 1.1em; }\n"
@@ -222,6 +226,8 @@ b38.PRINT_CSS = b38.PRINT_CSS + (
     ".toc-lead { page: auto; }\n"
     "/* 目錄長條折行之續行：貼緊前一行、無多餘間隔（折行保字級，不縮字）*/\n"
     ".toc-cont { line-height: 1.12; margin: 0 0 -.18em; }\n"
+    "/* 同一條目之折行須同頁，末行不得孤懸一字（149 波：案卷 104／105／109）*/\n"
+    ".toc-entry { break-inside: avoid; page-break-inside: avoid; }\n"
     "/* 標題不落頁底：節／卡之題與其下第一塊同頁（外路第十六報告：案卷卡之題與引文孤立\n"
     "   頁底而正文全在次頁）；表圖之題同法，不與其表分家。惟 .part-open 已另有其制。*/\n"
     "h3, h4, h5 { break-after: avoid; }\n"
@@ -374,7 +380,7 @@ def toc_line_split(lvl, title, page):
         if left == 1:
             return None
         for i in [k for k, c in enumerate(t)
-                  if c in TOC_BRK and c not in TOC_NB and k < len(t) - 1][::-1]:
+                  if c in TOC_BRK and c not in TOC_NB and k < len(t) - 2][::-1]:
             if w(t[:i + 1]) <= room:
                 r = pack(t[i + 1:], left - 1)
                 if r:
@@ -397,7 +403,7 @@ def toc_line_split(lvl, title, page):
     out.append('<p class="%s"><span class="t">%s</span><span class="d">%s </span>'
                '<span class="pg">%s</span></p>'
                % (cls, (label + last).replace("&", "&amp;"), "." * dots, pg))
-    return "\n".join(out)
+    return '<div class="toc-entry">\n' + "\n".join(out) + '\n</div>'
 
 
 b38.toc_line = toc_line_split
