@@ -426,9 +426,9 @@ python -X utf8 _work/pair118check.py --neg    # 回植針 599 逮 599
 
 ## 清理還原索引
 
-- 一次性工作器 1333 支（保留現役 31）→ `_archive/清創20261210/_work/`；清冊 `_work/一次性工作器清冊_20261210.md`。
-- 中間產物 391 檔（png／log／暫存）→ `_archive/清理20261210/_work/`；清冊 `_work/中間產物清冊_20261210.md`。
-- 根目錄舊 md 29 檔（外路報告／候裁／舊規劃，334,282 B）→ `_archive/舊md_20261210/`；清冊 `_work/舊md清冊_20261210.md`。保留 7 檔：`列印SOP.md`、`README.md`、`ver38/ver39…修正版.md`（build38/39 之 SRC）、`文意梳理規劃.md`（recordsimp／SOP 引用）、`如法推尋_執事備查副冊_C-Suppl.md`、`雙子星交接.md`。
+- 一次性工作器 1333 支（保留現役 31）→ `_archive/清創20261210/_work/`；清冊 `_archive/清理20261210/一次性工作器清冊_20261210.md`。
+- 中間產物 391 檔（png／log／暫存）→ `_archive/清理20261210/_work/`；清冊 `_archive/清理20261210/中間產物清冊_20261210.md`。
+- 根目錄舊 md 29 檔（外路報告／候裁／舊規劃，334,282 B）→ `_archive/舊md_20261210/`；清冊 `_archive/清理20261210/舊md清冊_20261210.md`。保留 7 檔：`列印SOP.md`、`README.md`、`ver38/ver39…修正版.md`（build38/39 之 SRC）、`文意梳理規劃.md`（recordsimp／SOP 引用）、`如法推尋_執事備查副冊_C-Suppl.md`、`雙子星交接.md`。
 - 舊 PDF 36 份 → `_archive/舊PDF_20261210/`；根 `PDF/` 只留現役交付 10 份，中介 8 份留 `_print/PDF/`。
 - git 清檔 127 份（`_work` 一次性 txt／log／csv／probe 114＋`_book` 13）→ `_archive/清理20261210/git清檔/`，git 記 D；正本、語料、現役尺與依賴、產器、SOP 俱留。
 - 還原：把備份區檔名 copy 回 `_work/` 或根目錄即復原。
