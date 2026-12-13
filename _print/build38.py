@@ -819,17 +819,20 @@ def inline_mermaid(html):
 
 
 def nowrap_case_ids(html):
-    r"""案號〔遮NN〕〔開NN〕〔僧NN〕〔遺NN〕〔補遺NN〕不可折行——根治總表編號欄折成兩行（第 105 輪）。
+    r"""案號〔遮NN〕〔開NN〕〔僧NN〕〔遺NN〕〔補遺NN〕〔案例 NN〕不可折行——根治總表編號欄折成兩行（第 105 輪）。
+
+    第 295 波補〔案例 NN〕：卷三附錄二新增之百零二案簡目，案號欄於三位數（100–102）處
+    折成「〔案例」／「100〕」兩行，餘九十九列皆一行，遂成參差。案號之為案號，本不可斷。
 
     只動 pre／code 以外之文字節點，免亂 ASCII 圖之欄對齊。"""
     parts = re.split(r"(?s)(<pre.*?</pre>|<code.*?</code>)", html)
-    idre = re.compile(u"[〔](遮|開|僧|遺|補遺)([0-9]{1,3})[〕]")
+    idre = re.compile(u"[〔]((?:遮|開|僧|遺|補遺|案例) ?[0-9]{1,3})[〕]")
     n = 0
     for i in range(0, len(parts), 2):
         seg = parts[i]
         if not seg:
             continue
-        seg, c = idre.subn(lambda m: u'<span class="nb">〔' + m.group(1) + m.group(2) + u"〕</span>", seg)
+        seg, c = idre.subn(lambda m: u'<span class="nb">〔' + m.group(1) + u"〕</span>", seg)
         n += c
         parts[i] = seg
     print("案號不可折行：%d 處包 span.nb" % n)
@@ -867,16 +870,20 @@ def quote_keep(html, max_chars=120):
     return out
 
 
-def table_keep(html, max_rows=9, max_chars=1500):
-    r"""整體禁跨頁之表：小表（列數 <= max_rows）或一頁可容之表（列數 <= 18 且正文 <= max_chars 字）。
+def table_keep(html, max_rows=9, max_chars=1500, max_small=2500):
+    r"""整體禁跨頁之表：小表（列數 <= max_rows 且正文 <= max_small 字）或一頁可容之表（列數 <= 18 且正文 <= max_chars 字）。
 
     對應 P15-16 三十二字對稱表首行孤留頁底、九章 15 項自檢表被攔腰折斷之類：整表下推至次頁。
-    長表（第七章百則總表、附錄K 三頁總表之類）仍准跨頁，表頭由 thead 逐頁重現。"""
+    長表（第七章百則總表、附錄K 三頁總表之類）仍准跨頁，表頭由 thead 逐頁重現。
+
+    第 294 波補「小表亦須字少」（max_small）：原判準只看列數，故卷二附錄二八組對位表
+    （9 列而 3,328 字）亦入鎖頁——一頁本不能容，遂先被推至次頁、再被切開，前頁留白三分之二。
+    鎖頁之意在「不使小表折斷」，非「使大表先讓一頁」；列少而字多者仍當隨頁流動，表頭逐頁重現。"""
 
     def ok(tb):
         rows = len(re.findall(r"<tr>", tb))
         nch = len(re.sub(r"(?s)<[^>]+>", "", tb))
-        return rows <= max_rows or (rows <= 18 and nch <= max_chars)
+        return (rows <= max_rows and nch <= max_small) or (rows <= 18 and nch <= max_chars)
 
     def fix(m):
         tb = m.group(0)

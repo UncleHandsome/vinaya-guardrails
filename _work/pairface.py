@@ -39,11 +39,22 @@ def fold(s):
 def src_titles(path):
     txt = path.read_bytes().decode("utf-8-sig")
     lines, fence, out = txt.replace("\r\n", "\n").split("\n"), False, []
+    in_toc = False
     for l in lines:
         if re.match(r"^\s*```", l):
             fence = not fence
             continue
         if fence:
+            continue
+        # 目錄塊：自【全書標準總目錄】起，至下一個真 H1（恰好一個 #）止——塊內之
+        # `### 第一篇` 是目錄條目，非正文篇題；不排除則正本篇數雙計（卷二 5→10）。
+        if in_toc:
+            if re.match(r"^#\s+\S", l):
+                in_toc = False
+            else:
+                continue
+        if re.match(u"^#{1,2}\\s*【全書標準總目錄】", l):
+            in_toc = True
             continue
         m = re.match(r"^(#{1,6})\s+(\S.*)$", l.strip())
         if m:
@@ -150,7 +161,7 @@ print("=" * 74)
 sys.path.insert(0, str(ROOT / "_print"))
 import build_pair as BP                                        # noqa: E402
 
-for ed in ("螢幕版", "影印版"):
+for ed in (("螢幕版", "影印版") if BP.MERGE else ()):
     vols = [ROOT / "PDF" / (cfg["out"] + ed + ".pdf") for cfg in BP.BOOKS]
     mrg = ROOT / "PDF" / BP.merged_name(ed)
     print("=" * 74)
@@ -261,7 +272,8 @@ print("=" * 74)
 print("■ 字型嵌入（六檔）")
 FILES = [(cfg["out"] + ed + ".pdf", cfg["key"] + "｜" + ed)
          for cfg in BP.BOOKS for ed in (u"螢幕版", u"影印版")]
-FILES += [(BP.merged_name(ed), u"合冊｜" + ed) for ed in (u"螢幕版", u"影印版")]
+if BP.MERGE:
+    FILES += [(BP.merged_name(ed), u"合冊｜" + ed) for ed in (u"螢幕版", u"影印版")]
 for fnm, tag in FILES:
     df = pm.open(str(ROOT / "PDF" / fnm))
     bad, t3 = {}, set()

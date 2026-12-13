@@ -48,6 +48,7 @@ sys.argv = _ARGV
 
 TAG = ("_slim" if SLIM else "") + ("_screen" if SCREEN else "")
 TAGL = (u"精簡" if SLIM else u"") + ("螢幕版" if SCREEN else "影印版")
+MERGE = False   # 2026-12-12 令：取消合冊（雙子星大典），兩冊各自成冊；合冊段全部跳過
 MERGED_STEM = u"雙子星合冊_起心動念＋如法推尋_"     # 合冊檔名之唯一法源（產器與覆核尺共此一名）
 COVER_MUST = (chr(0x6B47), chr(0x548C), u"合 冊", u"起心動念", u"如法推尋",
               u"雙 子 星 大 典")                      # 合冊封面必見之字（產器自證與 pairface 己目同源）
@@ -159,7 +160,6 @@ def cover_of(cfg, counts):
     單頁在手即知為兩冊之哪一冊。純邊框與文字，不恃底色（無頭 Chromium 未開 print-background）。"""
     return """<section id="print-cover" class="cov pcov pcov-%s">
   <div class="pcov-out"><div class="pcov-in">
-    <p class="pcov-series">雙 子 星 大 典</p>
     <p class="pcov-vol">%s・%s</p>
     <div class="pcov-seal"><span>%s</span></div>
     <p class="pcov-sealtag">本卷終局心印</p>
@@ -168,14 +168,14 @@ def cover_of(cfg, counts):
     <p class="pcov-sub">%s</p>
     <div class="pcov-band"></div>
     <p class="pcov-motto">%s<br />%s</p>
-    <p class="pcov-count">%s・%s・%s</p>
     <p class="pcov-twin">姊妹篇《%s》＝%s・%s・終局心印『%s』</p>
-    <p class="pcov-foot">第一版・%s　兩冊各自成冊，合冊本另為接排</p>
+    <p class="pcov-twin">他卷《佛陀的護欄》＝卷一・遮護卷</p>
+    <p class="pcov-foot">第一版・%s</p>
     <p class="pcov-slim">%s</p>
   </div></div>
 </section>
 """ % (cfg["frame"], cfg["vol"], cfg["vol_cn"], cfg["seal"], cfg["short"], cfg["subtitle"],
-       cfg["motto1"], cfg["motto2"], counts["pian_c"], counts["zhang_c"], counts["cap"],
+       cfg["motto1"], cfg["motto2"],
        cfg["sister"], cfg["sister_vol"], cfg["sister_cn"], cfg["sister_seal"], TAGL,
        (u"正文修持節本（不含四篇文獻與檢索附錄）" if SLIM else u""))
 
@@ -188,8 +188,8 @@ BOOKS = [
          motto2=u"臨事唯照起心動念　鏡不照人，專照己心",
          out=u"起心動念_四分律的心智顯微鏡與唯識解剖_",
          sister=u"如法推尋",
-         vol=u"卷 一", vol_cn=u"心 法 卷", seal=chr(0x6B47),          # 歇
-         sister_vol=u"卷 二", sister_cn=u"法 制 卷", sister_seal=chr(0x548C),  # 和
+         vol=u"卷 二", vol_cn=u"心 法 卷", seal=chr(0x6B47),          # 歇
+         sister_vol=u"卷 三", sister_cn=u"法 制 卷", sister_seal=chr(0x548C),  # 和
          frame="a",
          part=re.compile(u"第[一二三四五六七八九十]+篇[:：]")),
     dict(key="2", short=u"如法推尋",
@@ -199,8 +199,8 @@ BOOKS = [
          motto2=u"案結諍平，法架自捨；正法久住，僧團和合",
          out=u"如法推尋_僧伽憲政法權審理與修復正義_",
          sister=u"起心動念",
-         vol=u"卷 二", vol_cn=u"法 制 卷", seal=chr(0x548C),          # 和
-         sister_vol=u"卷 一", sister_cn=u"心 法 卷", sister_seal=chr(0x6B47),  # 歇
+         vol=u"卷 三", vol_cn=u"法 制 卷", seal=chr(0x548C),          # 和
+         sister_vol=u"卷 二", sister_cn=u"心 法 卷", sister_seal=chr(0x6B47),  # 歇
          frame="b",
          part=re.compile(u"第[一二三四五六七八九十]+篇[:：]")),
 ]
@@ -269,12 +269,13 @@ b38.PRINT_CSS = b38.PRINT_CSS + (
     ".pcov-motto { font-family: \"MingLiU\", \"PMingLiU\", serif; font-size: 13pt;"
     " line-height: 2; letter-spacing: .12em; text-indent: .12em; color: #000;"
     " font-weight: 600; margin: 0; }\n"
-    ".pcov-count { font-size: 10.5pt; letter-spacing: .18em; text-indent: .18em;"
-    " color: #444; margin: 5mm 0 0; }\n"
+    ".pcov-count { font-size: 10.5pt; letter-spacing: .18em; text-indent: 0;"
+    " text-align: center; color: #444; margin: 5mm 0 0; }\n"
     ".pcov-twin { font-size: 10.5pt; letter-spacing: .08em; color: #111; margin: 9mm 0 0;"
-    " border-top: 1px solid #999; padding-top: 3.4mm; }\n"
-    ".pcov-foot { font-size: 10pt; letter-spacing: .16em; text-indent: .16em;"
-    " color: #555; margin: 6mm 0 0; }\n"
+    " text-align: center; border-top: 1px solid #999; padding-top: 3.4mm; }"
+    " .pcov-twin + .pcov-twin { border-top: none; margin-top: 2.4mm; padding-top: 0; }\n"
+    ".pcov-foot { font-size: 10pt; letter-spacing: .16em; text-indent: 0;"
+    " text-align: center; color: #555; margin: 6mm 0 0; }\n"
 )
 
 
@@ -559,6 +560,17 @@ def build(cfg):
         print(u"  精簡本：削附錄 %d 行（自 L%d 起）" % (len(lines) - k, k + 1))
         lines = lines[:k]
     n_src = len(lines)
+    # ── 目錄塊先行摘除（2026-12-12）：源檔之 markdown 目錄塊不入 remap／標題梯。
+    # 卷二新稿之目錄條目作 `### 第一篇：…`，若先經 remap，RE_PIAN（#{1,6}）會把它誤升
+    # 為 H1：目錄塊遂只削至該行（21 行而非 217 行），篇題在梯中重複，目錄生成虛號
+    # 「（之2）」而印面求之不得。故摘除須在 remap 之前；佔位與條目數仍由下方原邏輯處理。
+    toc_block = None
+    _itoc = next((k for k, l in enumerate(lines) if TOC_HEAD.match(l)), None)
+    if _itoc is not None:
+        _jtoc = next((k for k in range(_itoc + 1, len(lines))
+                      if re.match(r"^#\s+\S", lines[k])), len(lines))
+        toc_block = lines[_itoc:_jtoc]
+        lines = lines[:_itoc] + lines[_jtoc:]
     lines, log = remap(lines)
     # ── 導言／提撕入目（2026-12-10 裁定）：正本引框升 H3，正本一字不動。
     # 僅卷一為之；卷二章首提撕另有 skip_in_toc 之制，不與此混。
@@ -613,7 +625,7 @@ def build(cfg):
     if counts["topics"]:
         capbits.append(u"調部專題 %s 則" % cn(counts["topics"]))
     if counts["modern"]:
-        capbits.append(u"現代四境 %s 則" % cn(counts["modern"]))
+        capbits.append(u"現代五境 %s 則" % cn(counts["modern"]))
     counts["cap"] = u"・".join(capbits) or u"案卷俱在章中"
     counts["pian_c"] = u"%s篇" % cn(pian)
     counts["zhang_c"] = u"%s章" % cn(zhang)
@@ -639,13 +651,14 @@ def build(cfg):
 
     # 目錄：正本之 markdown 目錄塊不再入印（頁碼須自印面反查，唯產物層能給），
     # 今改由 build38 之點線目錄生成器接手——法源仍是正文標題，不另抄名單。
-    itoc = next((k for k, l in enumerate(lines) if TOC_HEAD.match(l)), None)
     entries = toc_entries(heads)
-    if itoc is not None:
-        jtoc = next((k for k in range(itoc + 1, len(lines)) if re.match(r"^#{1,2}\s", lines[k])), len(lines))
-        lines[itoc:jtoc] = [u"<!--TOC-PLACEHOLDER-->\n"]
+    if toc_block is not None:
+        i = min(_itoc, len(lines))
+        lines.insert(i, u"<!--TOC-PLACEHOLDER-->\n")
+        if i > 0 and lines[i - 1].strip():
+            lines.insert(i, u"")
         print("  產物層換目錄：削 markdown 目錄塊 %d 行，佔位立於 L%d・目錄條目 %d 條"
-              % (jtoc - itoc, itoc + 1, len(entries)))
+              % (len(toc_block), i + 1, len(entries)))
     else:
         i = next((k for k, l in enumerate(lines)
                   if re.match(u"^#\\s*第[一二三四五六七八九十]+篇", l)), None)
@@ -738,7 +751,7 @@ def build(cfg):
         raise SystemExit("篇・章之書籤求不得頁（不造數、不靜默）：%s"
                          % u"、".join(x[:16] for x in lost_spine[:6]))
     merge_pdf = pdf_out
-    if not SCREEN and cfg["key"] == "1":
+    if MERGE and not SCREEN and cfg["key"] == "1":
         # 合冊之封面占一頁，卷一遂落於**偶數**物理頁；而單行本之版心（內 18mm／外 10mm）
         # 是照「頁 1 為 recto」排定的——直接接排，卷一整卷之版心便翻到外側，
         # 跨隔頁時寬邊由左跳到右（卷一末寬左、卷二首寬右），裝訂後接縫對不上。
@@ -967,8 +980,8 @@ def main():
             if not os.path.isfile(p0):
                 raise SystemExit(u"精簡本需卷一之完整影印版：%s" % os.path.basename(p0))
             d0 = _pm0.open(p0)
-            mp = os.path.join(INTER, u"pair1_merge.pdf")   # 合冊用：版心互換之卷一
-            if not os.path.isfile(mp):
+            mp = os.path.join(INTER, u"pair1_merge.pdf") if MERGE else p0
+            if MERGE and not os.path.isfile(mp):
                 raise SystemExit(u"精簡本需合冊用卷一（pair1_merge.pdf）——請先出完整影印版")
             got.append((p0, d0.page_count, len(d0.get_toc()), 0, mp))
             d0.close()
@@ -982,7 +995,7 @@ def main():
     print("\n" + "=" * 72)
     for p, n, o, m, _mp in got:
         print("✓ %s｜%d 頁｜書籤 %d 條｜未定位 %d" % (os.path.basename(p), n, o, m))
-    if len(got) == len(BOOKS):
+    if MERGE and len(got) == len(BOOKS):
         meta = {"title": u"雙子星合冊｜起心動念（心法卷）＋如法推尋（法制卷）｜%s" % TAGL,
                 "author": u"編者", "subject": u"四分律之心智現象學與僧伽憲政學",
                 "keywords": u"四分律；毘奈耶；心所；羯磨；大正藏 No.1428",

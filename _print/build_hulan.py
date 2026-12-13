@@ -42,7 +42,10 @@ SRC = os.environ.get("HULAN_SRC") or HP.SRC
 
 TAGL = ("精簡螢幕版" if SCREEN else "精簡版") if SLIM else ("螢幕版" if SCREEN else "影印版")
 SFX = "%s%s" % ("_screen" if SCREEN else "", "_slim" if SLIM else "")
-STEM = "佛陀的護欄_四分律戒律之行為心理學解析_" + TAGL
+# 第 288 波：檔名副題原作「四分律戒律之行為心理學解析」，與封面書名
+# （四分律比丘與比丘尼戒的行為心理學解析）不合，且與另兩冊「主標_副標_式」
+# 之命名法不一。改以封面書名為準。
+STEM = "佛陀的護欄_四分律比丘與比丘尼戒的行為心理學解析_" + TAGL
 FENCE_BLOCKS = []          # main 內填入：源檔各段圍欄之行，供印面回量
 MD = os.path.join(HERE, "hulan_列印版%s.md" % SFX)
 HTML = os.path.join(HERE, "hulan_列印版%s.html" % SFX)
@@ -88,6 +91,7 @@ N_CHAP = sum(1 for x in _SRC_L if re.match(u"^#{1,2} 第[一二三四五六七�
 N_CASE = sum(1 for x in _SRC_L if re.match(u"^#{3,5} 案例[一二三四五六七八九十百]+[：:]", x))
 APPS = u"五大部·%s章·%s則戒相與犍度之現場解剖" % (_cn(N_CHAP), _cn(N_CASE))
 COVER = """<section id="print-cover" class="cov">
+  <p class="cov-eyebrow" style="margin:0 0 2.4mm;">卷一・遮護卷</p>
   <p class="cov-eyebrow">大正藏第一四二八號·四分律</p>
   <div class="cov-main">
     <div class="cov-sutra">佛陀的護欄</div>
@@ -96,11 +100,10 @@ COVER = """<section id="print-cover" class="cov">
     <p class="cov-sub">以遮衛性——解碼律藏的行為防禦工程</p>
     <p class="cov-motto">小戒不是鎖鏈　小戒是安全氣囊<br />
        佛陀不與人性賭博　只預先修築護欄</p>
-    <p class="cov-cap">二百五十條比丘戒·三百四十八條比丘尼戒·同心圓五重陣地</p>
   </div>
   <div class="cov-foot">
     <p class="cov-edition">__EDITION__</p>
-    <p class="cov-meta">__APPS__<br />原典：漢譯《四分律》六十卷</p>
+    <p class="cov-meta">原典：漢譯《四分律》六十卷</p>
   </div>
 </section>
 """
@@ -695,9 +698,12 @@ def mark_chapter_pages():
         return head + inner + "</h2>"
 
     new, _ = re.subn(r"(?s)(<h2\b[^>]*>)(.*?)(</h2>)", one, html)
+    # 2026-12-12：72d0fa9 新稿之章題多改 H2（21 枚），舊硬編碼「宜 7」已失效。
+    # 改以 HTML 實數為期望，自適應而不硬編；want 為零仍報錯（防選擇器全失效之靜默）。
+    want = len(re.findall(r"(?s)<h2\b[^>]*>\s*第[一二三四五六七八九十]+章", html))
     got = new.count('class="chap-page')
-    if got != 7:
-        raise SystemExit(u"H2 章題標記失敗：得 %d 枚（宜 7）" % got)
+    if got != want or want == 0:
+        raise SystemExit(u"H2 章題標記失敗：得 %d 枚（宜 %d）" % (got, want))
     io.open(FINAL, "w", encoding="utf-8").write(new)
     print("H2 章題掛 .chap-page：%d 枚（章前格線隨頁界削 %d 處）" % (got, n_hr))
 
