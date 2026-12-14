@@ -23,8 +23,8 @@ import pymupdf as pm                                    # noqa: E402
 
 PAIR = [("原稿/起心動念：四分律的心智顯微鏡與唯識解剖.txt",
          "起心動念_四分律的心智顯微鏡與唯識解剖_螢幕版.pdf", "final_pair1_screen.html"),
-        ("原稿/如法推尋：僧伽憲政、法權審理與修復正義.txt",
-         "如法推尋_僧伽憲政法權審理與修復正義_螢幕版.pdf", "final_pair2_screen.html")]
+        ("原稿/如法推尋：僧伽自治、程序審理與過失修復.txt",
+         "如法推尋_僧伽自治程序審理與過失修復_螢幕版.pdf", "final_pair2_screen.html")]
 HAN = "〇一二三四五六七八九十百"
 errs, notes = [], []
 

@@ -169,7 +169,7 @@ def cover_of(cfg, counts):
     <div class="pcov-band"></div>
     <p class="pcov-motto">%s<br />%s</p>
     <p class="pcov-twin">姊妹篇《%s》＝%s・%s・終局心印『%s』</p>
-    <p class="pcov-twin">他卷《佛陀的護欄》＝卷一・遮護卷</p>
+    <p class="pcov-twin">《無事的法度》·他卷《防非衛性》＝卷一·遮護卷·要旨『護』</p>
     <p class="pcov-foot">第一版・%s</p>
     <p class="pcov-slim">%s</p>
   </div></div>
@@ -193,11 +193,11 @@ BOOKS = [
          frame="a",
          part=re.compile(u"第[一二三四五六七八九十]+篇[:：]")),
     dict(key="2", short=u"如法推尋",
-         file=u"原稿/如法推尋：僧伽憲政、法權審理與修復正義.txt",
-         subtitle=u"僧伽憲政、法權審理與修復正義", subtitle2=u"法制卷·制度憲政學",
+         file=u"原稿/如法推尋：僧伽自治、程序審理與過失修復.txt",
+         subtitle=u"僧伽自治、程序審理與過失修復", subtitle2=u"法制卷·制度憲政學",
          motto1=u"權力有界，程序不偏；過失有階，歸復有途",
          motto2=u"案結諍平，法架自捨；正法久住，僧團和合",
-         out=u"如法推尋_僧伽憲政法權審理與修復正義_",
+         out=u"如法推尋_僧伽自治程序審理與過失修復_",
          sister=u"起心動念",
          vol=u"卷 三", vol_cn=u"法 制 卷", seal=chr(0x548C),          # 和
          sister_vol=u"卷 二", sister_cn=u"心 法 卷", sister_seal=chr(0x6B47),  # 歇

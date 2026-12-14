@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NEG = ROOT / "_work" / "_neg91"
 F1 = "原稿/起心動念：四分律的心智顯微鏡與唯識解剖.txt"
-F2 = "原稿/如法推尋：僧伽憲政、法權審理與修復正義.txt"
+F2 = "原稿/如法推尋：僧伽自治、程序審理與過失修復.txt"
 
 
 def run():

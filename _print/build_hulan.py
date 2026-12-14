@@ -45,7 +45,7 @@ SFX = "%s%s" % ("_screen" if SCREEN else "", "_slim" if SLIM else "")
 # 第 288 波：檔名副題原作「四分律戒律之行為心理學解析」，與封面書名
 # （四分律比丘與比丘尼戒的行為心理學解析）不合，且與另兩冊「主標_副標_式」
 # 之命名法不一。改以封面書名為準。
-STEM = "佛陀的護欄_四分律比丘與比丘尼戒的行為心理學解析_" + TAGL
+STEM = "防非衛性_律藏的行為防禦與制度治理析論_" + TAGL
 FENCE_BLOCKS = []          # main 內填入：源檔各段圍欄之行，供印面回量
 MD = os.path.join(HERE, "hulan_列印版%s.md" % SFX)
 HTML = os.path.join(HERE, "hulan_列印版%s.html" % SFX)
@@ -63,7 +63,7 @@ b38.MD, b38.HTML, b38.FINAL, b38.PDF = MD, HTML, FINAL, PDF
 # 目錄頁碼之暖起點快檔：本冊精簡版須與 ver38 之「精簡本」及各式分開，否則拿錯暖起點、目錄頁碼全亂
 b38.SUFFIX = "_護欄精簡" if SLIM else b38.SUFFIX
 
-BOOK_TITLE = "佛陀的護欄"
+BOOK_TITLE = "防非衛性"
 EDITION = "第一版·" + TAGL
 
 
@@ -91,11 +91,11 @@ N_CHAP = sum(1 for x in _SRC_L if re.match(u"^#{1,2} 第[一二三四五六七�
 N_CASE = sum(1 for x in _SRC_L if re.match(u"^#{3,5} 案例[一二三四五六七八九十百]+[：:]", x))
 APPS = u"五大部·%s章·%s則戒相與犍度之現場解剖" % (_cn(N_CHAP), _cn(N_CASE))
 COVER = """<section id="print-cover" class="cov">
-  <p class="cov-eyebrow" style="margin:0 0 2.4mm;">卷一・遮護卷</p>
+  <p class="cov-eyebrow" style="margin:0 0 2.4mm;">《無事的法度》·卷一·遮護卷·要旨『護』</p>
   <p class="cov-eyebrow">大正藏第一四二八號·四分律</p>
   <div class="cov-main">
-    <div class="cov-sutra">佛陀的護欄</div>
-    <div class="cov-title">四分律比丘與比丘尼戒的行為心理學解析</div>
+    <div class="cov-sutra">防非衛性</div>
+    <div class="cov-title">律藏的行為防禦與制度治理析論</div>
     <div class="cov-rule"></div>
     <p class="cov-sub">以遮衛性——解碼律藏的行為防禦工程</p>
     <p class="cov-motto">小戒不是鎖鏈　小戒是安全氣囊<br />
@@ -161,6 +161,9 @@ b38.PRINT_CSS = b38.PRINT_CSS + (
     "\nh1.apx-open { font-size: 27.0pt; letter-spacing: .1em; text-indent: .1em;"
     " border-bottom: none; padding-top: 34mm; margin-bottom: .9em; }\n"
     "\n.apxcover { break-after: page; text-align: center; margin: 0; }\n"
+    # 319：書末跨章索引自成一扉頁，不接在附錄三正文尾（verify 乙須居頁首）
+    "\nh1.apx-open.idx-end { break-before: page; }\n"
+    "\nh1.apx-open.colophon-end { break-before: page; }\n"
     "\n.tixing { break-before: page; min-height: 232mm; display: flex; flex-direction: column; justify-content: center; text-align: center; letter-spacing: .1em; }\n"
     "\n.tixing p { text-align: center; margin: .35em 0; }\n"
     "\n.tixing::before, .tixing::after { content: ""; display: block; width: 42mm; border-top: 1px solid #999; margin: 0 auto; }\n"
@@ -193,7 +196,7 @@ b38.PRINT_CSS = b38.PRINT_CSS + (
 )
 
 META = {
-    "title": "%s｜四分律比丘與比丘尼戒的行為心理學解析｜%s" % (BOOK_TITLE, EDITION),
+    "title": "《無事的法度》·%s｜律藏的行為防禦與制度治理析論｜%s" % (BOOK_TITLE, EDITION),
     "author": "編者",
     "subject": "以遮衛性——解碼律藏的行為防禦工程",
     "keywords": "四分律；毘奈耶；波羅夷；僧殘；捨墮；單提；眾學法；七滅諍；"
@@ -548,7 +551,7 @@ def build_outline(doc, hs):
 CHAP_LINE = re.compile(r"^#{1,2} (.+)$")
 # 頁眉之章級：唯真『章』與兩篇工具之題入眉（卷首三題・部題皆 Banner，不入）。
 # 此名單非手抄戶口——它只判形，題與頁俱自正文標題與印面之字級現得。
-HEAD_H1 = re.compile(u"^(?:第[一二三四五六七八九十百千]+章|十線地圖|附錄)")
+HEAD_H1 = re.compile(u"^(?:第[一二三四五六七八九十百千]+章|十線地圖|附錄|跨章閱讀索引)")  # 319：書末工具
 
 
 def head_titles():
@@ -630,12 +633,20 @@ def mark_appendix():
 
     def one(m):
         head, body = m.group(1), m.group(2)
-        if not re.sub(r"<[^>]+>", "", body).strip().startswith(u"附錄"):
+        _t = re.sub(r"<[^>]+>", "", body).strip()
+        if not (_t.startswith(u"附錄") or _t.startswith(u"跨章閱讀索引") or u"編校後記" in _t):
             return m.group(0)
-        if 'class="' in head:
-            head = head.replace('class="', 'class="apx-open ', 1)
+        _idx = _t.startswith(u"跨章閱讀索引")
+        if _idx:
+            _cls = "apx-open idx-end"
+        elif u"編校後記" in _t:
+            _cls = "apx-open colophon-end"
         else:
-            head = head[:-1].rstrip() + ' class="apx-open">'
+            _cls = "apx-open"
+        if 'class="' in head:
+            head = head.replace('class="', 'class="%s ' % _cls, 1)
+        else:
+            head = head[:-1].rstrip() + ' class="%s">' % _cls
         return head + body + "</h1>"
 
     new, _ = re.subn(r"(?s)(<h1\b[^>]*>)(.*?)(</h1>)", one, html)
@@ -643,8 +654,9 @@ def mark_appendix():
     # 第 210 輪：新稿已移除附錄本文，故「無附錄之 H1」為正常，0 枚不得硬退；
     # 唯源檔確有附錄而標不中，方為真病。
     src_lines = io.open(SRC, encoding="utf-8-sig").read().replace("\r\n", "\n").split("\n")
-    has_apx = any(l.startswith(u"# 附錄") for l in src_lines)
-    want = 1 if has_apx else 0
+    # 319：書末工具含附錄與跨章閱讀索引，兩者皆須 .apx-open 方居頁首
+    want = sum(1 for l in src_lines if l.startswith(u"# 附錄")
+                or l.startswith(u"# 跨章閱讀索引") or l.startswith(u"# 【編校後記】"))
     if got != want:
         raise SystemExit(u"附錄扉頁標記失敗：H1 掛 .apx-open 得 %d 枚（宜 %d）——CSS 將全不生效" % (got, want))
     io.open(FINAL, "w", encoding="utf-8").write(new)

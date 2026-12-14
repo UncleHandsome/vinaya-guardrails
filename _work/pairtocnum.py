@@ -19,7 +19,7 @@ import pymupdf
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.join(ROOT, "_print")
 BOOKS = [(u"起心動念_四分律的心智顯微鏡與唯識解剖_", u"起心動念"),
-         (u"如法推尋_僧伽憲政法權審理與修復正義_", u"如法推尋")]
+         (u"如法推尋_僧伽自治程序審理與過失修復_", u"如法推尋")]
 EDS = [u"螢幕版", u"影印版"]
 ONLY = next((a for a in sys.argv[1:] if a in ("1", "2")), None)
 TOC_FLOOR = 10.5                   # 目錄字級之下限：冊上量得小於此即細字

@@ -15,7 +15,7 @@ import os
 import glob
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-PREFIX = "".join(chr(c) for c in (0x4F5B, 0x9640, 0x7684, 0x8B77, 0x6B04))
+PREFIX = "".join(chr(c) for c in (0x9632, 0x975E, 0x885B, 0x6027))
 GLOB_PAT = PREFIX + "*.txt"
 ARCHIVE = os.path.join(ROOT, "_archive", u"舊本")     # 舊 = U+820A（勿誤寫 U+8208「興」）
 # 備份之位址（2026-10-27 奉令「備份檔案另外找地方放」）：正本同層自此不留一支 .bak，
@@ -31,7 +31,7 @@ def _bkroot():
     return os.path.join(arc, "".join(chr(c) for c in (0x5099, 0x4EFD)))
 
 
-BACKUP = os.path.join(_bkroot(), PREFIX[-2:])
+BACKUP = os.path.join(_bkroot(), "".join(chr(c) for c in (0x8B77, 0x6B04)))
 
 
 def bakpath(tag, src=None):

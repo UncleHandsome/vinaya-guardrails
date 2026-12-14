@@ -143,12 +143,12 @@ DECOR = re.compile(u"^[\\s\\u2500-\\u25FF\\u2014\\u2013\\u00B7\\u2022\\u3000\\-�
 
 # 書名頁眉（「佛陀的護欄」）為裝幀之制，非版心內容：部題恰落此頁時，
 # 它會佔去首塊而令部Banner 被誤判「未居頁首」（第 210 輪第三、五部之假紅）。
-RUNHEAD = re.compile(u"^佛陀的護欄\\d*$")
+RUNHEAD = re.compile(u"^(?:防非衛性|附錄三|跨章閱讀索引(?:：三層檢索單元)?)\d*$")  # 325：書末工具之眉，含後記頁承索引之全題
 
 
 def real_blocks(i):
     return [b for b in blocks_sorted(i)
-            if not DECOR.match(b[4]) and not RUNHEAD.match(norm(b[4]))]
+            if not DECOR.match(b[4]) and not (b[1] < 30 and RUNHEAD.match(norm(b[4])))]
 
 
 firsts = [norm(real_blocks(i)[0][4]) if real_blocks(i) else u"" for i in range(np_)]

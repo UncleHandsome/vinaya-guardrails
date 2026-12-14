@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT / "_work"))
 import pairsimp as PS  # noqa: E402
 
 BOOKS = [ROOT / "原稿/起心動念：四分律的心智顯微鏡與唯識解剖.txt",
-         ROOT / "原稿/如法推尋：僧伽憲政、法權審理與修復正義.txt"]
+         ROOT / "原稿/如法推尋：僧伽自治、程序審理與過失修復.txt"]
 RX_STOP = re.compile(r"[\u4e00-\u9fff\)\]」』][；，][\s　]*$")
 MARK = ("#", "```", "|", ">", "*", "-", "─", "═")     # 接文之形：列點・表行・引文・標題
 HEAD = ("#", "```")                                    # 截斷之徵：下接標題或圍欄閉柵而句猶未竟
