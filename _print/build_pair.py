@@ -693,6 +693,7 @@ def build(cfg):
         bh.mark_part_pages()
         pair_tighten()
         bh.pre_wide_span()
+        bh.svg_fences()
         b38.render_pdf()
 
     import pymupdf

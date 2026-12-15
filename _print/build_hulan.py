@@ -136,6 +136,10 @@ b38.PRINT_CSS = b38.PRINT_CSS + (
     # 圍欄內之東亞寬字放大 10%，使 CJK 步進恰為框線／數字之兩倍（格寬模型見 pre_wide_span）；
     # line-height:1 俾行框仍由窄字決定，圖不因此長高。
     "\npre .pw { font-size: 1.1em; line-height: 1; }\n"
+    # 第 326 輪：框線流程圖改 SVG；保留 <pre> 外殼供既有的 pre_tag_map／尺配對，
+    # 只把內容換成等比縮放之 SVG。整行 <text>＋textLength 使 PDF 文字層逐行不變。
+    "\npre.svgfig { white-space: normal; }\n"
+    "\npre.svgfig svg { display: block; width: 100%; height: auto; }\n"
     # 第二病之終（第 57 輪探針 _work/hlpfprobe57.py 實測）：『→↑↓▼』於基準字級下之 natural advance
     # 恰為 0.55em＝一格（與空格・框線同寬），故不需再降字級。舊令 `.pf{.55em}` 出之，字形縮半、
     # advance 亦縮至 0.55 格——圖內凡含此字者其右諸欄左移半格有奇，全冊更因此生細字 89 枚。
@@ -218,6 +222,7 @@ def find_toc_anchor(lines):
             return hit
     return next((l for l in lines if l.startswith("# 【第一部")), None)
 FENCE = "```"
+PDF_SVG = os.environ.get("PDF_SVG", "1") == "1"   # 第 326 輪：框線流程圖 SVG 化（PDF_SVG=0 可退回舊 pre）
 
 # ── 目錄頁碼（第 56 輪）────────────────────────────────────────────────────
 # 作者手寫之【全書詳細目錄】字句與層級一動不得，管線唯於**產物層**為每一條注入頁碼
@@ -820,6 +825,64 @@ def pre_wide_span():
     print("圍欄寬字加 span：%d 段（CJK 出字 1.1em，合 2:1 格寬）・缺字回一格：%d 處" % (n, npf))
 
 
+def svg_fences():
+    """第 326 輪：圍欄框線圖改為 SVG。
+
+    每行一個 <text>＋textLength，字形水平壓縮至原格線；如此 PDF 文字層仍逐行
+    與正本 fence 同文（尺可照舊比對），而框線對齊不依賴字型對框線字之寬度判斷。
+    保留 <pre> 外殼，令 pre_tag_map／pre_audit／pairface 之管轄不變。
+    """
+    if not PDF_SVG:
+        return 0
+    import unicodedata
+    src = io.open(FINAL, encoding="utf-8").read()
+    cs, lh, pad = 7.4, 16.0, 10
+
+    def dw(s):
+        return sum(2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1 for ch in s)
+
+    def one(m):
+        head, inner, tail = m.group(1), m.group(2), m.group(3)
+        inner = re.sub(r"^<code[^>]*>|</code>$", "", inner.strip())
+        # pre_wide_span 已先包過 <span class="pw">；SVG 文字層須還原為正本原文
+        inner = re.sub(r"</?span\b[^>]*>", "", inner)
+        rows = html_module.unescape(inner).split("\n")
+        while rows and not rows[0].strip():
+            rows.pop(0)
+        while rows and not rows[-1].strip():
+            rows.pop()
+        if not rows:
+            return m.group(0)
+        w = max(dw(x.rstrip()) for x in rows) * cs + pad * 2
+        h = len(rows) * lh + pad * 2
+        texts = []
+        for i, row in enumerate(rows):
+            row = row.rstrip()
+            if not row.strip():
+                continue
+            y = pad + lh * (i + 0.82)
+            texts.append(
+                '<text xml:space="preserve" x="%d" y="%.1f" textLength="%.1f" '
+                'lengthAdjust="spacingAndGlyphs">%s</text>'
+                % (pad, y, dw(row) * cs, html_module.escape(row, quote=False))
+            )
+        head = (re.sub(r"<pre\b", '<pre class="svgfig"', head, count=1)
+                if "class=" not in head else head.replace("class=\"", "class=\"svgfig ", 1))
+        svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.1f %.1f" '
+            'width="100%%" height="auto" role="img">'
+            '<g font-family="monospace, \'Microsoft JhengHei\'" font-size="13" fill="#111">'
+            % (w, h)
+        ) + "".join(texts) + "</g></svg>"
+        return head + svg + tail
+
+    new, n = re.subn(r"(?s)(<pre\b[^>]*>)(.*?)(</pre>)", one, src)
+    if n:
+        io.open(FINAL, "w", encoding="utf-8").write(new)
+    print("圍欄 SVG 化：%d 段（保留 <pre> 外殼，文字層逐行不變）" % n)
+    return n
+
+
 def fence_blocks(lines):
     """取源檔每一段圍欄圖之行（去空行），供印面回量之用。"""
     out, inf, buf = [], False, []
@@ -1051,6 +1114,11 @@ def refit_pre(loop=6):
     import pymupdf
 
     blocks = FENCE_BLOCKS
+    if PDF_SVG:
+        # SVG 字級由 viewBox 與 textLength 控管，改 pre 的 inline font-size 無效；
+        # 與其六回合空轉並留下「未入稽核／須查」的假警訊，明確點名改由 figure 自管。
+        print("圍欄回量：%d 段已 SVG 化，字級與版寬由 viewBox 自管，pre 回量不適用" % len(blocks))
+        return
     for rd in range(loop):
         need = pre_overflows(PDF, blocks)
         if not need:
@@ -1111,6 +1179,7 @@ def pass_once(toc_pages, items, ths):
     if not SLIM:                               # 精簡版削附錄，無題可標（標不中即硬退，故先讓路）
         mark_appendix()
     pre_wide_span()
+    svg_fences()
     b38.render_pdf()
     refit_pre()
     import pymupdf as pm
