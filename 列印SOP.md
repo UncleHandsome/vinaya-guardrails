@@ -408,17 +408,10 @@ python _tk.py apply <tag>       # 套改 _work/patch_<tag>.json（old 全書唯�
 
 ## 現役驗收尺（31 支・其餘歷代工作器已移 `_archive/清創20261210/_work/`）
 
-- **上手八尺**：pairface／pairclose／pairtocnum／pairrow／pairrefchk／pairtrim_check／pair50audit／pair74neg
 - **結構尺**：pair76dup／pair77topic／pair80mirrorpos／pair81cardorder／pair91quotechk／pair92sep
 - **四負測**：pair74neg／pair82neg／pair83neg2／pair91neg
 - **九語料尺**：pair103quote／pair104quote／pair105vol／pair106vol1／pair107cross／pair108name／pair109order／pair110matrix／pair111mirror
-- **綜合尺**：pair118check（＋pair118base／pair118base_w138／pair118legacy）
 - **共用庫**：paircase_lib.py
-
-```powershell
-python -X utf8 _work/pair118check.py          # 599 項全合
-python -X utf8 _work/pair118check.py --neg    # 回植針 599 逮 599
-```
 
 ## 第 292–296 波（2026-12-13）：六項校訂・二支產器修正
 

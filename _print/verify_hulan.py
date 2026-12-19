@@ -40,7 +40,7 @@ FENCE = "```"
 # （「引號＋星號」式樣，與 _work/hlchk.py 之戊同一口徑；白話「…」不較）。
 # 手抄樣本必落後於正文：第 244 輪新增之十二案全不在舊單中，尺照過——此即虛尺。
 STRUCT = [u"以遮衛性", u"全書詳細目錄", u"小戒不是鎖鏈", u"城郭宮殿之喻",
-          u"律藏中的古老防禦護欄", u"制戒因緣", u"結戒", u"開緣"]
+          u"四重護欄", u"制戒因緣", u"結戒", u"開緣"]
 # 自報逐字之式樣（330 波引號統一）：單層「…」＝逐字，雙層『…』＝撮述不入錨
 QUOTE = re.compile(u"「([^」\n$・]+?)」")  # 330：單層＝逐字；排除含 $/・ 之數學或舊點記
 QN = 12                                   # 330：引號統一後錨大增，門檻 8→12 避碎片偶合
@@ -63,7 +63,9 @@ heads = BH.headings(src_lines)
 h1 = [t for lv, t in heads if lv == 1]
 seen_q, AUTO = set(), []
 for mq in QUOTE.finditer(u"\n".join(src_lines)):
-    k = norm(mq.group(1) or mq.group(2)).replace(u"*", u"")
+    # 第399波：markdown 行內碼（`…`）不屬印面文字，錨須剝去反引號，
+    # 否則巢狀引號（如「`彼使應還…「大妹…。」`」）會抓到含 ` 的假錨而誤報漏印。
+    k = norm(mq.group(1) or mq.group(2)).replace(u"*", u"").replace(u"`", u"")
     if len(k) >= QN and k not in seen_q:
         seen_q.add(k)
         AUTO.append(k)
@@ -197,18 +199,18 @@ if mis:
 if not mis and not notfound:
     print(u"  篇題居頁首：%d／%d 俱中" % (len(h1), len(h1)))
 
-# 丙——表格實形（欄數與列數以印面向量線重構為第一證據）
-tbl_key = norm(u"律藏中的古老防禦護欄")
+# 丙——表格實形（欄數與列數以印面向量線重構為第一證據；錨改綁第十四章四迴物對照表——原第二十章風險表已併入第二十一章護欄，表頭隨之遷移）
+tbl_key = norm(u"罪相條號")
 at = next((i for i in range(np_) if tbl_key in pages[i]), None)
 if at is None:
-    fail.append(u"【丙】表頭查無（第十七章對照表未印？）")
+    fail.append(u"【丙】表頭查無（第十四章四迴物對照表未印？）")
 else:
     tf = doc[at].find_tables()
-    ok = any(t.col_count == 4 and t.row_count >= 5 for t in tf.tables)
-    print(u"  表格 p%d：find_tables 得 %d 張，4 欄×≥5 列之表=%s"
+    ok = any(t.col_count == 5 and t.row_count >= 5 for t in tf.tables)
+    print(u"  表格 p%d：find_tables 得 %d 張，5 欄×≥5 列之表=%s"
           % (at + 1, len(tf.tables), u"有" if ok else u"無"))
     if not ok:
-        fail.append(u"【丙】p%d 表已散架（未測得 4 欄×≥5 列）" % (at + 1))
+        fail.append(u"【丙】p%d 表已散架（未測得 5 欄×≥5 列）" % (at + 1))
 
 # 丁——圍欄圖不跨頁
 bad_pre = 0

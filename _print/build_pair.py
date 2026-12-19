@@ -551,6 +551,19 @@ def build(cfg):
         raise SystemExit("找不到來源檔：%s" % src)
     raw = io.open(src, encoding="utf-8-sig").read()
     lines = raw.replace("\r\n", "\n").split("\n")
+    # ── 目錄塊先行摘除（2026-12-12）：源檔之 markdown 目錄塊不入 remap／標題梯。
+    # 卷二新稿之目錄條目作 `### 第一篇：…`，若先經 remap，RE_PIAN（#{1,6}）會把它誤升
+    # 為 H1：目錄塊遂只削至該行（21 行而非 217 行），篇題在梯中重複，目錄生成虛號
+    # 「（之2）」而印面求之不得。故摘除須在 remap 之前；佔位與條目數仍由下方原邏輯處理。
+    # 第399波：此步並須先於精簡本削附錄——目錄內之 `### 附錄一…` 曾先被削附錄 regex
+    # 命中（L169），致 4,000 餘行正文一併截去而精簡本只剩 6 頁。
+    toc_block = None
+    _itoc = next((k for k, l in enumerate(lines) if TOC_HEAD.match(l)), None)
+    if _itoc is not None:
+        _jtoc = next((k for k in range(_itoc + 1, len(lines))
+                      if re.match(r"^#\s+\S", lines[k])), len(lines))
+        toc_block = lines[_itoc:_jtoc]
+        lines = lines[:_itoc] + lines[_jtoc:]
     if SLIM and cfg["key"] == "2":
         # 舊制：精簡本只削卷二附錄；卷一（含附錄）直用完整影印版，不另出精簡檔。
         k = next((i for i, l in enumerate(lines)
@@ -560,17 +573,6 @@ def build(cfg):
         print(u"  精簡本：削附錄 %d 行（自 L%d 起）" % (len(lines) - k, k + 1))
         lines = lines[:k]
     n_src = len(lines)
-    # ── 目錄塊先行摘除（2026-12-12）：源檔之 markdown 目錄塊不入 remap／標題梯。
-    # 卷二新稿之目錄條目作 `### 第一篇：…`，若先經 remap，RE_PIAN（#{1,6}）會把它誤升
-    # 為 H1：目錄塊遂只削至該行（21 行而非 217 行），篇題在梯中重複，目錄生成虛號
-    # 「（之2）」而印面求之不得。故摘除須在 remap 之前；佔位與條目數仍由下方原邏輯處理。
-    toc_block = None
-    _itoc = next((k for k, l in enumerate(lines) if TOC_HEAD.match(l)), None)
-    if _itoc is not None:
-        _jtoc = next((k for k in range(_itoc + 1, len(lines))
-                      if re.match(r"^#\s+\S", lines[k])), len(lines))
-        toc_block = lines[_itoc:_jtoc]
-        lines = lines[:_itoc] + lines[_jtoc:]
     lines, log = remap(lines)
     # ── 導言／提撕入目（2026-12-10 裁定）：正本引框升 H3，正本一字不動。
     # 僅卷一為之；卷二章首提撕另有 skip_in_toc 之制，不與此混。
