@@ -290,11 +290,14 @@ def toc_items(lines):
 
 
 def toc_headings(lines):
-    """目錄之後之正文標題 → [(md行, 級, 正規, 複合正規)]。
+    """全冊正文標題（含卷首、目錄之後）→ [(md行, 級, 正規, 複合正規)]。
+    卷首四題（題詞／自序／導讀指南／凡例）在目錄之前，舊法只收目錄之後者，
+    遂令目錄中這四條永遠配不到靶而硬退；目錄自身之條目為 `*`／`### **…**`，
+    非 `# ` 標題，故全冊掃描不會自指。仍先驗目錄界線，缺之即硬退。
     複合形＝H1＋其緊接之 H2（章題與副題分兩級而目錄合作一條，如『第一章 …？——法條主義…』）。"""
-    a, b = toc_bounds(lines)
+    toc_bounds(lines)
     out, inf = [], False
-    for n in range(b, len(lines)):
+    for n in range(0, len(lines)):
         l = lines[n]
         if l.startswith(FENCE):
             inf = not inf

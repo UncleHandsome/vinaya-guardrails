@@ -14,6 +14,7 @@ _print/*
 !_print/mmdcfg.json
 !_print/build_pair.py
 !_print/build_daoxuan.py
+!_print/build_juan4.py
 !_print/build39.py
 !_print/verify39.py
 !_print/verify_hulan.py
