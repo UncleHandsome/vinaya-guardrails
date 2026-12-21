@@ -182,22 +182,22 @@ def cover_of(cfg, counts):
 
 BOOKS = [
     dict(key="1", short=u"起心動念",
-         file=u"原稿/起心動念：四分律的心智顯微鏡與唯識解剖.txt",
+         file=u"原稿/卷二_起心動念：四分律的心智顯微鏡與唯識解剖.txt",
          subtitle=u"四分律的心智顯微鏡與唯識解剖", subtitle2=u"心法卷·心智現象學",
          motto1=u"修己之鏡，非量人之尺　平日但持三十二字",
          motto2=u"臨事唯照起心動念　鏡不照人，專照己心",
-         out=u"起心動念_四分律的心智顯微鏡與唯識解剖_",
+         out=u"卷二_起心動念_四分律的心智顯微鏡與唯識解剖_",
          sister=u"如法推尋",
          vol=u"卷 二", vol_cn=u"心 法 卷", seal=chr(0x6B47),          # 歇
          sister_vol=u"卷 三", sister_cn=u"法 制 卷", sister_seal=chr(0x548C),  # 和
          frame="a",
          part=re.compile(u"第[一二三四五六七八九十]+篇[:：]")),
     dict(key="2", short=u"如法推尋",
-         file=u"原稿/如法推尋：僧伽自治、程序審理與過失修復.txt",
+         file=u"原稿/卷三_如法推尋：僧伽自治、程序審理與過失修復.txt",
          subtitle=u"僧伽自治、程序審理與過失修復", subtitle2=u"法制卷·制度憲政學",
          motto1=u"權力有界，程序不偏；過失有階，歸復有途",
          motto2=u"案結諍平，法架自捨；正法久住，僧團和合",
-         out=u"如法推尋_僧伽自治程序審理與過失修復_",
+         out=u"卷三_如法推尋_僧伽自治程序審理與過失修復_",
          sister=u"起心動念",
          vol=u"卷 三", vol_cn=u"法 制 卷", seal=chr(0x548C),          # 和
          sister_vol=u"卷 二", sister_cn=u"心 法 卷", sister_seal=chr(0x6B47),  # 歇

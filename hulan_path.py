@@ -16,7 +16,7 @@ import glob
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PREFIX = "".join(chr(c) for c in (0x9632, 0x975E, 0x885B, 0x6027))
-GLOB_PAT = PREFIX + "*.txt"
+GLOB_PAT = "".join(chr(c) for c in (0x5377, 0x4E00)) + "_" + PREFIX + "*.txt"
 ARCHIVE = os.path.join(ROOT, "_archive", u"舊本")     # 舊 = U+820A（勿誤寫 U+8208「興」）
 # 備份之位址（2026-10-27 奉令「備份檔案另外找地方放」）：正本同層自此不留一支 .bak，
 # 俱入 `_archive/備份/護欄/`。『備份』之名就 `_archive` 現目錄中取（首字 U+5099），

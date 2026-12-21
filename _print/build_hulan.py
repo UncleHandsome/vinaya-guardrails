@@ -45,7 +45,7 @@ SFX = "%s%s" % ("_screen" if SCREEN else "", "_slim" if SLIM else "")
 # 第 288 波：檔名副題原作「四分律戒律之行為心理學解析」，與封面書名
 # （四分律比丘與比丘尼戒的行為心理學解析）不合，且與另兩冊「主標_副標_式」
 # 之命名法不一。改以封面書名為準。
-STEM = "防非衛性_律藏的行為防禦與制度治理析論_" + TAGL
+STEM = "卷一_防非衛性_律藏的行為防禦與制度治理析論_" + TAGL
 FENCE_BLOCKS = []          # main 內填入：源檔各段圍欄之行，供印面回量
 MD = os.path.join(HERE, "hulan_列印版%s.md" % SFX)
 HTML = os.path.join(HERE, "hulan_列印版%s.html" % SFX)
