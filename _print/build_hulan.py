@@ -35,12 +35,14 @@ def _flag(*ws):
 
 
 SCREEN = _flag("screen", "螢幕", "屏幕")
-SLIM = _flag("slim", "精簡")           # 精簡版：不印《全戒本歷條總表》之附錄
+# 第437波：交付規格改為「影印版＝精簡（刪附錄）、螢幕版＝完整」。
+# 精簡不再由獨立 slim 旗標控制，而綁定 print 模式；完整影印版不再出。
+SLIM = not SCREEN
 LAYOUT = "screen" if SCREEN else "print"
 
 SRC = os.environ.get("HULAN_SRC") or HP.SRC
 
-TAGL = ("精簡螢幕版" if SCREEN else "精簡版") if SLIM else ("螢幕版" if SCREEN else "影印版")
+TAGL = "螢幕版" if SCREEN else "影印版"   # 第437波：檔名固定，精簡與否不見於名；影印＝精簡、螢幕＝完整
 SFX = "%s%s" % ("_screen" if SCREEN else "", "_slim" if SLIM else "")
 # 第 288 波：檔名副題原作「四分律戒律之行為心理學解析」，與封面書名
 # （四分律比丘與比丘尼戒的行為心理學解析）不合，且與另兩冊「主標_副標_式」
@@ -128,6 +130,10 @@ b38.PRINT_CSS = b38.PRINT_CSS + (
     "\nh1.fm-flow { break-before: avoid; margin-top: .7em; }\n"
     # 凡例之 numbered item 首段只是一個粗體小題，若恰落頁末即成孤行（第 212 輪 p3/p4）。
     "\nli > p:first-child { break-after: avoid; }\n"
+    # 439c（外路 C09）：引塊框頭（如【五部多棱鏡・四藥】）與其後一行導言若恰落頁底即跨頁，
+    # 框頭孤懸。與 li 首段同型，令框頭與緊隨導言同頁；框頭只一行、導言一二行，綁定極小，
+    # 不致推擠成空白頁；長列表仍可自然跨頁（各 li 自有 first-child 保護）。
+    "\nblockquote > p:first-child { break-after: avoid; }\n"
     # 第 213 輪：新稿章題 H1/H2 混用，H1 有 `h1{break-before:page}` 而 H2 無，
     # 遂有六章題落前頁尾（第二章在 p30 末）。舊版排版為「部題與該部首章同頁，
     # 其後每章單獨起新頁」，今補 H2 章題之分頁並守部後首章例外。
@@ -474,17 +480,24 @@ def write_md(toc_pages=None):
     源檔此形多處，故與 ver38 同一正規化器治之，不另起第二套口徑）。"""
     raw = io.open(SRC, encoding="utf-8-sig").read()
     lines = raw.replace("\r\n", "\n").split("\n")
-    if SLIM:                                    # 精簡版不隨冊之附錄：削『# 附錄』起至檔尾
-        ap = next((i for i, l in enumerate(lines) if l.startswith("# 附錄")), None)
-        if ap is not None:
-            while ap > 0 and not lines[ap - 1].strip():
-                ap -= 1
-            print("精簡版：削附錄 %d 行（『%s』起）" % (len(lines) - ap, lines[ap][:18]))
-            lines = lines[:ap]
-        cut_toc = [i for i, l in enumerate(lines) if l.lstrip().startswith("* **附錄")]
-        for i in reversed(cut_toc):
-            print("精簡版：削目錄之附錄項 1 行")
-            del lines[i]
+    if SLIM:                                    # 影印版（精簡）不隨冊之附錄：削正文『附錄一』起至檔尾
+        ap = next((i for i, l in enumerate(lines)
+                   if re.match(r"^#{1,6}\s*附錄[一二三四五六七八九十]", l)), None)
+        if ap is None:
+            raise SystemExit("精簡版：找不到正文附錄起始——不敢截")
+        while ap > 0 and not lines[ap - 1].strip():
+            ap -= 1
+        print("精簡版：削正文附錄 %d 行（自 L%d 起）" % (len(lines) - ap, ap + 1))
+        lines = lines[:ap]
+        # 目錄塊：自『## 【附錄：查考工具】』分組起至目錄末（次一 H1 正文題前）整段削，
+        # 與正文所截範圍一致，不留孤立子條目。卷一條目作 `* 附錄一`（無粗體星號）。
+        ds = next((i for i, l in enumerate(lines)
+                   if l.lstrip().startswith("## 【附錄：查考工具】")), None)
+        if ds is not None:
+            de = next((i for i in range(ds + 1, len(lines))
+                       if re.match(r"^# \S", lines[i])), len(lines))
+            print("精簡版：削目錄之附錄／檢索段 %d 行" % (de - ds))
+            del lines[ds:de]
     toc_anchor = find_toc_anchor(lines)
     if toc_anchor is None:
         raise SystemExit("中介檔定位失敗：源檔無第一章或第一部標題")
@@ -559,7 +572,10 @@ def build_outline(doc, hs):
 CHAP_LINE = re.compile(r"^#{1,2} (.+)$")
 # 頁眉之章級：唯真『章』與兩篇工具之題入眉（卷首三題・部題皆 Banner，不入）。
 # 此名單非手抄戶口——它只判形，題與頁俱自正文標題與印面之字級現得。
-HEAD_H1 = re.compile(u"^(?:第[一二三四五六七八九十百千]+章|十線地圖|附錄|跨章閱讀索引)")  # 319：書末工具
+# 439c：書末工具題自 r439a 起加【】前綱（【跨章閱讀索引：…】／【編校後記】／【版權頁】），
+# 舊式只認無括號之「跨章閱讀索引」，遂令此三題不入眉、p273 書眉停留在上一單元。
+# 補【】前綱之三題；卷首四題（題詞／自序／導讀／凡例）仍不入眉，不誤收。
+HEAD_H1 = re.compile(u"^(?:第[一二三四五六七八九十百千]+章|十線地圖|附錄|跨章閱讀索引|【跨章閱讀索引|【編校後記|【版權頁)")  # 319/439c：書末工具
 
 
 def head_titles():

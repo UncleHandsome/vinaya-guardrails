@@ -33,7 +33,9 @@ sys.path.insert(0, ROOT)
 
 _ARGS = [a.lower() for a in sys.argv[1:]]
 SCREEN = any("screen" in a or "螢幕" in a or "屏幕" in a for a in _ARGS)
-SLIM = any("slim" in a or u"精簡" in a for a in _ARGS)   # 精簡本：正文至終卷，不印附錄
+# 第437波：交付規格「影印版＝精簡（刪附錄）、螢幕版＝完整」；精簡綁定 print，
+# 不再由獨立 slim 旗標控制，完整影印版不再出。兩冊各自刪研究所屬附錄。
+SLIM = not SCREEN
 DRY = "--dry" in _ARGS
 ONLY = next((a for a in _ARGS if a in ("1", "2")), None)
 
@@ -47,7 +49,7 @@ import paircase_lib as CL        # noqa: E402  （案號三形載體之共器：
 sys.argv = _ARGV
 
 TAG = ("_slim" if SLIM else "") + ("_screen" if SCREEN else "")
-TAGL = (u"精簡" if SLIM else u"") + ("螢幕版" if SCREEN else "影印版")
+TAGL = u"螢幕版" if SCREEN else u"影印版"   # 第437波：檔名固定，精簡與否不見於名
 MERGE = False   # 2026-12-12 令：取消合冊（雙子星大典），兩冊各自成冊；合冊段全部跳過
 MERGED_STEM = u"雙子星合冊_起心動念＋如法推尋_"     # 合冊檔名之唯一法源（產器與覆核尺共此一名）
 COVER_MUST = (chr(0x6B47), chr(0x548C), u"合 冊", u"起心動念", u"如法推尋",
@@ -564,8 +566,9 @@ def build(cfg):
                       if re.match(r"^#\s+\S", lines[k])), len(lines))
         toc_block = lines[_itoc:_jtoc]
         lines = lines[:_itoc] + lines[_jtoc:]
-    if SLIM and cfg["key"] == "2":
-        # 舊制：精簡本只削卷二附錄；卷一（含附錄）直用完整影印版，不另出精簡檔。
+    if SLIM:
+        # 第437波：兩冊各自刪附錄（自『附錄一』起至檔尾）。目錄由正文標題動態生成，
+        # 刪正文即同步，不另削目錄項。舊制「卷二用完整影印版、只削卷三」已廢。
         k = next((i for i, l in enumerate(lines)
                   if re.match(u"^#{1,6}\\s*附錄[一二三四五六七八九十]", l)), None)
         if k is None:
@@ -976,20 +979,7 @@ def main():
     for cfg in BOOKS:
         if ONLY and cfg["key"] != ONLY:
             continue
-        if SLIM and cfg["key"] == "1":
-            # 精簡本只削卷二之附錄；卷一（含附錄）直用完整影印版，不另出精簡檔
-            import pymupdf as _pm0
-            p0 = os.path.join(PDFDIR, cfg["out"] + u"影印版.pdf")
-            if not os.path.isfile(p0):
-                raise SystemExit(u"精簡本需卷一之完整影印版：%s" % os.path.basename(p0))
-            d0 = _pm0.open(p0)
-            mp = os.path.join(INTER, u"pair1_merge.pdf") if MERGE else p0
-            if MERGE and not os.path.isfile(mp):
-                raise SystemExit(u"精簡本需合冊用卷一（pair1_merge.pdf）——請先出完整影印版")
-            got.append((p0, d0.page_count, len(d0.get_toc()), 0, mp))
-            d0.close()
-            print(u"  卷一用完整影印版（附錄照留）：%s" % os.path.basename(p0))
-            continue
+        # 第437波：兩冊各自 build 精簡影印版（各刪所含附錄），不再有「卷二沿用完整影印版」之舊制。
         r = build(cfg)
         if r:
             got.append(r)

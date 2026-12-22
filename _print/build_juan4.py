@@ -30,6 +30,9 @@ if LAYOUT in ("影印",):
 elif LAYOUT in ("螢幕", "屏幕"):
     LAYOUT = "screen"
 SCREEN = LAYOUT == "screen"
+# 第437波：交付規格「影印版＝精簡（刪附錄）、螢幕版＝完整」；精簡綁定 print，
+# 完整影印版不再出。檔名固定「影印版／螢幕版」，不見「精簡」字樣。
+SLIM = not SCREEN
 STEM = ("卷四_隨方應行_現代戒律持守與當代道場治理_" +
         ("螢幕版" if SCREEN else "影印版"))
 
@@ -107,6 +110,25 @@ def read_source():
     assert raw.count(b"\n") == raw.count(b"\r\n") == raw.count(b"\r"), "正本非純 CRLF"
     s = raw.decode("utf-8")
     lines = s.split("\r\n")
+    if SLIM:
+        # 第437波：影印版（精簡）自正文『附錄一』起刪至檔尾（含其後之編校後記）。
+        ap = next((i for i, l in enumerate(lines)
+                   if re.match(r"^#{1,6}\s*附錄[一二三四五六七八九十]", l)), None)
+        if ap is None:
+            raise SystemExit("精簡本：找不到正文附錄起始——不敢截")
+        while ap > 0 and not lines[ap - 1].strip():
+            ap -= 1
+        print("精簡本：削正文附錄 %d 行（自 L%d 起）" % (len(lines) - ap, ap + 1))
+        lines = lines[:ap]
+        # 手寫目錄塊：自『* **【附錄】**』分組起至其後 H1（開卷總綱）前整段削，
+        # 與正文所截範圍一致（連『* 【編校後記】』一併削），不留孤立子條目。
+        ds = next((i for i, l in enumerate(lines)
+                   if l.lstrip().startswith("* **【附錄】**")), None)
+        if ds is not None:
+            de = next((i for i in range(ds + 1, len(lines))
+                       if re.match(r"^#\s+\S", lines[i])), len(lines))
+            print("精簡本：削目錄之附錄段 %d 行" % (de - ds))
+            del lines[ds:de]
     out, hs = [], []
     in_fence = False
     for ln in lines:

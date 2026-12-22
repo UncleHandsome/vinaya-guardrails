@@ -17,6 +17,9 @@ os.makedirs(INTER, exist_ok=True)
 os.makedirs(PDFDIR, exist_ok=True)
 _ARGS = [a.lower() for a in sys.argv[1:]]
 SCREEN = any(w in a for a in _ARGS for w in ("screen", "螢幕", "屏幕"))
+# 第437波：交付規格「影印版＝精簡（刪附錄）、螢幕版＝完整」；精簡綁定 print，
+# 完整影印版不再出。_TAGL 維持「影印版／螢幕版」，不見「精簡」字樣。
+SLIM = not SCREEN
 
 # build38 於匯入時解析 argv，先餽之以本式
 sys.argv = ["build38", "full"] + (["screen"] if SCREEN else ["print"])
@@ -73,8 +76,20 @@ def read_source():
 
     本稿無【開卷總提撕】標題，若不改掛，前兩頁仍印阿拉伯而目錄印羅馬，
     正是外路所指「分節設定失誤」。
+    第437波：影印版（SLIM）自正文『附錄一』起刪至檔尾；目錄由 build38 依標題
+    動態生成，刪正文即同步，不另削目錄項。
     """
     lines = open(b38.SRC, encoding="utf-8").read().split("\n")
+    if SLIM:
+        import re as _re
+        ap = next((i for i, l in enumerate(lines)
+                   if _re.match(r"^#{1,6}\s*附錄[一二三四五六七八九十]", l)), None)
+        if ap is None:
+            raise SystemExit(u"精簡本：找不到正文附錄起始——不敢截")
+        while ap > 0 and not lines[ap - 1].strip():
+            ap -= 1
+        print(u"精簡本：削正文附錄 %d 行（自 L%d 起）" % (len(lines) - ap, ap + 1))
+        lines = lines[:ap]
     for i, line in enumerate(lines):
         if line.startswith(u"## 【自序】"):
             lines[i] = (u'<h2 id="opening-note">【自序】'
