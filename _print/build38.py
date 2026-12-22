@@ -675,7 +675,7 @@ def fit_pre_blocks(html):
     """
     from html import unescape as _un
     CONTENT_W = (210 - 20) / 25.4 * 72
-    MAXF, MINF, LH, PAD, KEEP_H = 11.8, 6.2, 1.30, 1.6, 700.0
+    MAXF, MINF, LH, PAD, KEEP_H = 11.8, float(os.environ.get("ASCII_MIN_PT", "8.2")), 1.30, 1.6, 700.0
 
     def one(m):
         head, inner = m.group(1), m.group(2)

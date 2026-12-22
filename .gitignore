@@ -6,15 +6,12 @@ __pycache__/
 # 列印產物（PDF／DOCX／HTML／中介 md／暖起點快取）：管線可重建，唯留管線自身
 _print/*
 !_print/build38.py
-!_print/build_hulan.py
+!_print/build_books.py
 !_print/build_book.py
 !_print/verify38.py
 !_print/verify_hulan.py
 !_print/print38.css
 !_print/mmdcfg.json
-!_print/build_pair.py
-!_print/build_daoxuan.py
-!_print/build_juan4.py
 !_print/build39.py
 !_print/verify39.py
 !_print/verify_hulan.py
