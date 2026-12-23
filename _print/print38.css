@@ -212,6 +212,11 @@ a { color: #111; text-decoration: none; }
    參、跑版防護（承 ver25）
    ══════════════════════════════════════════════════════════════════ */
 h2, h3, h4 { break-inside: avoid; }
+/* 第483波 A：標題不與緊隨之內容分頁。h1 + h2 治『h1 後緊接 h2 致 h1 獨佔一頁』
+   （卷三【終篇結語】、卷四「附錄」；特異性勝 pair 分支通則 h2{break-before:page}）；
+   h1/h2 之 break-after:avoid 令標題與首塊同頁，惟部題／附錄扉頁另有其制，排除之。 */
+h1 + h2 { break-before: avoid; }
+h1:not(.part-open):not(.apx-open), h2:not(.part-open):not(.apx-open) { break-after: avoid; }
 h1, h2, h3, h4, h5, h6 { word-break: normal; overflow-wrap: break-word; }
 p, li, td, th, blockquote p, dd, dt { overflow-wrap: break-word; }
 ul, ol { list-style-position: outside; margin-left: 1.6em; padding-left: .6em; }

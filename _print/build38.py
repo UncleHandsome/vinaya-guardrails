@@ -878,12 +878,27 @@ def table_keep(html, max_rows=9, max_chars=1500, max_small=2500):
 
     第 294 波補「小表亦須字少」（max_small）：原判準只看列數，故卷二附錄二八組對位表
     （9 列而 3,328 字）亦入鎖頁——一頁本不能容，遂先被推至次頁、再被切開，前頁留白三分之二。
-    鎖頁之意在「不使小表折斷」，非「使大表先讓一頁」；列少而字多者仍當隨頁流動，表頭逐頁重現。"""
+    鎖頁之意在「不使小表折斷」，非「使大表先讓一頁」；列少而字多者仍當隨頁流動，表頭逐頁重現。
+
+    第 483 波 B 補「估算行高」閾值：多欄長文表即使列數未逾 18、字數未逾 max_chars，
+    換行後實際高度仍可能超過半頁，整表鎖頁遂把表前引導行／標題孤立於前頁（如卷一「去向速覽」）。
+    以每列估算行數（格子字數／每行可容字數，取整至少 1）累加為等效行數，等效行數 > 22 或
+    正文 > max_chars 者不予鎖頁，准跨頁由 thead 逐頁重現、tr 仍禁斷。"""
 
     def ok(tb):
         rows = len(re.findall(r"<tr>", tb))
         nch = len(re.sub(r"(?s)<[^>]+>", "", tb))
-        return (rows <= max_rows and nch <= max_small) or (rows <= 18 and nch <= max_chars)
+        if not ((rows <= max_rows and nch <= max_small) or (rows <= 18 and nch <= max_chars)):
+            return False
+        # 第 483 波 B：估算換行後之等效行高，過高者不鎖頁，免表前引導行孤懸
+        cells = re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tb, re.S)
+        eff = 0
+        for c in cells:
+            cn = len(re.sub(r"(?s)<[^>]+>", "", c))
+            eff += max(1, (cn + 17) // 18)      # 每格約 18 字一行（表格 12.8pt）
+        if eff > 22 or nch > max_chars:
+            return False
+        return True
 
     def fix(m):
         tb = m.group(0)
