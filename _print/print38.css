@@ -195,7 +195,7 @@ caption.tbl-lbl { caption-side: top; text-align: left; font-weight: 700;
 /* 行內 `代稱` 於紙上不宜作軟體介面觀：舊製以等寬字型加灰底方框（Consolas 無漢字，
    遂致中英混排、印面如貼程式標籤）。今一律隨正文字型、去底去框去內距；
    `pre` 內之真實代碼仍由下條還原。 */
-code { font-family: inherit; font-size: 100%; }
+code { font-family: "Times New Roman", "Segoe UI", "Microsoft JhengHei", serif; font-size: 100%; }
 p code, li code, td code, th code {
   background: none; border: none; border-radius: 0; padding: 0;
 }

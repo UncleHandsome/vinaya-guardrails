@@ -1486,21 +1486,20 @@ if _BRANCH == "pair":
       <div class="pcov-out"><div class="pcov-in">
         <p class="pcov-vol">%s・%s</p>
         <div class="pcov-seal"><span>%s</span></div>
-        <p class="pcov-sealtag">本卷終局心印</p>
+        <p class="pcov-sealtag">本冊要旨印</p>
         <p class="pcov-sutra">大正藏第一四二八號・四分律</p>
         <p class="pcov-title">%s</p>
         <p class="pcov-sub">%s</p>
         <div class="pcov-band"></div>
         <p class="pcov-motto">%s<br />%s</p>
-        <p class="pcov-twin">姊妹篇《%s》＝%s・%s・終局心印『%s』</p>
-        <p class="pcov-twin">《無事的法度》·他卷《防非衛性》＝卷一·遮護卷·要旨『護』</p>
+        <p class="pcov-twin">《無事的法度》五正冊：第一冊《防非衛性》『護』・第二冊《起心動念》『歇』・第三冊《如法推尋》『和』</p>
+        <p class="pcov-twin">第四冊《隨方應行》『行』・第五冊《轉譯與爭議》　｜　另設總附錄工具別冊一冊</p>
         <p class="pcov-foot">第一版・%s</p>
         <p class="pcov-slim">%s</p>
       </div></div>
     </section>
     """ % (cfg["frame"], cfg["vol"], cfg["vol_cn"], cfg["seal"], cfg["short"], cfg["subtitle"],
-           cfg["motto1"], cfg["motto2"],
-           cfg["sister"], cfg["sister_vol"], cfg["sister_cn"], cfg["sister_seal"], TAGL,
+           cfg["motto1"], cfg["motto2"], TAGL,
            (u"正文修持節本（不含四篇文獻與檢索附錄）" if SLIM else u""))
 
 
@@ -1512,7 +1511,7 @@ if _BRANCH == "pair":
              motto2=u"臨事唯照起心動念　鏡不照人，專照己心",
              out=u"卷二_起心動念_四分律的心智顯微鏡與唯識解剖_",
              sister=u"如法推尋",
-             vol=u"卷 二", vol_cn=u"心 法 卷", seal=chr(0x6B47),          # 歇
+             vol=u"第 二 冊", vol_cn=u"心 法 卷", seal=chr(0x6B47),          # 歇
              sister_vol=u"卷 三", sister_cn=u"法 制 卷", sister_seal=chr(0x548C),  # 和
              frame="a",
              part=re.compile(u"第[一二三四五六七八九十]+篇[:：]")),
@@ -1523,7 +1522,7 @@ if _BRANCH == "pair":
              motto2=u"案結諍平，法架自捨；正法久住，僧團和合",
              out=u"卷三_如法推尋_僧伽自治程序審理與過失修復_",
              sister=u"起心動念",
-             vol=u"卷 三", vol_cn=u"法 制 卷", seal=chr(0x548C),          # 和
+             vol=u"第 三 冊", vol_cn=u"法 制 卷", seal=chr(0x548C),          # 和
              sister_vol=u"卷 二", sister_cn=u"心 法 卷", sister_seal=chr(0x6B47),  # 歇
              frame="b",
              part=re.compile(u"第[一二三四五六七八九十]+篇[:：]")),
@@ -1536,7 +1535,7 @@ if _BRANCH == "pair":
              motto2=u"根本不可動，形式可隨方；護法與護生，兩得其宜",
              out=u"卷四_隨方應行_現代戒律持守與當代道場治理_",
              sister=u"如法推尋",
-             vol=u"卷 四", vol_cn=u"行 持 卷", seal=chr(0x884C),          # 行
+             vol=u"第 四 冊", vol_cn=u"行 持 卷", seal=chr(0x884C),          # 行
              sister_vol=u"卷 三", sister_cn=u"法 制 卷", sister_seal=chr(0x548C),  # 和
              frame="a",
              part=re.compile(u"第[一二三四五六七八九十]+篇[:：]")),
@@ -1546,6 +1545,11 @@ if _BRANCH == "pair":
         "\n/* 雙子星兩冊之形制歸一：章（H2）另起一頁；篇 Banner 不獨佔一頁 */\n"
         "h2 { break-before: page; }\n"
         ".part-open + h2 { break-before: avoid; }\n"
+        # 第482波：封面後至目錄前之卷首前置標題（眉標／書名頁／題詞／自序／凡例）
+        # 以 .fm-flow 令 break-before:avoid，連續排不逐題起新頁；仿 hulan 分支
+        # mark_front_flow()。specificity 勝過通則 h1/h2 之 break-before:page，
+        # 目錄與正文界線不變。根治卷二 p2/p3、卷三 p2、卷四 p2/3/4 近空頁。
+        "h1.fm-flow, h2.fm-flow { break-before: avoid; margin-top: .7em; }\n"
         ".part-open { break-after: avoid; }\n"
         "/* 內文 13.2→14pt 後，標題階梯須同步上移（h5 13.4・h4 14.0 本與內文同級或更小），"
         "否則款・目反小於正文。只在本冊覆寫，不改護欄共用之 build38 基准。*/\n"
@@ -1763,7 +1767,8 @@ if _BRANCH == "pair":
               and not t.strip().startswith((u"【全書標準總目錄", u"【全書詳細目錄"))
               # 卷四每章末重複之『本章實踐檢核表』（18 處同名）：入目錄必被去重加（之N），
               # 而 entry_map 以帶後綴之顯示名求不带後綴之頁池 → 必生虛號。此等小節本非全書目錄所收，源頭濾除。
-              and not '本章實踐檢核表' in t]
+              # 唯第十九章「第四節　本章實踐檢核表」名稱唯一（他章皆作「一、～九、」），放行以補目錄第三節→第五節之斷號。
+              and not ('本章實踐檢核表' in t and not t.strip().startswith(u"第四節　本章實踐檢核表"))]
         return b38.prepare_toc_entries(hs)
 
 
@@ -1889,6 +1894,26 @@ if _BRANCH == "pair":
         print("  印前收緊：去篇後 hr %d 處・表圖之題掛 .cap %d 枚" % (n1, ncap))
 
 
+    def mark_pair_front_flow():
+        """封面後、目錄前之卷首 H1/H2 掛 .fm-flow，令連續排不逐題起新頁。
+        仿 hulan 分支 mark_front_flow()，正本一字不動；僅於 HTML 產物層標類。
+        封面 break-after:page 仍保證卷首居 p2 首，目錄 H1 仍另起新頁。"""
+        html = io.open(b38.FINAL, encoding="utf-8").read()
+        a = html.find(u"</section>")          # 專封面終
+        b = html.find(u"<!--TOC-A-->")        # 目錄起始
+        assert a >= 0 and b > a, u"卷首定位失敗：封面／目錄錨不見"
+        def tag(m):
+            head = m.group(1)
+            if 'class="' in head:
+                head = head.replace('class="', 'class="fm-flow ', 1)
+            else:
+                head = head[:-1].rstrip() + ' class="fm-flow">'
+            return head + m.group(3) + m.group(4)
+        seg, n = re.subn(r"(?s)(<h([12])\b[^>]*>)(.*?)(</h\2>)", tag, html[a:b])
+        io.open(b38.FINAL, "w", encoding="utf-8").write(html[:a] + seg + html[b:])
+        print("卷首前置標題掛 .fm-flow：%d 枚（與扉頁同頁連續排）" % n)
+
+
     def build(cfg):
         src = os.path.join(ROOT, cfg["file"])
         if not os.path.isfile(src):
@@ -1938,6 +1963,14 @@ if _BRANCH == "pair":
                     out.append(l)
             return out, n
         lines, n_promote = _promote_lead(lines)
+        if cfg.get("key") == "1":
+            # 第479波：附錄三末尾兩元件在正本為引用框／H4 非案卷卡，原不入動態目錄；
+            # 產物層升 H3 使目錄（p.15）與書籤收錄，正本一字不動。
+            _app3 = {
+                u"> **〔單冊速查：本冊提及之程序三組要目〕**  ": u"### 〔單冊速查：本冊提及之程序三組要目〕",
+                u"#### 【易混同詞辨義簡表】": u"### 【易混同詞辨義簡表】",
+            }
+            lines = [_app3.get(l, l) for l in lines]
         if n_promote:
             print(u"  導言／提撕入目：產物層升 %d 處為 H3（正本未動）" % n_promote)
         lines, n_math, dollar = demath(lines)
@@ -2038,6 +2071,7 @@ if _BRANCH == "pair":
             b38.render_html(rows)
             bh.drop_hr_before_h1()
             bh.mark_part_pages()
+            mark_pair_front_flow()
             pair_tighten()
             bh.pre_wide_span()
             bh.svg_fences()
@@ -2399,14 +2433,14 @@ if _BRANCH == "daoxuan":
         <div class="cov-sutra">律學考辯</div>
         <div class="cov-title">轉譯與爭議</div>
         <div class="cov-rule"></div>
-        <p class="cov-sub">道宣〈南山三大部〉與漢傳律學千年考辯</p>
+        <p class="cov-sub">道宣《南山三大部》與漢傳律學千年考辯</p>
         <p class="cov-motto">律學之訛，已非一日　宣公亞聖，為懷素所嫌<br />
-           夫律本自然落漠　讀疏遂至終身</p>
+           律本自然落漠　讀疏遂至終身</p>
         <p class="cov-cap">從懷素、義淨到蕅益、弘一與現代考據</p>
       </div>
       <div class="cov-foot">
         <p class="cov-edition">__EDITION__</p>
-        <p class="cov-meta">五部・十四章・四篇附錄</p>
+        <p class="cov-meta">導論・五部・十五章・六篇附錄</p>
       </div>
     </section>
     """
@@ -2459,7 +2493,8 @@ if _BRANCH == "daoxuan":
             (2, u"【自序】從「神聖追尊」回到「歷史現場」",
              (2, u"【自序】從「神聖追尊」回到「歷史現場」", 1)),
             (2, u"【凡例】", (2, u"【凡例】", 1)),
-            # 第一部正文標題在第一章之前，build38 預設起列點會跳過它，須補回。
+            # 導論與第一部正文標題在第一章之前，build38 預設起列點會跳過，須補回。
+            (1, u"導論　千年爭議的起點", (1, u"導論　千年爭議的起點", 1)),
             (1, first, (1, first, 1)),
         ]
         return front + _orig_prepare_toc_entries(hs)
@@ -2473,17 +2508,19 @@ if _BRANCH == "daoxuan":
 
     def scan_pages(entries):
         pages, n = _orig_scan_pages(entries)
-        key = (1, u"第一部　轉譯工程的建構：道宣與《南山三大部》", 1)
-        if key in pages and pages[key] < 9:
-            import pymupdf
-            import re as _re
-            doc = pymupdf.open(b38.PDF)
-            probe = u"第一部轉譯工程的建構"
-            hit = next((i + 1 for i in range(8, doc.page_count)
-                        if probe in _re.sub(r"\s+", "", doc[i].get_text())), None)
-            doc.close()
-            if hit:
-                pages[key] = hit
+        import pymupdf
+        import re as _re
+        for key, probe in [
+            ((1, u"導論　千年爭議的起點", 1), u"導論千年爭議的起點"),
+            ((1, u"第一部　轉譯工程的建構：道宣與《南山三大部》", 1), u"第一部轉譯工程的建構"),
+        ]:
+            if key in pages and pages[key] < 9:
+                doc = pymupdf.open(b38.PDF)
+                hit = next((i + 1 for i in range(8, doc.page_count)
+                            if probe in _re.sub(r"\s+", "", doc[i].get_text())), None)
+                doc.close()
+                if hit:
+                    pages[key] = hit
         return pages, n
 
 
