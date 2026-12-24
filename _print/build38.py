@@ -965,7 +965,7 @@ def scrub_ctrl(html):
 PRINT_CSS = """
 /* —— 全版字級間距覆寫（build38.py 自動附加，兩版共用）—— */
 html { font-size: 13.2pt; }
-body { line-height: 1.28; }
+body { line-height: 1.25; }
 body > h1, h1 { font-size: 23.4pt; }
 h1 + p { margin: 0 0 .9em; }
 h2 { font-size: 18.2pt; margin: .6em 0 .35em; padding: .2em .45em; }
