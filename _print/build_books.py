@@ -8,9 +8,10 @@
   python -X utf8 _print/build_books.py print pair     # 只出卷二・卷三・卷四
   python -X utf8 _print/build_books.py print pair 3   # 只出卷四
   python -X utf8 _print/build_books.py print daoxuan  # 只出單冊《轉譯與爭議》
+  python -X utf8 _print/build_books.py print biece    # 只出別冊《總附錄暨跨冊檢索工具冊》
 
 法源：共用核心 _print/build38.py（pandoc → 無頭 Chromium → 點線目錄 → 內嵌大綱）。
-三支適配（卷一／卷二三四／單冊）逐字收錄於下，由子進程隔離執行，互不污染模組級鉤子。
+四支適配（卷一／卷二三四／單冊／別冊）逐字收錄於下，由子進程隔離執行，互不污染模組級鉤子。
 """
 import os as _os
 import subprocess as _sp
@@ -1657,6 +1658,7 @@ if _BRANCH == "pair":
             s = unescape(re.sub(r"<[^>]+>", "", s))
             s = re.sub(u"[\\u2018\\u2019\\u02bc']", "'", s)
             s = re.sub(u"[\\u201c\\u201d]", '"', s)
+            s = s.replace(u"\ufe0e", "").replace(u"\ufe0f", "")  # pandoc 為箭號補之文字變體選擇符
             return re.sub(r"\s+", "", s).replace("*", "").replace("`", "")
 
         pool = {}
@@ -2620,12 +2622,292 @@ if _BRANCH == "daoxuan":
 
 
 # ══════════════════════════════════════════════════════════════════════════
+# 分支：biece（總附錄暨跨冊檢索工具冊，別冊）
+# ══════════════════════════════════════════════════════════════════════════
+if _BRANCH == "biece":
+    """《無事的法度・總附錄暨跨冊檢索工具冊》別冊列印管線。
+
+    沿用 _print/build38.py 之同一法源（pandoc → 無頭 Chromium → 點線目錄 →
+    內嵌大綱），只替換來源、書訊、封面；正本一字不動，僅於產物層以
+    build38 自動生成的點線目錄取代源檔卷首之純文字詳細目錄。
+
+    用法：BOOKS_BRANCH=biece python -X utf8 _print/build_books.py [print|screen]
+    產出：PDF/別冊_總附錄暨跨冊檢索工具冊_影印版.pdf ｜ ..._螢幕版.pdf
+    """
+    import os
+    import sys
+
+    HERE = os.path.dirname(os.path.abspath(__file__))
+    ROOT_B = os.path.dirname(HERE)
+    PDFDIR = os.path.join(ROOT_B, "PDF")
+    INTER = os.path.join(HERE, "PDF")
+    os.makedirs(INTER, exist_ok=True)
+    os.makedirs(PDFDIR, exist_ok=True)
+    _ARGS = [a.lower() for a in sys.argv[1:]]
+    SCREEN = any(w in a for a in _ARGS for w in ("screen", "螢幕", "屏幕"))
+
+    sys.argv = ["build38", "full"] + (["screen"] if SCREEN else ["print"])
+    import build38 as b38                                    # noqa: E402
+    sys.argv = [os.path.join(HERE, "build_books.py")] + _ARGS
+
+    TAGL = "螢幕版" if SCREEN else "影印版"
+    TAG = "_screen" if SCREEN else ""
+    STEM = "別冊_總附錄暨跨冊檢索工具冊_" + TAGL
+    b38.SUFFIX = "_別冊"
+    b38.TAG = TAG
+    b38.SRC = os.path.join(ROOT_B, "原稿", "別冊_總附錄暨跨冊檢索工具冊.txt")
+    b38.MD = os.path.join(HERE, "別冊_列印版%s.md" % TAG)
+    b38.HTML = os.path.join(HERE, "別冊_列印版%s.html" % TAG)
+    b38.FINAL = os.path.join(HERE, "final_別冊%s.html" % TAG)
+    b38.PDF = os.path.join(INTER, "別冊%s.pdf" % TAG)
+    b38.PDF_OUT = os.path.join(PDFDIR, STEM + ".pdf")
+
+    BOOK_TITLE = u"無事的法度・總附錄暨跨冊檢索工具冊"
+    SUBTITLE = u"五正冊共用檢索中樞｜凡例公約・跨冊映射・名相人物・五部對譯・統一總書目"
+    b38.BOOK_TITLE = BOOK_TITLE
+    b38.EDITION = u"第一版・" + TAGL
+    b38.SUBTITLE = SUBTITLE
+    b38.APPS = u"單元一至十　十篇共用檢索工具"
+    b38.COVER = u"""<section id="print-cover" class="cov">
+      <p class="cov-eyebrow">無事的法度・五正冊＋一別冊</p>
+      <div class="cov-main">
+        <div class="cov-sutra">總附錄</div>
+        <div class="cov-title">跨冊檢索工具冊</div>
+        <div class="cov-rule"></div>
+        <p class="cov-sub">凡例公約・跨冊映射・名相人物・五部對譯・統一總書目</p>
+        <p class="cov-motto">查一條戒，五冊全開　案主一帳，逐字回查<br />
+           名相有歸，人物辨同　一幹四鏡，貫通全書</p>
+        <p class="cov-cap">《四分律》598 條戒・102 案主帳・十單元檢索中樞</p>
+      </div>
+      <div class="cov-foot">
+        <p class="cov-edition">__EDITION__</p>
+        <p class="cov-meta">__APPS__</p>
+      </div>
+    </section>
+    """
+    b38.META = {
+        "title": u"%s｜%s" % (BOOK_TITLE, TAGL),
+        "author": u"編者",
+        "subject": SUBTITLE,
+        "keywords": u"四分律；無事的法度；跨冊檢索；598 條戒；102 案；名相總辭典；五部律對照；總書目",
+        "creator": u"build_books.py（biece 分支，沿用 build38：pandoc → 無頭 Chromium 列印）",
+        "producer": u"build38",
+    }
+
+    # ver38 專屬前處理一律不作用於本稿
+    b38.drop_blocks = lambda lines, hs: lines
+    b38.drop_appendices = lambda lines, hs: lines
+    b38.strip_ch6_yuandian = lambda lines, hs: lines
+    b38.apply_slim_markers = lambda lines: lines
+    b38.apply_slim_cuts = lambda lines, hs: lines
+
+    def read_source():
+        """正本一字不動，僅作三項產物層歸一：
+
+        一、CRLF 歸一為 LF；二、卷首純文字詳細目錄以點線目錄佔位取代
+        （與其餘五冊同制，頁碼由 build38 回填）；三、書名 H1 掛起 .fm-flow，
+        與副題同入卷首，不另佔一頁扉頁。
+        """
+        raw = open(b38.SRC, encoding="utf-8").read().replace("\r\n", "\n")
+        lines = raw.split("\n")
+        assert lines[0].startswith("# "), lines[0][:40]
+        lines[0] = u'<h1 class="fm-flow">' + lines[0][2:] + u'</h1>'
+        s = next((i for i, l in enumerate(lines)
+                  if l.startswith("# 【全書詳細目錄】")), None)
+        if s is None:
+            raise SystemExit(u"別冊：找不到卷首詳細目錄，不敢妄動")
+        e = next((i for i in range(s + 1, len(lines))
+                  if lines[i].startswith("# 單元一")), None)
+        if e is None:
+            raise SystemExit(u"別冊：找不到單元一起點，不敢截")
+        head = lines[:s]
+        while head and head[-1].strip() in ("", "---"):
+            head.pop()
+        lines = head + ["", "<!--TOC-PLACEHOLDER-->", "",
+                        b38.BODY_ANCHOR, ""] + lines[e:]
+        assert "<!--TOC-PLACEHOLDER-->" in lines
+        return lines
+
+    b38.read_source = read_source
+
+    # 卷首書名與副題同留前景，不入目錄；目錄自「單元一」起列。
+    b38.TOC_SKIP_UNTIL_CHAPTER = False
+    _orig_prepare_toc_entries = b38.prepare_toc_entries
+
+
+    def prepare_toc_entries(hs):
+        start = next((k for k, (lv, t, _) in enumerate(hs)
+                      if t.startswith("單元一")), 0)
+        counts, out = {}, []
+        for lvl, title, _ in hs[start:]:
+            base = b38.strip_md(title).replace("|", "｜")
+            n = counts.get((lvl, base), 0) + 1
+            counts[(lvl, base)] = n
+            disp = base if n == 1 else "%s（之%d）" % (base, n)
+            out.append((lvl, disp, (lvl, base, n)))
+        return out
+
+    b38.prepare_toc_entries = prepare_toc_entries
+
+    # 本冊多組長題共享前綴（如「第五組：僧伽治事……・上／下」），
+    # build38 預設之「前 8 字」探針會令兩題同落首見頁；改以全題為主錨，
+    # 依正文次序遞進搜尋，並令書籤直取已收斂之目錄頁碼，杜絕目錄／書籤分歧。
+    import pymupdf as _pm_b
+    import re as _re
+
+
+    def scan_pages_biece(entries):
+        norm = lambda s: _re.sub(r"\s+", "", s)
+        doc = _pm_b.open(b38.PDF)
+        big, full = [], []
+        for p in range(doc.page_count):
+            buf = []
+            for b in doc[p].get_text("dict").get("blocks", []):
+                for l in b.get("lines", []):
+                    for s in l.get("spans", []):
+                        if s.get("size", 0) >= 14.5:
+                            buf.append(s.get("text", ""))
+            big.append(norm("".join(buf)))
+            full.append(norm(doc[p].get_text()))
+        pages, last = {}, 1
+        for lvl, disp, key in entries:
+            if disp == u"目錄" or b38.skip_in_toc(lvl, disp):
+                continue
+            if key in pages:
+                continue
+            n = norm(disp)
+            probes = [n, n[-16:], n[:12]]
+            hit = None
+            for probe in probes:
+                if not probe:
+                    continue
+                hit = next((p for p in range(last - 1, doc.page_count)
+                            if probe in big[p]), None)
+                if hit is None:
+                    hit = next((p for p in range(last - 1, doc.page_count)
+                                if probe in full[p]), None)
+                if hit is not None:
+                    break
+            if hit is not None:
+                pages[key] = hit + 1
+                last = hit + 1
+        npages = doc.page_count
+        doc.close()
+        return pages, npages
+
+    b38.scan_pages = scan_pages_biece
+
+
+    def build_outline_biece(doc, entries, pages):
+        out, seen = [], set()
+        for lvl, disp, key in entries:
+            if disp == u"目錄" or disp in seen or b38.skip_in_toc(lvl, disp):
+                continue
+            seen.add(disp)
+            pg = pages.get(key)
+            if not pg:
+                continue
+            out.append([1 if lvl <= 1 else (2 if lvl == 2 else 3), disp[:70], int(pg)])
+        fixed, prev = [], 0
+        for lv, ti, pg in out:
+            if not fixed:
+                lv = 1
+            elif lv > prev + 1:
+                lv = prev + 1
+            fixed.append([lv, ti, pg])
+            prev = lv
+        return fixed, []
+
+    b38.build_outline = build_outline_biece
+
+    # 目錄長條折行保級（不縮字）——沿用道宣分支之同一法則
+    TOC_BRK = u"：、（，；—|"
+    TOC_NB = u"（『「《〈〔【"
+    TOC_TAIL_DOT = 3
+    TOC_MAX_LINES = 3
+    _toc_line_orig = b38.toc_line
+    TOC_SPLIT = []
+
+
+    def toc_line_split(lvl, title, page):
+        label = b38.TOC_LABEL.get(lvl, u"　　　　")
+        base = b38.TOC_BASE_SIZE.get(lvl, 12.0)
+        bold = (lvl == 1)
+        size = base * b38.PDF_PT_SCALE
+        room = b38.toc_room(lvl)
+        dot_w = b38.TOC_DOT_EM * b38.TOC_LINE_SIZE * b38.PDF_PT_SCALE
+        pg = str(page) if page else ""
+        tail = b38._wpt(pg + " ", b38.TOC_LINE_SIZE * b38.PDF_PT_SCALE) if pg else 0.0
+        budget = room - tail - TOC_TAIL_DOT * dot_w
+
+        def w(s):
+            return b38._wpt(label + s, size, bold)
+
+        def pack(t, left):
+            if len(t) < 2:
+                return None
+            if w(t) <= budget:
+                return [t]
+            if left == 1:
+                return None
+            for i in [k for k, c in enumerate(t)
+                      if c in TOC_BRK and c not in TOC_NB and 1 <= k < len(t) - 2][::-1]:
+                if w(t[:i + 1]) <= room:
+                    r = pack(t[i + 1:], left - 1)
+                    if r:
+                        return [t[:i + 1]] + r
+            return None
+
+        parts = None
+        if pg and w(title) > budget:
+            parts = pack(title, TOC_MAX_LINES)
+            if parts and len(parts) == 1:
+                parts = None
+        if not parts:
+            return _toc_line_orig(lvl, title, page)
+        TOC_SPLIT.append(title)
+        cls = "toc-line toc-l%d" % lvl
+        out = ['<p class="%s toc-cont"><span class="t">%s</span></p>' % (cls, (label + x).replace("&", "&amp;"))
+               for x in parts[:-1]]
+        last = parts[-1]
+        dots = max(TOC_TAIL_DOT, int((room - w(last) - tail) / dot_w))
+        out.append('<p class="%s"><span class="t">%s</span><span class="d">%s </span>'
+                   '<span class="pg">%s</span></p>'
+                   % (cls, (label + last).replace("&", "&amp;"), "." * dots, pg))
+        return "\n".join(out)
+
+    b38.toc_line = toc_line_split
+
+    b38.PRINT_CSS += (
+        "\n/* 別冊：卷首書名與副題不另起頁；目錄續行懸掛縮排 */\n"
+        "h1.fm-flow, h1.fm-flow + blockquote { break-before: avoid; break-after: avoid; }\n"
+        ".toc-cont.toc-l1{padding-left:1.2em;}\n"
+        ".toc-cont.toc-l2{padding-left:2.7em;}\n"
+        ".toc-cont.toc-l3{padding-left:4.2em;}\n"
+        ".toc-cont { line-height: 1.12; margin: 0 0 -.18em; }\n"
+        ".toc-lead { page: auto; break-before: avoid; }\n"
+        "h2, h3, h4 { break-after: avoid; }\n"
+        "tr { break-inside: avoid; page-break-inside: avoid; }\n"
+    )
+
+
+    def main():
+        b38.main()
+        print(u"交付：%s" % os.path.basename(b38.PDF_OUT))
+
+
+    if __name__ == "__main__":
+        main()
+
+
+
+# ══════════════════════════════════════════════════════════════════════════
 # 頂層分派器：未指定 BOOKS_BRANCH 時，以子進程逐支執行（乾淨 import build38）
 # ══════════════════════════════════════════════════════════════════════════
 if not _BRANCH:
     _args = [a.lower() for a in _sys.argv[1:]]
     _mode = "screen" if any("screen" in a or "螢幕" in a or "屏幕" in a for a in _args) else "print"
-    _all = ("hulan", "pair", "daoxuan")
+    _all = ("hulan", "pair", "daoxuan", "biece")
     _want = [a for a in _args if a in _all]
     _targets = _want if _want else list(_all)
     # pair 之冊別 key（1=卷二 2=卷三 3=卷四）透傳

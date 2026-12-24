@@ -3,8 +3,8 @@
 
 一次執行完整交付鏈，六步序列：
   sync     從單冊正本同步 PDF 產器稿 _print/daoxuan_書稿.txt
-  pdf      單一產器 _print/build_books.py 一次出五冊十式 PDF（print／screen）
-  epub     五冊正本轉 EPUB3（pandoc＋框線圖 SVG 化＋封面）
+  pdf      單一產器 _print/build_books.py 一次出五正冊＋別冊十二式 PDF（print／screen）
+  epub     五正冊＋別冊轉 EPUB3（pandoc＋框線圖 SVG 化＋封面）
   combined 影印版合訂上冊（卷一＋卷二）／下冊（卷三＋卷四＋單冊），奇偶對齊
   verify   產物唯讀覆核（新鮮度／頁數／書籤／文字層／EPUB 結構與 XHTML）
   parity   合訂奇偶精確驗證（專封面全文嚴格全等定位）
@@ -75,8 +75,8 @@ def step_sync():
 # ══════════════════════════════════════════════════════════════════
 def step_pdf():
     STEPS = [
-        ("books_print", ["_print/build_books.py", "print"]),    # 五冊影印版（精簡・刪附錄）
-        ("books_screen", ["_print/build_books.py", "screen"]),  # 五冊螢幕版（完整）
+        ("books_print", ["_print/build_books.py", "print"]),    # 五正冊＋別冊影印版（精簡・刪附錄；別冊全收）
+        ("books_screen", ["_print/build_books.py", "screen"]),  # 五正冊＋別冊螢幕版（完整）
     ]
     for tag, args in STEPS:
         cmd = [sys.executable, "-X", "utf8"] + args
@@ -112,6 +112,9 @@ EPUB_BOOKS = [
     ("卷四_隨方應行：現代戒律持守與當代道場治理.txt", "卷四_隨方應行.epub",
      "PDF/卷四_隨方應行_現代戒律持守與當代道場治理_影印版.pdf",
      "卷四・隨方應行：現代戒律持守與當代道場治理"),
+    ("別冊_總附錄暨跨冊檢索工具冊.txt", "別冊_總附錄暨跨冊檢索工具冊.epub",
+     "PDF/別冊_總附錄暨跨冊檢索工具冊_影印版.pdf",
+     "別冊・總附錄暨跨冊檢索工具冊"),
 ]
 EPUB_CSS = """@page { margin: 1.1em 1em; }
 body { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", serif; line-height: 1.75; }
@@ -388,6 +391,10 @@ VER_PDFS = [
      "PDF/轉譯與爭議_道宣南山三大部與漢傳律學千年考辯_螢幕版.pdf", "轉譯與爭議·螢幕"),
     ("原稿/卷四_隨方應行：現代戒律持守與當代道場治理.txt",
      "PDF/卷四_隨方應行_現代戒律持守與當代道場治理_螢幕版.pdf", "隨方應行·螢幕"),
+    ("原稿/別冊_總附錄暨跨冊檢索工具冊.txt",
+     "PDF/別冊_總附錄暨跨冊檢索工具冊_影印版.pdf", "別冊·影印"),
+    ("原稿/別冊_總附錄暨跨冊檢索工具冊.txt",
+     "PDF/別冊_總附錄暨跨冊檢索工具冊_螢幕版.pdf", "別冊·螢幕"),
 ]
 VER_EPUBS = [
     ("EPUB/卷一_防非衛性.epub", "防非衛性"),
@@ -395,6 +402,7 @@ VER_EPUBS = [
     ("EPUB/卷三_如法推尋.epub", "如法推尋"),
     ("EPUB/轉譯與爭議.epub", "轉譯與爭議"),
     ("EPUB/卷四_隨方應行.epub", "隨方應行"),
+    ("EPUB/別冊_總附錄暨跨冊檢索工具冊.epub", "別冊"),
 ]
 
 

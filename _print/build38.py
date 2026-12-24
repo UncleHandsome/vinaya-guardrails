@@ -990,7 +990,7 @@ def audit_headings(md_path, html_path):
     產物自證：不複用渲染器之假設，逕向 HTML 數元素。
     """
     from html import unescape
-    norm = lambda s: re.sub(r"\s+", "", unescape(re.sub(r"<[^>]+>", "", s))).replace("*", "").replace("`", "")
+    norm = lambda s: re.sub(r"\s+", "", unescape(re.sub(r"<[^>]+>", "", s))).replace("\ufe0e", "").replace("\ufe0f", "").replace("*", "").replace("`", "")
     pool = {}
     for m in re.finditer(r"<h([1-6])(\s[^>]*)?>(.*?)</h\1>", open(html_path, encoding="utf-8").read(), re.S | re.I):
         pool.setdefault(int(m.group(1)), []).append(norm(m.group(3)))

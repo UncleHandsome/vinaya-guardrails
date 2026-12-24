@@ -24,14 +24,14 @@
 │                          # 律藏原典語料庫（逐字覆核依據，入庫）
 ├── _print/                # 產線（入庫）
 │   ├── build_all.py       #   單一建構入口（sync→pdf→epub→combined→verify→parity）
-│   ├── build_books.py     #   五冊十式 PDF 產器
+│   ├── build_books.py     #   五正冊＋別冊十二式 PDF 產器
 │   ├── build38.py         #   共用核心引擎（pandoc → 無頭 Chromium 列印）
 │   ├── hulan_head.py      #   卷一頁眉模組
 │   ├── print38.css        #   共用 CSS
 │   └── mmdcfg.json        #   mermaid 設定
 ├── _work/                 # 僅留 paircase_lib.py（build_books 運行期依賴，入庫）
-├── PDF/                   # 交付 PDF：五冊十式＋影印合訂上／下冊（不入庫）
-├── EPUB/                  # 交付 EPUB 五冊（不入庫）
+├── PDF/                   # 交付 PDF：五正冊＋別冊十二式＋影印合訂上／下冊（不入庫）
+├── EPUB/                  # 交付 EPUB 六冊（五正冊＋別冊，不入庫）
 ├── hulan_path.py          # 卷一正本路徑法源（入庫）
 └── LICENSE
 ```
@@ -42,11 +42,11 @@ Python 需有 `pymupdf`（本機 `Python314`）。一律 `-X utf8`，工作目�
 
 ```bash
 python -X utf8 _print/build_all.py              # 全流程（預設）
-python -X utf8 _print/build_all.py pdf          # 僅重建五冊十式 PDF
+python -X utf8 _print/build_all.py pdf          # 僅重建五正冊＋別冊十二式 PDF
 python -X utf8 _print/build_all.py verify parity  # 僅覆核與合訂奇偶驗證
 ```
 
-六步序列：`sync`（同步卷五產器稿）→ `pdf`（五冊影印版＋螢幕版，共十式）→ `epub`（五冊）→ `combined`（影印合訂上／下冊，奇偶對齊）→ `verify`（產物唯讀覆核）→ `parity`（合訂奇偶精確驗證）。
+六步序列：`sync`（同步卷五產器稿）→ `pdf`（五正冊＋別冊影印版＋螢幕版，共十二式；含總附錄別冊兩式）→ `epub`（六冊，含別冊）→ `combined`（影印合訂上／下冊，奇偶對齊）→ `verify`（產物唯讀覆核）→ `parity`（合訂奇偶精確驗證）。
 
 - 交付 PDF 寫入 `PDF/`、EPUB 寫入 `EPUB/`；中介檔寫入 `_print/`（重建時生成，已 gitignore）。
 - 影印版＝精簡（刪附錄）；螢幕版＝完整。
@@ -58,3 +58,4 @@ python -X utf8 _print/build_all.py verify parity  # 僅覆核與合訂奇偶驗�
 - 標題防孤：`h1 + h2 { break-before: avoid }`、`h1/h2 { break-after: avoid }`（`print38.css`）。
 - 大表等效行高超過閾值不掛整表禁跨頁（`build38.py::table_keep()`）。
 - 合訂本分冊封面落偶頁（`build_all.py::combine()`，`WANT_PARITY = 0`）。
+- **雙子星合冊（卷二＋卷三）已正式作廢，不產製、不維護**（`build_books.py` 之 `MERGE=False` 合冊段為永久停用之舊碼）；現行合訂本僅「影印合訂上／下冊」兩冊。
