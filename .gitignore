@@ -16,6 +16,10 @@ _print/*
 /PDF/
 /EPUB/
 
+# 歷史封存與專案記憶（不入庫）
+_archive/
+.workbuddy-ai/
+
 # 一次性工作器殘留
 _work/*.log
 _work/*.out
