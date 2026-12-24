@@ -25,9 +25,10 @@ ARCHIVE = os.path.join(ROOT, "_archive", u"舊本")     # 舊 = U+820A（勿誤�
 
 def _bkroot():
     arc = os.path.join(ROOT, "_archive")
-    for d in os.listdir(arc):
-        if os.path.isdir(os.path.join(arc, d)) and d[:1] == chr(0x5099):
-            return os.path.join(arc, d)
+    if os.path.isdir(arc):
+        for d in os.listdir(arc):
+            if os.path.isdir(os.path.join(arc, d)) and d[:1] == chr(0x5099):
+                return os.path.join(arc, d)
     return os.path.join(arc, "".join(chr(c) for c in (0x5099, 0x4EFD)))
 
 

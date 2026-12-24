@@ -7,46 +7,23 @@ __pycache__/
 _print/*
 !_print/build38.py
 !_print/build_books.py
-!_print/build_book.py
-!_print/verify38.py
-!_print/verify_hulan.py
+!_print/build_all.py
+!_print/hulan_head.py
 !_print/print38.css
 !_print/mmdcfg.json
-!_print/build39.py
-!_print/verify39.py
-!_print/verify_hulan.py
 
-# 階段備檔：git 即版本庫，備檔留磁碟即可
-_archive/備份/
+# 交付產物（可重建）
+/PDF/
+/EPUB/
 
-# 合併版（2026-10-19 奉令作廢）之封存：書身・產出・產器・暫存腳本留磁碟不入庫，
-# 其已入庫者歷代內容仍可自 git 取回（清冊見 _archive/MOVED-20261019.txt 第二段）
-_archive/合併版/
-
-# 一次性工作器（內含本機絕對路徑・已用畢）
-_merge/depath.py
-_merge/depath2.py
-_merge/precommit.py
-_merge/sanitize.py
-_work/b.log
-
-# 目視之截圖（隨時可重生成：`python -X utf8 _work/presnap.py <pdf> [頁…]`）
+# 一次性工作器殘留
+_work/*.log
+_work/*.out
 _work/*.png
+_work/epub_tmp/
 
-# 作業系統與同步盤之雜檔（永不入庫）
+# 作業系統與同步盤之雜檔
 Thumbs.db
 desktop.ini
 .DS_Store
 *.tmp
-# 執行日誌與輸出（每輪可重生）
-_work/*.log
-_work/*.out
-
-# 第 208–212 波：PDF 集中根目錄、舊 PDF 與清檔備份不入庫（GitHub 頁面整潔）
-/PDF/
-_archive/
-
-# 第 326 波：EPUB 為可重建之交付產物，不入庫
-/EPUB/
-
-# 第 223 波：原稿/ 改放四本正本（入庫）；校勘過程稿移 _archive
